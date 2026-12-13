@@ -23,7 +23,7 @@ copy .env.example .env        # then put your key in .env
 .venv\Scripts\uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000. The top bar says **Claude connected** when the backend is live.
+Open http://localhost:8000. To check the backend is live, open http://localhost:8000/api/health.
 API docs: http://localhost:8000/docs.
 
 On Windows you can also double-click `start.bat` after the first install.
