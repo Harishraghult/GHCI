@@ -54,10 +54,10 @@ main{padding:clamp(16px,3vw,36px);max-width:1240px;width:100%}
 .tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer;min-height:40px;color:var(--mute)}
 .tabs button[aria-selected=true]{background:var(--tan);color:var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
-.journey{background:linear-gradient(160deg,rgba(35,74,45,.93) 0%,rgba(35,74,45,.84) 55%,rgba(35,74,45,.72) 100%),url(img/team-1.jpg) center 30%/cover var(--gdeep);color:#f4ecdc;border-radius:20px;padding:20px 20px 8px;position:relative;overflow:hidden}
+.journey{background:linear-gradient(160deg,rgba(35,74,45,.92) 0%,rgba(35,74,45,.8) 50%,rgba(35,74,45,.6) 100%),url(img/home-shop.jpg) center 40%/cover var(--gdeep);color:#f4ecdc;border-radius:20px;padding:20px 20px 8px;position:relative;overflow:hidden}
 .journey h1{color:#f4ecdc}.journey .note{color:#d8ccb4}
-.pagehead{position:relative;border-radius:20px;overflow:hidden;min-height:180px;padding:clamp(20px,3vw,32px);margin-bottom:20px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(255,250,240,.97) 0%,rgba(255,250,240,.9) 42%,rgba(255,250,240,.35) 72%,rgba(255,250,240,.05) 100%),var(--ph) right center/cover var(--card);border:1px solid var(--line)}
-.pagehead h1,.pagehead p{max-width:min(560px,62%)}.pagehead p{margin:0;color:var(--ink)}
+.pagehead{position:relative;border-radius:20px;overflow:hidden;min-height:200px;padding:clamp(20px,3vw,32px);margin-bottom:20px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,var(--card) 0%,var(--card) 38%,rgba(255,250,240,.6) 52%,rgba(255,250,240,0) 68%) no-repeat,var(--ph) right var(--py,40%)/62% auto no-repeat var(--card);border:1px solid var(--line)}
+.pagehead h1,.pagehead p{max-width:min(520px,50%)}.pagehead p{margin:0;color:var(--ink)}
 @media (max-width:700px){.pagehead{background:linear-gradient(rgba(255,250,240,.9),rgba(255,250,240,.9)),var(--ph) center/cover var(--card)}.pagehead h1,.pagehead p{max-width:none}}
 #jr{width:100%;display:block;margin-top:6px}
 #jr text{font:600 13px Manrope,"Noto Sans Devanagari",sans-serif;fill:#f4ecdc}
@@ -482,8 +482,9 @@ function invScore(i){const p=P();const parts=[
 
 /* ---------- views ---------- */
 const V={};
-function head(title,sub){const v=(location.hash||'#home').slice(1);const img=['ask','network','mentors','setup'].includes(v)?'team-2':'team-1';
- return`<section class="pagehead" style="--ph:url(img/${img}.jpg)"><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</section>`}
+const PH={ask:['ask','28%'],capital:['capital','45%'],paperwork:['paperwork','45%'],network:['team-1','35%'],mentors:['team-2','45%'],grow:['grow','22%'],setup:['setup','22%']};
+function head(title,sub){const v=(location.hash||'#home').slice(1);const[img,py]=PH[v]||PH.network;
+ return`<section class="pagehead" style="--ph:url(img/${img}.jpg);--py:${py}"><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</section>`}
 function tabs(view,list){return`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button role="tab" aria-selected="${S.tab[view]===k}" data-act="tab" data-v="${view}" data-k="${k}">${esc(l)}</button>`).join('')}</div>`}
 function bar(p){return`<div class="bar"><i style="width:${clamp(p)*100}%"></i></div>`}
 function speakBtn(txt){return`<button class="btn ghost sm" data-act="speak" data-t="${esc(txt)}" aria-label="${esc(t('listen'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>${esc(t('listen'))}</button>`}

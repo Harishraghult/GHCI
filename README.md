@@ -111,3 +111,14 @@ For cross-language semantic search, also install `sentence-transformers`. It dow
 - Founder data lives in the browser's storage. Production: Postgres + pgvector, a graph database for the network, and auth.
 - Voice in and out over WhatsApp (Bhashini / Sarvam) is the next channel. The web app reads answers aloud.
 - Scheme rules change. Every scheme card links to its official portal, and answers tell founders to confirm there before applying.
+
+## Photo credits
+
+Page photos in `frontend/img/` come from [Pexels](https://www.pexels.com/license/) (free to use, no attribution required):
+[home-shop](https://www.pexels.com/photo/colorful-market-stall-in-chennai-india-30443336/) ·
+[ask](https://www.pexels.com/photo/serious-ethnic-entrepreneur-talking-on-smartphone-while-working-on-laptop-5239710/) ·
+[capital](https://www.pexels.com/photo/seven-indian-rupee-banknotes-hanging-from-clothesline-on-clothes-pegs-3521353/) ·
+[paperwork](https://www.pexels.com/photo/a-woman-signing-the-documents-6517092/) ·
+[grow](https://www.pexels.com/photo/woman-in-traditional-clothing-selling-pottery-18977427/) ·
+[setup](https://www.pexels.com/photo/indian-lady-working-remotely-on-laptop-at-table-in-room-6392976/).
+`team-1.jpg` and `team-2.jpg` were supplied separately; confirm their licence before public use.
