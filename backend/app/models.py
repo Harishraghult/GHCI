@@ -1,0 +1,82 @@
+"""Request bodies. Field names match the frontend's state so it can post its objects as-is."""
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Lang = Literal["en", "hi", "ta"]
+View = Literal["home", "ask", "capital", "paperwork", "network", "mentors", "grow", "setup"]
+
+
+class Profile(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    name: str = "Founder"
+    bizName: str = "My business"
+    track: Literal["new", "existing"] = "new"
+    idea: str = ""
+    vision: str = ""
+    sector: str = "food"
+    state: str = "Uttar Pradesh"
+    city: str = ""
+    gender: str = "female"
+    category: str = "General"
+    age: int = 30
+    loan: int = 0
+    turnover: int = 0
+    outside: bool = False
+    premises: bool = False
+    skills: list[str] = Field(default_factory=list)
+    needs: list[str] = Field(default_factory=list)
+    hours: int = 20
+    langs: list[str] = Field(default_factory=lambda: ["hi"])
+    stage: Literal["idea", "early", "revenue", "growth"] = "idea"
+    dpiit: bool = False
+
+
+class Numbers(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    price: float = 0
+    cost: float = 0
+    units: float = 0
+    fixed: float = 0
+    cap: float = 0
+    reach: float = 0
+    rate: float = 0
+    freq: float = 0
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    lang: Lang = "en"
+    profile: Profile = Field(default_factory=Profile)
+    numbers: Numbers = Field(default_factory=Numbers)
+    done: list[str] = Field(default_factory=list)
+    history: list[Turn] = Field(default_factory=list)
+
+
+class FounderContext(BaseModel):
+    lang: Lang = "en"
+    profile: Profile = Field(default_factory=Profile)
+    numbers: Numbers = Field(default_factory=Numbers)
+    done: list[str] = Field(default_factory=list)
+
+
+class PlanRequest(FounderContext):
+    kind: Literal["plan", "pitch", "grant"] = "plan"
+    sales_recorded: float = 0
+    shortlist: list[str] = Field(default_factory=list)
+
+
+class BriefRequest(FounderContext):
+    mentor: str
+    slot: str = ""
+    questions: list[str] = Field(default_factory=list)
+
+
+class MatchRequest(BaseModel):
+    profile: Profile = Field(default_factory=Profile)
+    kind: Literal["cofounder", "mentor", "investor"] = "cofounder"

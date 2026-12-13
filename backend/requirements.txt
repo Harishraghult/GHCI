@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+anthropic>=2.20
+langgraph>=1.0
+pydantic>=2.7
+python-dotenv>=1.0
+
+# Optional extras:
+#   pip install pypdf                    # ingest PDF documents
+#   pip install sentence-transformers    # multilingual embeddings for hybrid search and goal alignment
