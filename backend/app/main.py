@@ -3,11 +3,11 @@ Serves the frontend at http://localhost:8000 and the API under /api.
 """
 import logging
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Cookie, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, config, generators
+from . import accounts, community, config, generators
 from .domain import economics, match_schemes, rank_investors, rank_people
 from .knowledge import kb
 from .llm import LLMUnavailable
@@ -21,7 +21,18 @@ app = FastAPI(title="Saathi API", version="1.0",
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
                    allow_methods=["*"], allow_headers=["*"])
 accounts.init()
+community.init()
 app.include_router(accounts.router)
+app.include_router(community.router)
+
+
+@app.middleware("http")
+async def revalidate_frontend(request, call_next):
+    """Make browsers re-check the page, styles and scripts on every load, so edits show up without a hard refresh."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 def _llm_call(fn, *args):
@@ -34,6 +45,7 @@ def _llm_call(fn, *args):
 @app.get("/api/health")
 def health():
     return {"ok": True, "model": config.MODEL, "offline": config.OFFLINE,
+            "demo": config.DEMO,
             "kb_chunks": len(kb.chunks), "embeddings": kb.embeddings_on}
 
 
@@ -79,8 +91,9 @@ def api_match(req: MatchRequest):
 
 
 @app.post("/api/admin/reload-kb")
-def api_reload():
-    """Re-read kb.json and kb_extra.jsonl after running the ingest script."""
+def api_reload(saathi_session: str | None = Cookie(None)):
+    """Re-read kb.json and kb_extra.jsonl after running the ingest script. Admins only."""
+    community.admin(saathi_session)
     kb.reload()
     return {"kb_chunks": len(kb.chunks)}
 

@@ -22,3 +22,8 @@ EMBED_MODEL = os.getenv("SAATHI_EMBED_MODEL", "sentence-transformers/paraphrase-
 USE_EMBEDDINGS = os.getenv("SAATHI_EMBEDDINGS", "auto")  # auto | on | off
 # Retrieval score below which Saathi hands off to a human instead of answering.
 MIN_RELEVANCE = float(os.getenv("SAATHI_MIN_RELEVANCE", "0.25"))
+# Demo logins (one per role) and labelled sample profiles. Set to 0 before putting Saathi on the internet.
+DEMO = os.getenv("SAATHI_DEMO", "1") == "1"
+# The real reviewer/admin account. Both must be set.
+ADMIN_EMAIL = os.getenv("SAATHI_ADMIN_EMAIL", "").strip()
+ADMIN_PASSWORD = os.getenv("SAATHI_ADMIN_PASSWORD", "")

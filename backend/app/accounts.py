@@ -24,6 +24,13 @@ COOKIE = "saathi_session"
 SESSION_DAYS = 30
 MAX_STATE_BYTES = 512_000
 DEMO_EMAIL, DEMO_PASSWORD = "demo@saathi.in", "saathi-demo"
+# One demo login per role. Created only while SAATHI_DEMO=1 (the default, for local use).
+DEMO_USERS = {DEMO_EMAIL: ("Kamla Devi", "entrepreneur"), "supporter@saathi.in": ("Nandini Rao", "supporter"),
+              "admin@saathi.in": ("Saathi reviewer", "admin")}
+ROLES = ("entrepreneur", "supporter", "admin")
+PROFILE_KEYS = ("name", "bizName", "track", "idea", "vision", "sector", "state", "city", "area", "gender", "category",
+                "pwd", "firstgen", "boost", "age", "loan", "turnover", "invest", "skills", "needs", "hours", "langs", "stage",
+                "org", "about", "offers", "sectors", "stages", "min", "max", "supType")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 _lock = threading.Lock()
@@ -51,11 +58,24 @@ def init() -> None:
         CREATE TABLE IF NOT EXISTS state(user_id INTEGER PRIMARY KEY, json TEXT NOT NULL, updated REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS applications(user_id INTEGER PRIMARY KEY, data TEXT NOT NULL, status TEXT NOT NULL,
             submitted REAL, score TEXT, feedback TEXT, updated REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS profiles(user_id INTEGER PRIMARY KEY, json TEXT NOT NULL, updated REAL NOT NULL);
         """)
+        have = {r["name"] for r in con.execute("PRAGMA table_info(users)")}
+        for col, ddl in (("role", "TEXT NOT NULL DEFAULT 'entrepreneur'"), ("sample", "INTEGER NOT NULL DEFAULT 0"),
+                         ("seen", "REAL NOT NULL DEFAULT 0")):
+            if col not in have:
+                con.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")
         con.execute("DELETE FROM sessions WHERE expires < ?", (time.time(),))
-        if not con.execute("SELECT 1 FROM users WHERE email=?", (DEMO_EMAIL,)).fetchone():
-            con.execute("INSERT INTO users(email,name,pw,created) VALUES(?,?,?,?)",
-                        (DEMO_EMAIL, "Kamla Devi", hash_pw(DEMO_PASSWORD), time.time()))
+        if config.DEMO:
+            for email, (name, role) in DEMO_USERS.items():
+                if not con.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+                    con.execute("INSERT INTO users(email,name,pw,role,created) VALUES(?,?,?,?,?)",
+                                (email, name, hash_pw(DEMO_PASSWORD), role, time.time()))
+        if config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
+            # The real reviewer account comes from the environment; its password follows SAATHI_ADMIN_PASSWORD.
+            con.execute("INSERT INTO users(email,name,pw,role,created) VALUES(?,?,?,'admin',?) ON CONFLICT(email) DO "
+                        "UPDATE SET role='admin', pw=excluded.pw",
+                        (config.ADMIN_EMAIL.lower(), "Saathi admin", hash_pw(config.ADMIN_PASSWORD), time.time()))
 
 
 # ---------- passwords and sessions ----------
@@ -91,13 +111,33 @@ def current_user(token: str | None) -> sqlite3.Row:
     with db() as con:
         row = con.execute("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?",
                           (_tok_hash(token), time.time())).fetchone()
-    if not row:
+    if not row or (row["email"] in DEMO_USERS and not config.DEMO):
         raise HTTPException(401, "Your session has ended. Please log in again.")
     return row
 
 
 def _public(u: sqlite3.Row) -> dict:
-    return {"name": u["name"], "email": u["email"], "lang": u["lang"], "demo": u["email"] == DEMO_EMAIL}
+    return {"name": u["name"], "email": u["email"], "lang": u["lang"], "demo": u["email"] in DEMO_USERS,
+            "role": u["role"], "id": u["id"]}
+
+
+def clean_profile(p) -> dict:
+    """The part of a saved profile that matching, stats and reviews may read. Bounded in size."""
+    out = {}
+    for k in PROFILE_KEYS:
+        v = p.get(k) if isinstance(p, dict) else None
+        if isinstance(v, str):
+            out[k] = v[:600]
+        elif isinstance(v, (bool, int, float)):
+            out[k] = v
+        elif isinstance(v, list):
+            out[k] = [str(x)[:60] for x in v[:30]]
+    return out
+
+
+def save_profile(con, uid: int, p) -> None:
+    con.execute("INSERT INTO profiles VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET json=excluded.json, "
+                "updated=excluded.updated", (uid, json.dumps(clean_profile(p)), time.time()))
 
 
 # Login throttling: at most 5 failures per email+IP in 15 minutes.
@@ -120,6 +160,7 @@ class SignupBody(BaseModel):
     email: str = Field(max_length=200)
     password: str = Field(min_length=8, max_length=200)
     lang: str = "en"
+    role: str = "entrepreneur"
 
 
 class LoginBody(BaseModel):
@@ -135,9 +176,11 @@ def signup(body: SignupBody, resp: Response):
     with db() as con:
         if con.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
             raise HTTPException(409, "An account with this email already exists. Log in instead.")
-        cur = con.execute("INSERT INTO users(email,name,pw,lang,created) VALUES(?,?,?,?,?)",
+        # Nobody can sign up as an admin; reviewers are set in the environment.
+        cur = con.execute("INSERT INTO users(email,name,pw,lang,role,created) VALUES(?,?,?,?,?,?)",
                           (email, body.name.strip(), hash_pw(body.password),
-                           body.lang if body.lang in ("en", "hi", "ta") else "en", time.time()))
+                           body.lang if body.lang in ("en", "hi", "ta") else "en",
+                           "supporter" if body.role == "supporter" else "entrepreneur", time.time()))
         uid = cur.lastrowid
         row = con.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     _start_session(resp, uid)
@@ -151,6 +194,8 @@ def login(body: LoginBody, request: Request, resp: Response):
     _throttle(key)
     with db() as con:
         row = con.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+    if email in DEMO_USERS and not config.DEMO:
+        row = None
     if not row or not check_pw(body.password, row["pw"]):
         _fails.setdefault(key, []).append(time.time())
         raise HTTPException(401, "That email and password don't match.")
@@ -178,7 +223,8 @@ def get_state(saathi_session: str | None = Cookie(None)):
     u = current_user(saathi_session)
     with db() as con:
         row = con.execute("SELECT json FROM state WHERE user_id=?", (u["id"],)).fetchone()
-    return {"state": json.loads(row["json"]) if row else None}
+        prof = con.execute("SELECT json FROM profiles WHERE user_id=?", (u["id"],)).fetchone()
+    return {"state": json.loads(row["json"]) if row else None, "profile": json.loads(prof["json"]) if prof else None}
 
 
 @router.put("/state")
@@ -194,6 +240,8 @@ async def put_state(request: Request, saathi_session: str | None = Cookie(None))
     with db() as con:
         con.execute("INSERT INTO state VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET json=excluded.json, "
                     "updated=excluded.updated", (u["id"], json.dumps(state), time.time()))
+        if isinstance(state, dict) and isinstance(state.get("p"), dict):
+            save_profile(con, u["id"], state["p"])
     return {"ok": True}
 
 
@@ -239,7 +287,7 @@ def get_app(saathi_session: str | None = Cookie(None)):
 def put_app(body: AppBody, saathi_session: str | None = Cookie(None)):
     u = current_user(saathi_session)
     a = _app_row(u["id"])
-    if a["status"] != "draft":
+    if a["status"] not in ("draft", "changes"):
         raise HTTPException(409, "This application is already submitted. Withdraw it to edit.")
     a["data"] = body.data
     _save_app(u["id"], a)

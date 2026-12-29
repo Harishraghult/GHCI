@@ -2,13 +2,13 @@
 
 GenAI for equitable entrepreneurship (AnitaB.org India hackathon, Problem Statement 1: Founder's Edge).
 
-Saathi gives first-time, women and small-town founders the four things the privileged already have:
+Saathi is a free startup accelerator that puts rural, women, minority and first-time founders first. It gives them the four things the privileged already have:
 
 | Missing advantage | Saathi's answer |
 |---|---|
 | A mentor | Co-founder agent (RAG + Claude), plus volunteer and paid human mentors |
 | The network | Matchmaker: ranked co-founders, mentors and investors with a 0–100 compatibility score; contact details unlock step by step |
-| Capital | Government scheme matcher and investor dashboard |
+| Capital | Government scheme and subsidy matcher, public fundraisers backed by several supporters, verified investors |
 | Paperwork | Secretary/Treasurer agent: Udyam, FSSAI, GST, labels, invoices, ledger |
 
 ## Run it
@@ -30,7 +30,7 @@ On Windows you can also double-click `start.bat` after the first install.
 
 **Credentials:** run `ant auth login` once (browser sign-in to a Claude Console account; the SDK picks it up automatically), or set `ANTHROPIC_API_KEY` in `backend/.env`.
 
-**No key or no internet?** Set `SAATHI_OFFLINE=1`. Chat still answers, straight from the knowledge-base source text, and the AI-only buttons are hidden. Opening `frontend/index.html` directly, with no server, runs the full offline demo.
+**No key or no internet?** Set `SAATHI_OFFLINE=1`. Chat still answers, straight from the knowledge-base source text, and the AI-only buttons are hidden. Opening `frontend/index.html` directly, with no server, runs the founder tools offline; fundraisers, forum, matches and review need the server.
 
 ## Public site, accounts and applications
 
@@ -42,25 +42,53 @@ Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
 | Fixed batch deadlines | Rolling applications, decision within 14 days |
 | Takes equity | 0% equity |
 | In person, in English | Online, in English, Hindi and Tamil; answers can be spoken |
-| Pedigree and warm intros help | Blind first review: no college, gender or caste asked; names and contacts hidden |
+| Pedigree and warm intros help | Blind first review: the form asks for no college, gender or caste; names and contacts hidden. Priority support is opt-in and changes the queue, never the score |
 | Open messaging between strangers | Ranked matches, intro-note requests, contact unlocked only with consent |
 
-- **Pages:** `#` landing page · `#login` · `#signup` · `#apply` (works before signing up; the draft is kept) · dashboard pages need an account.
-- **Demo account:** `demo@saathi.in` / `saathi-demo`, or the "Explore with the demo account" button.
+- **Pages:** `#` landing page · `#login` · `#signup` · `#apply` (works before signing up; the draft is kept) · fundraisers, forum and impact are public · other dashboard pages need an account.
 - **Accounts:** stored in `backend/data/saathi.db` (SQLite, gitignored). Passwords are scrypt hashes; sessions are httpOnly cookies; 5 failed logins in 15 minutes locks that email for a while.
 - **Application scoring:** the published rubric in `backend/app/application.py`. Claude writes the feedback and per-answer coaching when credentials are set; otherwise rule-based feedback is used.
 - **Without the server** (opening `frontend/index.html` directly), accounts and applications are kept in that browser only.
+
+## Three roles, with a person in every decision
+
+| Role | Demo login (password `saathi-demo`) | What they do |
+|---|---|---|
+| Entrepreneur | `demo@saathi.in` | Plan, find schemes, apply, raise money, ask to meet supporters |
+| Supporter (investor, mentor, buyer, NGO) | `supporter@saathi.in` | See ranked founders, pledge, answer introductions |
+| Reviewer (admin) | `admin@saathi.in` | Verify both sides, decide on applications, fundraisers, introductions and reported posts, answer questions |
+
+**Before putting this online:** set `SAATHI_DEMO=0` and your own `SAATHI_ADMIN_EMAIL` and `SAATHI_ADMIN_PASSWORD`. The demo passwords are public.
+
+| Feature | How it works |
+|---|---|
+| Five tabs and a chat button | Home, Funding, People, Community, My business. "Ask Saathi" floats on every page, with voice input and "Ask a person" |
+| Languages | Every page in English, Hindi and Tamil. Strings live beside the code and in `frontend/js/i18n.js` |
+| Verification | Founders and supporters send one proof (Udyam, FSSAI, GSTIN, artisan card, CIN and so on). The format is checked by code and a reviewer decides. Founders without papers can use a letter from a teacher, bank mitra or panchayat member. Aadhaar numbers are refused |
+| Business size | Micro, small, medium or large, from the MSME limits in force since April 2025, with what each size can get and a PMEGP subsidy estimate |
+| Priority support | Rural, women-led, SC/ST/OBC/minority, disabled and first-generation founders can choose to be reviewed first. Others see a badge, never the reason. Scores don't change |
+| Matching | Code computes a 0–100 score from need, sector, money, stage, language, place and track record. Claude explains a match on request. A reviewer reads each introduction, then the other side accepts or declines. Emails are shared only after a yes |
+| Fundraisers | Several supporters can back one business. Goals, pledges and updates are public and appear in everyone's notifications |
+| Track record | Built only from what happens on Saathi: verification, progress, goals reached, helpful answers. New people are shown as new |
+| Forum | Ask and answer by topic and language, mark answers helpful, report posts. Translation uses Claude |
+| Impact | Shares of women, rural, SC/ST/OBC/minority and first-time founders. Groups that are too small are hidden |
+
+A pledge is a promise. **No money moves through Saathi**, and it does not offer shares or returns.
 
 ## Layout
 
 ```
 saathi/
-├── frontend/index.html        Single-page app: public site, login, application, dashboard (English · Hindi · Tamil)
+├── frontend/index.html        Single-page app: public site, login, application, founder tools
+├── frontend/js/community.js   Roles, navigation, chat button, matching, fundraisers, forum, impact, review desk
+├── frontend/js/i18n.js        Hindi and Tamil dictionaries
 ├── frontend/css/saathi.css    Styles (palette #164A41 · #4D774E · #9DC88D · #F1B24A · #FFFFFF)
 └── backend/
     ├── app/
     │   ├── main.py            FastAPI routes; also serves the frontend
     │   ├── accounts.py        Sign-up, login, sessions, saved state, application endpoints
+    │   ├── community.py       Verification, fundraisers, matching, introductions, forum, notifications, impact, admin
+    │   ├── seed.py            Fictional sample community for the demo
     │   ├── application.py     Application rubric, blind view, feedback and answer coaching
     │   ├── orchestrator.py    LangGraph: route → retrieve → specialist agent → guard (or human handoff)
     │   ├── generators.py      Business plan / pitch / grant, pressure-test review, roadmap, mentor brief
@@ -100,9 +128,16 @@ Numbers are never left to the model. Margin, break-even, scheme eligibility and 
 | POST | `/api/roadmap` | Personal milestone roadmap (English / Hindi / Tamil) | yes |
 | POST | `/api/mentor-brief` | Pre-session brief for a human mentor | yes |
 | POST | `/api/economics` | Margin, profit, break-even, reachable market | |
-| POST | `/api/schemes` | Eligibility for 8 central and state schemes, with reasons | |
+| POST | `/api/schemes` | Eligibility for central and state schemes, with reasons | |
 | POST | `/api/match` | Ranked co-founders, mentors or investors with score breakdowns | |
-| POST | `/api/admin/reload-kb` | Reload the knowledge base after ingesting | |
+| POST | `/api/admin/reload-kb` | Reload the knowledge base after ingesting (reviewers only) | |
+| GET, POST | `/api/fundraisers`, `/{id}/pledge`, `/{id}/update` | Public fundraisers, pledges and updates | |
+| GET, POST | `/api/matches`, `/api/intros` | Ranked matches and introductions | `matches/why` only |
+| GET, POST | `/api/forum`, `/{id}/reply`, `/vote`, `/report` | Open forum | |
+| GET | `/api/feed`, `/api/impact`, `/api/ranking` | Notifications, impact numbers, track-record ranking | |
+| POST | `/api/verification`, `/api/help` | Send a proof; ask a person | |
+| POST | `/api/translate` | Translate a post | yes |
+| GET, POST | `/api/admin/...` | Review queue and decisions (reviewers only) | |
 
 ## Adding knowledge
 
@@ -125,12 +160,15 @@ For cross-language semantic search, also install `sentence-transformers`. It dow
 | `SAATHI_OFFLINE` | `0` | `1` = never call Claude |
 | `SAATHI_EMBEDDINGS` | `auto` | `auto` / `on` / `off` |
 | `SAATHI_MIN_RELEVANCE` | `0.25` | Below this, hand off to a human instead of answering |
+| `SAATHI_DEMO` | `1` | `0` = no demo logins or sample community. Set before first start |
+| `SAATHI_ADMIN_EMAIL`, `SAATHI_ADMIN_PASSWORD` | empty | Your own reviewer account |
 
 ## What's simulated
 
-- People, investors, competitor prices and ledger entries are fictional samples.
+- Sample people, investors, competitor prices and ledger entries are fictional and labelled in the app.
+- Verification checks the format of a number, then relies on the reviewer. It is not connected to government databases.
 - Mentor payment and video calls are placeholders (production: Razorpay, an in-app video service).
-- Founder data lives in the browser's storage. Production: Postgres + pgvector, a graph database for the network, and auth.
+- Accounts and data are in one SQLite file. Production: Postgres + pgvector, backups, and email or SMS for sign-in codes and notifications.
 - Voice in and out over WhatsApp (Bhashini / Sarvam) is the next channel. The web app reads answers aloud.
 - Scheme rules change. Every scheme card links to its official portal, and answers tell founders to confirm there before applying.
 

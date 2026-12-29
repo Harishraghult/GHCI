@@ -63,7 +63,8 @@ def economics_text(n: Numbers) -> str:
 
 def profile_text(p: Profile) -> str:
     return (
-        f"{p.name}, founder of {p.bizName} ({SECTORS.get(p.sector, p.sector)}) in {p.city}, {p.state}. "
+        f"{p.name}, founder of {p.bizName} ({SECTORS.get(p.sector, p.sector)}) in {p.city}, {p.state}"
+        f"{' (' + p.area + ')' if p.area else ''}. MSME size class: {classify(p.invest, p.turnover)}. "
         f"Track: {'new founder' if p.track == 'new' else 'existing business'}; stage: {p.stage}. "
         f"Idea: {p.idea} Vision: {p.vision} "
         f"Needs {inr(p.loan)}; expected yearly sales {inr(p.turnover)}; "
@@ -71,6 +72,30 @@ def profile_text(p: Profile) -> str:
         f"Skills: {', '.join(p.skills) or 'none listed'}. Gaps: {', '.join(p.needs) or 'none listed'}. "
         f"Languages: {', '.join(p.langs)}."
     )
+
+
+# ---------- enterprise size ----------
+# MSME limits in force since 1 April 2025 (gross plant & machinery investment, annual turnover). Both must be within
+# the limit; crossing either one moves the business up a class.
+CRORE = 10_000_000
+SIZE_LIMITS = [("micro", 2.5 * CRORE, 10 * CRORE), ("small", 25 * CRORE, 100 * CRORE), ("medium", 125 * CRORE, 500 * CRORE)]
+
+
+def classify(invest: float, turnover: float) -> str:
+    for name, inv, turn in SIZE_LIMITS:
+        if (invest or 0) <= inv and (turnover or 0) <= turn:
+            return name
+    return "large"
+
+
+def is_special(p: Profile) -> bool:
+    return p.gender == "female" or p.category in ("SC", "ST", "OBC", "Minority")
+
+
+def pmegp_rate(p: Profile) -> tuple[int, int]:
+    """(subsidy %, own contribution %) for a new PMEGP unit."""
+    rural = p.area == "rural"
+    return (35 if rural else 25, 5) if is_special(p) else (25 if rural else 15, 10)
 
 
 # ---------- schemes ----------
@@ -92,6 +117,17 @@ SCHEMES = [
                    (p.loan <= 500_000, "Loan need up to ₹5 lakh", False)]),
     ("needs", "NEEDS (Tamil Nadu)", "Capital subsidy for first-generation entrepreneurs", "https://www.msmeonline.tn.gov.in/needs",
      lambda p, d: [(p.state == "Tamil Nadu", "Resident of Tamil Nadu", False), (21 <= p.age <= 45, "Age 21–45", False)]),
+    ("vishwakarma", "PM Vishwakarma", "Collateral-free loans up to ₹3 lakh at 5% for traditional artisans, plus a toolkit",
+     "https://pmvishwakarma.gov.in",
+     lambda p, d: [(p.sector in ("crafts", "services"), "Works by hand in one of the listed traditional trades", False),
+                   (p.age >= 18, "Age 18 or above", False)]),
+    ("nmdfc", "NMDFC term loan", "Loans up to ₹20–30 lakh at 6–8% for minority communities", "https://nmdfc.org",
+     lambda p, d: [(p.category == "Minority", "From a notified minority community", False),
+                   (True, "To confirm: family income within the limit (₹3 lakh, or ₹8 lakh for credit line 2)", True)]),
+    ("svep", "SVEP (Start-up Village Entrepreneurship)", "Training, hand-holding and a community enterprise loan in villages",
+     "https://aajeevika.gov.in",
+     lambda p, d: [(p.area == "rural", "Business in a rural area", False), (p.sector != "agri", "Non-farm business", False),
+                   (True, "To confirm: self-help-group member or family, in a covered block", True)]),
     ("seed", "Startup India Seed Fund", "Grant or debt for innovative startups", "https://seedfund.startupindia.gov.in",
      lambda p, d: [(p.dpiit, "DPIIT-recognised startup", False), (p.sector == "tech", "Technology-led innovation", False)]),
 ]

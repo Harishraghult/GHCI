@@ -22,6 +22,8 @@ class Profile(BaseModel):
     age: int = 30
     loan: int = 0
     turnover: int = 0
+    invest: int = 0
+    area: str = ""
     outside: bool = False
     premises: bool = False
     skills: list[str] = Field(default_factory=list)
