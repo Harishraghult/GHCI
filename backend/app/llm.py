@@ -48,6 +48,11 @@ class LLM:
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )
+        except TypeError as e:
+            # The SDK raises TypeError when it finds no API key or `ant auth login` profile at all.
+            if "authentication" not in str(e).lower():
+                raise
+            raise LLMUnavailable("No Claude credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.") from e
         except anthropic.AuthenticationError as e:
             raise LLMUnavailable("No valid Claude credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.") from e
         except anthropic.RateLimitError as e:

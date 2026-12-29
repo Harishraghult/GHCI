@@ -32,14 +32,36 @@ On Windows you can also double-click `start.bat` after the first install.
 
 **No key or no internet?** Set `SAATHI_OFFLINE=1`. Chat still answers, straight from the knowledge-base source text, and the AI-only buttons are hidden. Opening `frontend/index.html` directly, with no server, runs the full offline demo.
 
+## Public site, accounts and applications
+
+Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
+
+| Usual accelerator gap | What Saathi does |
+|---|---|
+| About 1–2% get in; the rest get a form email | Every applicant gets a rubric score and written feedback |
+| Fixed batch deadlines | Rolling applications, decision within 14 days |
+| Takes equity | 0% equity |
+| In person, in English | Online, in English, Hindi and Tamil; answers can be spoken |
+| Pedigree and warm intros help | Blind first review: no college, gender or caste asked; names and contacts hidden |
+| Open messaging between strangers | Ranked matches, intro-note requests, contact unlocked only with consent |
+
+- **Pages:** `#` landing page · `#login` · `#signup` · `#apply` (works before signing up; the draft is kept) · dashboard pages need an account.
+- **Demo account:** `demo@saathi.in` / `saathi-demo`, or the "Explore with the demo account" button.
+- **Accounts:** stored in `backend/data/saathi.db` (SQLite, gitignored). Passwords are scrypt hashes; sessions are httpOnly cookies; 5 failed logins in 15 minutes locks that email for a while.
+- **Application scoring:** the published rubric in `backend/app/application.py`. Claude writes the feedback and per-answer coaching when credentials are set; otherwise rule-based feedback is used.
+- **Without the server** (opening `frontend/index.html` directly), accounts and applications are kept in that browser only.
+
 ## Layout
 
 ```
 saathi/
-├── frontend/index.html        Single-page app (cream / green / brown), English · Hindi · Tamil
+├── frontend/index.html        Single-page app: public site, login, application, dashboard (English · Hindi · Tamil)
+├── frontend/css/saathi.css    Styles (palette #164A41 · #4D774E · #9DC88D · #F1B24A · #FFFFFF)
 └── backend/
     ├── app/
     │   ├── main.py            FastAPI routes; also serves the frontend
+    │   ├── accounts.py        Sign-up, login, sessions, saved state, application endpoints
+    │   ├── application.py     Application rubric, blind view, feedback and answer coaching
     │   ├── orchestrator.py    LangGraph: route → retrieve → specialist agent → guard (or human handoff)
     │   ├── generators.py      Business plan / pitch / grant, pressure-test review, roadmap, mentor brief
     │   ├── knowledge.py       Knowledge base + hybrid retrieval (BM25 + optional embeddings + metadata boost)

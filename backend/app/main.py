@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import config, generators
+from . import accounts, config, generators
 from .domain import economics, match_schemes, rank_investors, rank_people
 from .knowledge import kb
 from .llm import LLMUnavailable
@@ -20,6 +20,8 @@ app = FastAPI(title="Saathi API", version="1.0",
               description="GenAI co-founder for first-time founders: agents, RAG, schemes and matching.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
                    allow_methods=["*"], allow_headers=["*"])
+accounts.init()
+app.include_router(accounts.router)
 
 
 def _llm_call(fn, *args):
