@@ -179,7 +179,7 @@ def signup(body: SignupBody, resp: Response):
         # Nobody can sign up as an admin; reviewers are set in the environment.
         cur = con.execute("INSERT INTO users(email,name,pw,lang,role,created) VALUES(?,?,?,?,?,?)",
                           (email, body.name.strip(), hash_pw(body.password),
-                           body.lang if body.lang in ("en", "hi", "ta") else "en",
+                           body.lang if re.fullmatch(r"[a-z]{2}", body.lang) else "en",
                            "supporter" if body.role == "supporter" else "entrepreneur", time.time()))
         uid = cur.lastrowid
         row = con.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()

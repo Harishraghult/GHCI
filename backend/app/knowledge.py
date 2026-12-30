@@ -20,7 +20,26 @@ STOP = set(
     "from by your you we our will which when where much need get any about am was "
     "के का की है में से को और क्या कैसे मैं मेरा मेरी मेरे लिए पर भी यह हैं कर करें करूँ कितना चाहिए हो".split()
 )
-WORD = re.compile(r"[\wऀ-ॿ஀-௿]+", re.UNICODE)
+WORD = re.compile(r"[\w\u0900-\u0dff\u200c\u200d]+", re.UNICODE)  # Indic vowel signs are not \w
+
+
+def _terms() -> dict[str, tuple[str, ...]]:
+    """Business words in Indian languages -> English search words, shared with the frontend."""
+    try:
+        src = (config.FRONTEND_DIR / "js" / "terms.js").read_text(encoding="utf-8")
+        return {k: tuple(v) for k, v in json.loads(src[src.index("{"):src.rindex("}") + 1]).items()}
+    except (OSError, ValueError):
+        log.warning("terms.js not found: questions in Indian languages match Hindi keywords only")
+        return {}
+
+
+TERMS = _terms()
+
+
+def expand(q: str) -> str:
+    """The question plus the English words for any business terms in it: 'నాకు లోన్ కావాలి' -> '... loan'."""
+    words = [w + "$" for w in WORD.findall(q.lower())]  # "$" lets a stem ask for the whole word
+    return " ".join([q, *(en for en, stems in TERMS.items() if any(w.startswith(stems) for w in words))])
 
 
 def stem(w: str) -> str:

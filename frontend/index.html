@@ -4,26 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Saathi: the accelerator for founders India overlooks</title>
-<meta name="claude:search" content="Saathi is a free, multilingual startup accelerator and AI co-founder for first-time, small-town and women founders in India, built like Y Combinator but without its gaps: rolling applications, written feedback for every applicant, blind review, zero equity, co-founder and mentor networking with staged contact unlock, government scheme matching and paperwork help. Deep green, leaf green and amber interface in English, Hindi and Tamil.">
+<meta name="claude:search" content="Saathi is a free, multilingual startup accelerator and AI co-founder for first-time, small-town and women founders in India, built like Y Combinator but without its gaps: rolling applications, written feedback for every applicant, blind review, zero equity, co-founder and mentor networking with staged contact unlock, government scheme matching and paperwork help. Deep green, leaf green and amber interface in English, Hindi, Tamil, Telugu, Kannada, Marathi and Gujarati.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/saathi.css?v=21">
+<link rel="stylesheet" href="css/saathi.css?v=26">
+<link rel="stylesheet" href="css/app.css?v=1">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="boot" class="loading">Saathi…</div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 34 34"><circle class="sp-r" cx="17" cy="17" r="16"/><circle class="sp-c" cx="17" cy="17" r="16" fill="#fff"/><path class="sp-s" pathLength="1" d="M17 27V15" stroke="#F1B24A" stroke-width="2.6" stroke-linecap="round"/><path class="sp-a" d="M17 17c-6 0-9-4-9-9 6 0 9 4 9 9z" fill="#4D774E"/><path class="sp-b" d="M17 15c0-5 3-8 9-8 0 5-3 8-9 8z" fill="#9DC88D"/></svg><b class="sp-w"><span id="spW">Saathi</span></b></div>
+<script>try{const l=JSON.parse(localStorage.getItem('saathi.lang'));spW.textContent={hi:'साथी',mr:'साथी',ta:'சாத்தி',te:'సాథి',kn:'ಸಾಥಿ',gu:'સાથી'}[l]||'Saathi'}catch(e){}</script>
+<div id="boot" class="loading" hidden></div>
 <div id="site" hidden></div>
 <div id="app" hidden>
 <header class="top">
  <a class="brand" href="#"><span id="topLogo"></span><div><b>Saathi</b><br><small id="tag">Your always-on co-founder</small></div></a>
- <span class="sp"></span>
- <select id="lang" data-langsel aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select>
+ <div class="navw" id="navw"><nav id="nav" aria-label="Sections"></nav></div>
+ <span class="sp" hidden></span>
+ <select id="lang" data-langsel aria-label="Language"></select>
  <span id="topBell"></span>
  <a class="who-top" id="whoTop" href="#setup"></a>
  <button class="btn sm light" data-act="logout" id="logoutBtn">Log out</button>
 </header>
 <div class="shell">
- <nav id="nav" aria-label="Sections"></nav>
  <main id="main"></main>
 </div>
 </div>
@@ -31,7 +34,9 @@
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/i18n.js?v=3"></script>
+<script src="js/i18n.js?v=9"></script>
+<script src="js/lang.js?v=7"></script>
+<script src="js/terms.js?v=1"></script>
 <script>
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -131,7 +136,7 @@ const KB=[
 {id:'pb-pricing',col:'playbook',title:'Pricing homemade products',src:'Saathi playbook: pricing',kw:'price pricing margin cost दाम कीमत मुनाफ़ा लागत',
  en:'Price = full cost per unit + margin. For homemade food aim for at least 35–40% gross margin, because breakage, free samples and delivery usually eat 10–15%. Do not undercut the local leader unless your cost really is lower.',
  hi:'दाम = प्रति यूनिट पूरी लागत + मुनाफ़ा। घर के बने खाने में कम से कम 35–40% मुनाफ़ा रखें, क्योंकि टूट-फूट, सैंपल और डिलीवरी में 10–15% चला जाता है। जब तक आपकी लागत सच में कम न हो, बाज़ार के बड़े विक्रेता से कम दाम न रखें।',
- you:p=>{const n=S.numbers,m=(n.price-n.cost)/n.price;return L(`At ₹${n.price} with a cost of ₹${n.cost}, your margin is ${Math.round(m*100)}%. ${m<.35?'That is below the 35% floor — raise the price or cut cost.':'That is healthy — keep it as you grow.'}`,`₹${n.price} दाम और ₹${n.cost} लागत पर आपका मुनाफ़ा ${Math.round(m*100)}% है। ${m<.35?'यह 35% से कम है — दाम बढ़ाएँ या लागत घटाएँ।':'यह ठीक है — बढ़ते समय इसे बनाए रखें।'}`,`₹${n.price} விலை, ₹${n.cost} செலவில் உங்கள் லாபம் ${Math.round(m*100)}%. ${m<.35?"இது 35% அடிப்படைக்குக் குறைவு; விலையை உயர்த்துங்கள் அல்லது செலவைக் குறையுங்கள்.":"இது நல்ல நிலை; வளரும்போதும் இதைக் காத்துக்கொள்ளுங்கள்."}`)},
+ you:p=>{const n=S.numbers,m=(n.price-n.cost)/n.price;return L(`At ₹${n.price} with a cost of ₹${n.cost}, your margin is ${Math.round(m*100)}%. ${m<.35?tr('That is below the 35% floor. Raise the price or cut cost.'):tr('That is healthy. Keep it as you grow.')}`,`₹${n.price} दाम और ₹${n.cost} लागत पर आपका मुनाफ़ा ${Math.round(m*100)}% है। ${m<.35?'यह 35% से कम है — दाम बढ़ाएँ या लागत घटाएँ।':'यह ठीक है — बढ़ते समय इसे बनाए रखें।'}`,`₹${n.price} விலை, ₹${n.cost} செலவில் உங்கள் லாபம் ${Math.round(m*100)}%. ${m<.35?"இது 35% அடிப்படைக்குக் குறைவு; விலையை உயர்த்துங்கள் அல்லது செலவைக் குறையுங்கள்.":"இது நல்ல நிலை; வளரும்போதும் இதைக் காத்துக்கொள்ளுங்கள்."}`)},
  next:{en:'Open pricing calculator',hi:'प्राइसिंग कैलकुलेटर खोलें',v:'grow'}},
 {id:'pb-channels',col:'playbook',title:'Where to sell first',src:'Saathi playbook: sales channels',kw:'sell selling channel customers online marketplace whatsapp बेचें ग्राहक ऑनलाइन दुकान',
  en:'Start with channels you already have: WhatsApp groups, neighbourhood shops, housing-society groups and local fairs. Move to marketplaces only after you have steady repeat orders, since commission and shipping can take 25–35% of the price.',
@@ -167,7 +172,7 @@ const KB=[
 {id:'sch-mudra',col:'scheme',title:'PM Mudra Yojana loans',src:'mudra.org.in',kw:'mudra loan collateral shishu kishore tarun मुद्रा लोन कर्ज़',
  en:'Mudra loans need no collateral: Shishu up to ₹50,000, Kishore ₹50,000–₹5 lakh, Tarun ₹5–10 lakh, and Tarun Plus up to ₹20 lakh for those who repaid a Tarun loan. Apply at any bank, small finance bank or NBFC, or on the JanSamarth portal.',
  hi:'मुद्रा लोन में गारंटी नहीं चाहिए: शिशु ₹50,000 तक, किशोर ₹50,000–₹5 लाख, तरुण ₹5–10 लाख, और तरुण लोन चुकाने वालों के लिए तरुण प्लस ₹20 लाख तक। किसी भी बैंक, स्मॉल फ़ाइनेंस बैंक या NBFC में, या जनसमर्थ पोर्टल पर आवेदन करें।',
- you:p=>L(`Your need of ${inr(p.loan)} falls in the ${p.loan<=50000?'Shishu':p.loan<=500000?'Kishore':'Tarun'} category.`,`आपकी ज़रूरत ${inr(p.loan)} ${p.loan<=50000?'शिशु':p.loan<=500000?'किशोर':'तरुण'} श्रेणी में आती है।`,`உங்கள் தேவை ${inr(p.loan)}, ${p.loan<=50000?"சிசு":p.loan<=500000?"கிஷோர்":"தருண்"} பிரிவில் வருகிறது.`),
+ you:p=>L(`Your need of ${inr(p.loan)} falls in the ${tr(p.loan<=50000?'Shishu':p.loan<=500000?'Kishore':'Tarun')} category.`,`आपकी ज़रूरत ${inr(p.loan)} ${p.loan<=50000?'शिशु':p.loan<=500000?'किशोर':'तरुण'} श्रेणी में आती है।`,`உங்கள் தேவை ${inr(p.loan)}, ${p.loan<=50000?"சிசு":p.loan<=500000?"கிஷோர்":"தருண்"} பிரிவில் வருகிறது.`),
  next:{en:'See matched schemes',hi:'मेल खाती योजनाएँ देखें',v:'capital'}},
 {id:'sch-pmegp',col:'scheme',title:'PMEGP subsidy',src:'KVIC, kviconline.gov.in',kw:'pmegp subsidy kvic new unit सब्सिडी अनुदान',
  en:'PMEGP gives a 15–35% subsidy on new projects (up to ₹50 lakh in manufacturing, ₹20 lakh in services). Women, SC/ST, OBC, minorities and rural applicants get the higher rate and put in only 5% themselves. Apply on kviconline.gov.in; short entrepreneurship training is part of the process.',
@@ -254,14 +259,16 @@ function hydrate(st){const d=DEF();
 let S=hydrate(null);S.lang=LS.get('saathi.lang','en');
 const ukey=()=>KEY+':'+(USER?USER.email:'guest');
 let syncT;
-const save=()=>{if(!USER)return;LS.set(ukey(),S);if(API){clearTimeout(syncT);syncT=setTimeout(()=>{req('PUT','state',{state:S}).catch(()=>{})},800)}};
+const save=()=>{if(!USER)return;LS.set(ukey(),S);syncShop();if(API){clearTimeout(syncT);syncT=setTimeout(()=>{req('PUT','state',{state:S}).catch(()=>{})},800)}};
 const ctx=()=>({lang:S.lang,profile:S.p,numbers:S.numbers,done:Object.keys(S.done)});
-const L=(en,hi,ta)=>S.lang==='hi'?(hi||HI[en]||en):S.lang==='ta'?(ta||TA[en]||en):en;
+/* L(english, hindi, tamil): Hindi and Tamil are written in place or in js/i18n.js. Every other language has its own file in
+   js/lang/, keyed by the English text. Text with numbers or names in it is matched against patterns such as "{0} of {1} schemes". */
+const L=(en,hi,ta)=>S.lang==='en'?en:S.lang==='hi'?(hi||HI[en]||en):S.lang==='ta'?(ta||TA[en]||en):xl(en);
 /* tr() translates fixed English data (sectors, scheme rules, server messages) through js/i18n.js */
-const tr=en=>S.lang==='en'?(EN[en]||en):L(en);
-const LOC=()=>({hi:'hi-IN',ta:'ta-IN',en:'en-IN'})[S.lang]||'en-IN';
+const tr=en=>S.lang==='en'?(EN[en]||en):S.lang==='hi'||S.lang==='ta'?L(en):xl(EN[en]||en);
+const VOICE=()=>S.lang+'-IN',LOC=()=>S.lang+'-IN-u-nu-latn';
 const secName=k=>tr(SECTORS[k]||'Small business');
-const t=k=>T[S.lang][k]||T.en[k];
+const t=k=>T[S.lang]?T[S.lang][k]||T.en[k]:xl(T.en[k]);
 const P=()=>S.p;
 
 /* ---------- roadmap ---------- */
@@ -277,6 +284,7 @@ const tok=s=>(String(s).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(
 const DOCS=KB.map(d=>{const w=tok([d.title,d.kw,d.kw,d.en,d.hi].join(' '));const tf={};w.forEach(x=>tf[x]=(tf[x]||0)+1);return{d,tf,len:w.length}});
 const AVG=DOCS.reduce((a,x)=>a+x.len,0)/DOCS.length;
 const DF={};DOCS.forEach(x=>Object.keys(x.tf).forEach(w=>DF[w]=(DF[w]||0)+1));
+const expand=q=>{const w=(String(q).toLowerCase().match(/[\p{L}\p{M}\p{N}\u200c\u200d]+/gu)||[]).map(x=>x+'$');return[q,...Object.keys(TERMS).filter(k=>TERMS[k].some(s=>w.some(x=>x.startsWith(s))))].join(' ')};
 const bm25=q=>{const qt=[...new Set(tok(q))];return DOCS.map(x=>{let s=0;qt.forEach(w=>{const f=x.tf[w];if(!f)return;const idf=Math.log(1+(DOCS.length-DF[w]+.5)/(DF[w]+.5));s+=idf*f*2.2/(f+1.2*(.25+.75*x.len/AVG))});return{d:x.d,s}})};
 const AGENTS={
  secretary:{n:'Secretary / Treasurer agent',cols:['regulation'],re:/gst|fssai|licen|regist|udyam|invoice|tax|label|bill|account|paper|form|पंजीकरण|लाइसेंस|जीएसटी|काग़ज|कागज|लेबल|बिल|टैक्स|उद्यम|பதிவு|உரிமம்/i},
@@ -286,55 +294,16 @@ const AGENTS={
  cofounder:{n:'Co-founder agent',cols:['playbook'],re:/./}};
 function route(q){for(const k of ['secretary','schemes','match','plan'])if(AGENTS[k].re.test(q))return k;return'cofounder'}
 function answer(q){
- const p=P(),ag=route(q),cols=AGENTS[ag].cols;
- const hits=bm25(q).map(h=>{let s=h.s*(cols.includes(h.d.col)?1.5:h.d.col==='scheme'?.5:1);if(h.d.sector&&h.d.sector!==p.sector)s*=.5;if(h.d.stage&&h.d.stage===p.stage)s*=1.2;return{d:h.d,s}}).filter(h=>h.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+ const xq=expand(q),p=P(),ag=route(xq),cols=AGENTS[ag].cols;
+ const hits=bm25(xq).map(h=>{let s=h.s*(cols.includes(h.d.col)?1.5:h.d.col==='scheme'?.5:1);if(h.d.sector&&h.d.sector!==p.sector)s*=.5;if(h.d.stage&&h.d.stage===p.stage)s*=1.2;return{d:h.d,s}}).filter(h=>h.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
  const conf=hits.length?clamp(hits[0].s/5):0;
  return{role:'ai',ag,ids:hits.map(h=>h.d.id),conf:Math.round(conf*100),q};
 }
-const pr=x=>x&&L(x.en,x.hi,x.ta);
+const pr=x=>x&&((x.loc&&x.loc[S.lang])||L(x.en,x.hi,x.ta));
 
 /* ---------- pressure test ---------- */
 function calc(){const n=S.numbers;const unit=n.price-n.cost;const m=n.price?unit/n.price:0;const profit=unit*n.units-n.fixed;const be=unit>0?Math.ceil(n.fixed/unit):Infinity;const yearly=n.reach*n.rate/100*n.freq;return{unit,m,profit,be,yearly,mon:yearly/12,rev:n.price*n.units}}
-function flags(){const r=calc(),n=S.numbers,p=P(),f=[];
- if(r.unit<=0)f.push(['red',L('You lose money on every unit. Price must be above cost.','हर यूनिट पर घाटा है। दाम लागत से ज़्यादा होना चाहिए।')]);
- else if(r.m<.3)f.push(['red',L(`Thin margin (${Math.round(r.m*100)}%). Breakage, samples and delivery will push you into loss. Aim for 35–40%.`,`कम मुनाफ़ा (${Math.round(r.m*100)}%)। टूट-फूट और डिलीवरी से घाटा होगा। 35–40% रखें।`,`குறைந்த லாபம் (${Math.round(r.m*100)}%). உடைவு, மாதிரி, டெலிவரியால் நஷ்டம் வரும். 35–40% இலக்கு வையுங்கள்.`)]);
- if(r.profit<0)f.push(['red',L(`At ${n.units} units a month you lose ${inr(-r.profit)}. You need ${r.be} units to break even.`,`${n.units} यूनिट पर ${inr(-r.profit)} का घाटा। ब्रेक-ईवन के लिए ${r.be} यूनिट चाहिए।`,`மாதம் ${n.units} விற்றால் ${inr(-r.profit)} நஷ்டம். சமநிலைக்கு ${r.be} விற்க வேண்டும்.`)]);
- if(r.be>n.cap)f.push(['red',L(`Break-even (${r.be}) is above what you can make in a month (${n.cap}).`,`ब्रेक-ईवन (${r.be}) आपकी महीने की क्षमता (${n.cap}) से ज़्यादा है।`,`சமநிலை எண்ணிக்கை (${r.be}) நீங்கள் மாதம் தயாரிக்கக்கூடியதை (${n.cap}) விட அதிகம்.`)]);
- if(n.units>r.mon)f.push(['amb',L(`Your plan of ${n.units} a month is more than the ${Math.round(r.mon)} a month your reachable market buys. Widen reach before scaling.`,`आपकी योजना (${n.units}/माह) आपके बाज़ार की माँग (${Math.round(r.mon)}/माह) से ज़्यादा है।`,`உங்கள் திட்டம் (மாதம் ${n.units}) சந்தை வாங்குவதை (மாதம் ${Math.round(r.mon)}) விட அதிகம். முதலில் அதிகம் பேரைச் சென்றடையுங்கள்.`)]);
- if(p.sector==='food'&&!S.done.fssai)f.push(['amb',L('Packaged food cannot be sold legally without FSSAI registration. It costs about ₹100 a year — do it before your next batch.','FSSAI रजिस्ट्रेशन के बिना पैक खाना बेचना क़ानूनी नहीं है। लगभग ₹100 सालाना — अगले बैच से पहले करें।')]);
- if(!f.some(x=>x[0]==='red'))f.push(['ok',L('No fatal flaws in these numbers. Next: prove repeat orders.','इन आँकड़ों में कोई बड़ी कमी नहीं। अगला कदम: दोबारा ऑर्डर साबित करें।')]);
- return f}
 const RIVALS={food:['Regional packaged brands at kirana stores: about ₹120–180 for 400 g','National brands on marketplaces: about ₹180–300 for 400 g','Home sellers in WhatsApp groups: about ₹150–220 for 400 g'],crafts:['Local market stalls','Marketplace sellers','Government emporium outlets'],retail:['Nearby kirana stores','Quick-commerce apps','Supermarkets'],services:['Local freelancers','Aggregator apps','Established agencies'],agri:['Mandi traders','FPO collectives','Online agri marketplaces'],beauty:['Local salons','Marketplace brands','Home-based sellers'],tech:['Free apps','Freelance developers','SaaS products']};
-function planText(){const p=P(),n=S.numbers,r=calc(),steps=Object.keys(S.done).length,sold=inr(S.ledger.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0)),mg=Math.round(r.m*100),sch=matchedSchemes().slice(0,2).map(s=>tr(s.name)).join(', '),city=tr(p.city),be=isFinite(r.be)?r.be:'–',where=[p.name,city,tr(p.state)].filter(Boolean).join(', ');
-return L(
-`${p.bizName}: one-page business plan
-Founder: ${where}
-
-1. Problem: families can’t easily find trusted, good-quality products in ${secName(p.sector).toLowerCase()}.
-2. Product: ${tr(p.idea)}
-3. Customers: families in ${city}, neighbourhood shops and housing-society groups.
-4. Proof: ${steps} roadmap steps done; ${sold} of sales recorded in the ledger.
-5. Numbers: price ${inr(n.price)}, cost ${inr(n.cost)}, margin ${mg}%. At ${n.units} units a month, profit is ${inr(r.profit)} a month. Break-even at ${be} units.
-6. Ask: ${inr(p.loan)} for materials, equipment, packaging and registrations. Suggested schemes: ${sch}.`,
-`${p.bizName}: एक पेज का बिज़नेस प्लान
-संस्थापक: ${where}
-
-1. समस्या: परिवारों को ${secName(p.sector)} में भरोसेमंद, अच्छी गुणवत्ता का सामान आसानी से नहीं मिलता।
-2. उत्पाद: ${tr(p.idea)}
-3. ग्राहक: ${city} के परिवार, मोहल्ले की दुकानें और सोसाइटी ग्रुप।
-4. सबूत: अब तक ${steps} रोडमैप काम पूरे; बही-खाते में ${sold} की बिक्री दर्ज।
-5. आँकड़े: दाम ${inr(n.price)}, लागत ${inr(n.cost)}, मुनाफ़ा ${mg}%। ${n.units} यूनिट/माह पर मासिक लाभ ${inr(r.profit)}। ब्रेक-ईवन ${be} यूनिट।
-6. माँग: ${inr(p.loan)}, कच्चे माल, उपकरण, पैकेजिंग और पंजीकरण के लिए। सुझाई योजनाएँ: ${sch}।`,
-`${p.bizName}: ஒரு பக்கத் தொழில் திட்டம்
-நிறுவனர்: ${where}
-
-1. பிரச்சனை: ${secName(p.sector)} துறையில் நம்பகமான, தரமான பொருட்கள் குடும்பங்களுக்கு எளிதில் கிடைப்பதில்லை.
-2. பொருள்: ${tr(p.idea)}
-3. வாடிக்கையாளர்கள்: ${city} குடும்பங்கள், அக்கம்பக்கக் கடைகள், குடியிருப்புக் குழுக்கள்.
-4. சான்று: இதுவரை ${steps} படிகள் முடிந்தன; கணக்கில் ${sold} விற்பனை பதிவாகியுள்ளது.
-5. எண்கள்: விலை ${inr(n.price)}, செலவு ${inr(n.cost)}, லாபம் ${mg}%. மாதம் ${n.units} விற்றால் மாத லாபம் ${inr(r.profit)}. சமநிலை ${be}.
-6. கோரிக்கை: ${inr(p.loan)}, மூலப்பொருள், கருவிகள், பொதியிடல், பதிவுகளுக்கு. பரிந்துரைக்கும் திட்டங்கள்: ${sch}.`)}
-
 /* ---------- schemes ---------- */
 const SCHEMES=[
 {id:'pmfme',name:'PMFME (micro food processing)',kind:'35% credit-linked subsidy, up to ₹10 lakh',url:'https://pmfme.mofpi.gov.in',c:p=>[[p.sector==='food','Food processing unit'],[true,'Individual or self-help-group member']]},
@@ -384,9 +353,10 @@ function invScore(i){const p=P();const parts=[
 
 /* ---------- views ---------- */
 const V={};
-const PH={ask:['ask','28%'],capital:['capital','45%'],paperwork:['paperwork','45%'],network:['community','35%'],mentors:['team-2','45%'],grow:['grow','22%'],setup:['setup','22%'],fund:['grow','22%'],forum:['community','35%'],matches:['team-1','45%'],impact:['home-shop','40%'],home:['team-2','45%']};
+const PH={ask:['ask','28%'],capital:['capital','45%'],paperwork:['paperwork','45%'],network:['loom','45%'],mentors:['team-2','45%'],grow:['kirana','45%'],setup:['setup','22%'],fund:['grow','22%'],forum:['community','35%'],matches:['team-1','45%'],impact:['field','50%'],home:['team-2','45%'],program:['farmer','30%'],demoday:['weaver','40%'],application:['tailor','60%']};
+const phLines=`<svg class="g-lines" viewBox="0 0 430 220" preserveAspectRatio="none" aria-hidden="true">${['M60 46H190L238 96H430','M100 196H200L262 134H430'].map((d,i)=>`<path class="g-ln" pathLength="1" d="${d}"/><path class="g-pulse" style="--i:${i*2}" pathLength="1" d="${d}"/>`).join('')}</svg>`;
 function head(title,sub){const v=hashRoute().r;const[img,py]=PH[v]||PH.network;
- return`<section class="pagehead" style="--ph:${IMG(img)};--py:${py}">${motif(v)}<h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</section>`}
+ return`<section class="pagehead"><div class="g-gridbg"></div><div class="ph-in"><div class="ph-copy"><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="ph-art" aria-hidden="true">${phLines}<div class="ph-core"><div class="ph-pic"><img src="img/${img}.jpg" alt="" style="object-position:50% ${py}"></div></div>${motif(v)}</div></div></section>`}
 function tabs(view,list){return`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button role="tab" aria-selected="${S.tab[view]===k}" data-act="tab" data-v="${view}" data-k="${k}">${esc(l)}</button>`).join('')}</div>`}
 function bar(p){return`<div class="bar"><i style="width:${clamp(p)*100}%"></i></div>`}
 function speakBtn(txt){return`<button class="btn ghost sm" data-act="speak" data-t="${esc(txt)}" aria-label="${esc(t('listen'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>${esc(t('listen'))}</button>`}
@@ -396,29 +366,27 @@ V.home=()=>{if(role()==='admin')return deskHTML();if(role()==='supporter')return
  const sel=S.sel??Math.min(cur,ms.length-1);const m=ms[sel];
  const sch=matchedSchemes(),top=ranked('cofounder')[0];
  const nudge=nt?L(`Good morning, ${p.name.split(' ')[0]}. Today’s one step: ${nt.task.en}. It takes about 20 minutes.`,`सुप्रभात ${p.name.split(' ')[0]} जी। आज का एक काम: ${nt.task.hi}। लगभग 20 मिनट लगेंगे।`,`காலை வணக்கம் ${p.name.split(' ')[0]}. இன்றைய ஒரு செயல்: ${pr(nt.task)}.`):L('Every milestone is done. Time to set a bigger goal.','सारे पड़ाव पूरे हो गए। अब बड़ा लक्ष्य तय करें।');
- return todoHTML()+`<div class="banner"><span>${L('Your dashboard starts with sample numbers so every tool works on day one. Replace them in','आपका डैशबोर्ड नमूना आँकड़ों से शुरू होता है। इन्हें बदलें:')} <a href="#setup">${esc(t('setup'))}</a>.</span><span class="chip">${p.track==='new'?L('Track: new founder','ट्रैक: नए संस्थापक'):L('Track: existing business','ट्रैक: मौजूदा व्यवसाय')}</span></div>
- <div class="hero">
-  <section class="journey"><h1>${esc(L(`${p.bizName}: ${pg.d} of ${pg.n} steps done`,`${p.bizName}: ${pg.n} में से ${pg.d} काम पूरे`,`${p.bizName}: ${pg.n}-இல் ${pg.d} படிகள் முடிந்தன`))}</h1>
-   <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">${esc(L('Tap a milestone to see its steps.','पड़ाव पर टैप करें और उसके काम देखें।'))}${S.customRM?esc(L(' Personalised by Claude.',' Claude द्वारा व्यक्तिगत।')):''}</p>
+ const biz=p.bizName||L('My business','मेरा काम','என் தொழில்'),steps=L(`${biz}: ${pg.d} of ${pg.n} steps done`,`${biz}: ${pg.n} में से ${pg.d} काम पूरे`,`${biz}: ${pg.n}-இல் ${pg.d} படிகள் முடிந்தன`);
+ const st=(h,img,n,l)=>`<a class="card stc" href="#${h}" style="--img:${esc(IMG(img))}"><div class="stat">${n}</div><div class="sm">${esc(l)}</div>${ARROW}</a>`;
+ return`<section class="pagehead home"><div class="g-gridbg"></div><div class="ph-in"><div class="ph-copy">
+   <span class="g-chip"><i class="g-dot"></i>${esc(steps)}</span><h1>${esc(t('hi'))}, <em>${esc(nm(p.name).split(' ')[0]||nm(USER.name).split(' ')[0])}</em></h1>
+   ${nt?`<div><span class="h-now">${esc(t('today'))}</span><p class="h-task">${esc(pr(nt.task))}</p></div>`:`<p class="h-task">${esc(nudge)}</p>`}
+   <div class="g-ctas">${nt?`<a class="pill" href="#${nt.task.v}">${esc(L('Do it now','अभी करें'))} ${ARROW}</a>`:`<a class="pill" href="#program">${esc(t('open'))} ${ARROW}</a>`}${speakBtn(nudge)}</div></div>
+  <div class="ph-art"><svg class="g-lines" viewBox="0 0 530 370" preserveAspectRatio="none" aria-hidden="true">${['M-90 190H30L72 148H270','M600 250H470L430 210H270','M600 330H470L400 290H270'].map((d,i)=>`<path class="g-ln" pathLength="1" d="${d}"/><path class="g-pulse" style="--i:${i}" pathLength="1" d="${d}"/>`).join('')}</svg>
+   <div class="ph-core"><div class="ph-pic"><img src="img/sewing.jpg" alt="" style="object-position:72% 40%"></div></div>
+   <a class="h-tile a" href="#program"><svg class="ringp" viewBox="0 0 52 52" aria-hidden="true"><circle class="t" cx="26" cy="26" r="22"/><circle class="v" cx="26" cy="26" r="22" pathLength="1" stroke-dasharray="1" style="stroke-dashoffset:${1-pg.d/Math.max(1,pg.n)}"/></svg><span>${esc(pr(m))}<br><small class="mute">${esc(L(`Milestone ${sel+1} of ${ms.length}`,`पड़ाव ${sel+1} / ${ms.length}`,`மைல்கல் ${sel+1} / ${ms.length}`))}</small></span></a>
+   <a class="h-tile b" href="#capital"><b>${sch.length}</b>${esc(L('schemes you qualify for','योजनाएँ जिनके आप योग्य हैं'))}</a>
+   <div class="h-tile c"><small>${L('WhatsApp · Saathi · 8:00 am','WhatsApp · साथी · सुबह 8:00')}</small>${esc(nt?L('Reply 1 when done, 2 for help, or send a voice note.','पूरा होने पर 1 भेजें, मदद के लिए 2, या वॉइस नोट भेजें।'):nudge)}</div></div></div></section>`+
+ (x=>x?`<div class="ups">${x}</div>`:'')(todoHTML()+progBanner())+
+ `<section class="journey"><div class="row between"><div><h2 style="margin:0 0 4px">${esc(t('home'))}</h2><p class="note" style="margin:0">${esc(L('Tap a milestone to see its steps.','पड़ाव पर टैप करें और उसके काम देखें।'))}${S.customRM?esc(L(' Personalised by Claude.',' Claude द्वारा व्यक्तिगत।')):''}</p></div>
    <span class="row">${API?`<button class="btn sm alt" data-act="aiRoadmap" ${busy.rm?'disabled':''}>${busy.rm?L('Building…','बन रहा है…'):L('Personalise with Claude','Claude से व्यक्तिगत बनाएँ')}</button>`:''}${S.customRM?`<button class="btn sm light" data-act="stdRoadmap">${L('Standard roadmap','सामान्य रोडमैप')}</button>`:''}</span></div><svg id="jr" role="img" aria-label="${L('Roadmap','रोडमैप','பாதை')}"></svg></section>
-  <aside class="phone" aria-label="${L('WhatsApp nudge preview','WhatsApp संदेश का नमूना','WhatsApp செய்தி மாதிரி')}"><div class="note" style="color:var(--brown);font-weight:700">${L('WhatsApp · Saathi · 8:00 am','WhatsApp · साथी · सुबह 8:00')}</div>
-   <div class="wa">${esc(nudge)}<small>8:00</small></div>
-   ${nt?`<div class="wa">${esc(L('Reply 1 when done, 2 for help, or send a voice note.','पूरा होने पर 1 भेजें, मदद के लिए 2, या वॉइस नोट भेजें।'))}<small>8:00</small></div>`:''}
-   <div class="row">${speakBtn(nudge)}${nt?`<a class="btn sm" href="#${nt.task.v}">${esc(t('open'))}</a>`:''}</div></aside>
- </div>
- <div class="grid g2">
-  <section class="card"><div class="row" style="justify-content:space-between"><h2>${esc(pr(m))}</h2><span class="chip b">${esc(L(`Milestone ${sel+1} of ${ms.length}`,`पड़ाव ${sel+1} / ${ms.length}`,`மைல்கல் ${sel+1} / ${ms.length}`))}</span></div>
+ <div class="hbento">
+  <section class="card tasks"><div class="row" style="justify-content:space-between"><h2>${esc(pr(m))}</h2><span class="chip b">${esc(L(`Milestone ${sel+1} of ${ms.length}`,`पड़ाव ${sel+1} / ${ms.length}`,`மைல்கல் ${sel+1} / ${ms.length}`))}</span></div>
    ${m.tasks.map(x=>`<div class="task ${S.done[x.id]?'done':''}"><button class="ck" aria-pressed="${!!S.done[x.id]}" data-act="task" data-id="${x.id}" aria-label="${L('Mark done','पूरा हुआ','முடிந்தது')}"></button><div class="t">${esc(pr(x))}</div><a class="btn ghost sm" href="#${x.v}">${esc(t('open'))}</a></div>`).join('')}
   </section>
-  <section class="grid">
-   ${nt?`<div class="today"><h3>${esc(t('today'))}</h3><p style="margin:0 0 10px">${esc(pr(nt.task))}</p><a class="btn alt" href="#${nt.task.v}">${esc(L('Do it now','अभी करें'))}</a></div>`:''}
-   <div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">
-    <a class="card" href="#capital" style="text-decoration:none;color:inherit"><div class="stat">${sch.length}</div><div class="sm">${esc(L('schemes you qualify for','योजनाएँ जिनके आप योग्य हैं'))}</div></a>
-    <a class="card" href="#network" style="text-decoration:none;color:inherit"><div class="stat">${top.total}</div><div class="sm">${esc(L(`best partner score: ${top.c.name.split(' ')[0]}`,`सबसे अच्छा साथी: ${top.c.name.split(' ')[0]}`,`சிறந்த கூட்டாளி: ${top.c.name.split(" ")[0]}`))}</div></a>
-    <a class="card" href="#paperwork" style="text-decoration:none;color:inherit"><div class="stat">${papers().filter(x=>S.done[x.id]).length}/${papers().filter(x=>x.req).length}</div><div class="sm">${esc(L('required registrations done','ज़रूरी पंजीकरण पूरे'))}</div></a>
-   </div>
-  </section>
- </div>${assistHTML()}`};
+  <div class="stats3">${st('capital','capital',sch.length,L('schemes you qualify for','योजनाएँ जिनके आप योग्य हैं'))}${st('network','team-1',top.total,L(`best partner score: ${top.c.name.split(' ')[0]}`,`सबसे अच्छा साथी: ${top.c.name.split(' ')[0]}`,`சிறந்த கூட்டாளி: ${top.c.name.split(" ")[0]}`))}${st('paperwork','paperwork',papers().filter(x=>S.done[x.id]).length+'/'+papers().filter(x=>x.req).length,L('required registrations done','ज़रूरी पंजीकरण पूरे'))}</div>
+ </div>${assistHTML()}
+ <div class="tip1"><span>${L('Your dashboard starts with sample numbers so every tool works on day one. Replace them in','आपका डैशबोर्ड नमूना आँकड़ों से शुरू होता है। इन्हें बदलें:')} <a href="#setup">${esc(t('setup'))}</a>.</span><span class="chip">${p.track==='new'?L('Track: new founder','ट्रैक: नए संस्थापक'):L('Track: existing business','ट्रैक: मौजूदा व्यवसाय')}</span></div>`};
 function drawJourney(){
  const svg=$('#jr');if(!svg)return;const w=svg.clientWidth||600;const{ms,cur}=msState();const n=ms.length;const sel=S.sel??Math.min(cur,n-1);
  const narrow=w<520;let pts,h;
@@ -427,7 +395,7 @@ function drawJourney(){
  const path=(arr)=>arr.map((q,i)=>{if(!i)return`M${q[0]},${q[1]}`;const a=arr[i-1];return narrow?`C${a[0]},${(a[1]+q[1])/2} ${q[0]},${(a[1]+q[1])/2} ${q[0]},${q[1]}`:`C${(a[0]+q[0])/2},${a[1]} ${(a[0]+q[0])/2},${q[1]} ${q[0]},${q[1]}`}).join(' ');
  const doneUpto=Math.min(cur,n-1);
  let s=`<path d="${path(pts)}" fill="none" stroke="#9DC88D" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`;
- if(doneUpto>0)s+=`<path d="${path(pts.slice(0,doneUpto+1))}" fill="none" stroke="#F1B24A" stroke-width="5" stroke-linecap="round"/>`;
+ if(doneUpto>0)s+=`<path class="jl" pathLength="1" d="${path(pts.slice(0,doneUpto+1))}" fill="none" stroke="#F1B24A" stroke-width="5" stroke-linecap="round"/>`;
  ms.forEach((m,i)=>{const[x,y]=pts[i];const done=i<cur,now=i===cur;const dn=m.tasks.filter(z=>S.done[z.id]).length;
   const lab=pr(m),sub=`${dn}/${m.tasks.length}`;
   const edge=!narrow&&(i===0?'start':i===n-1?'end':'');const lx=narrow?x+34:edge==='start'?x-24:edge==='end'?w-8:x,ly=narrow?y+5:(i%2?y-32:y+42),anchor=narrow?'start':edge||'middle';
@@ -453,50 +421,29 @@ function msgHTML(m){
  <div>${esc(body)} <sup>[1]</sup></div>${you?`<div class="you"><b>${esc(L('For you: ','आपके लिए: '))}</b>${esc(you)}</div>`:''}
  ${docs[1]?`<div class="sm mute">${esc(L('Also relevant: ','यह भी देखें: '))}${esc(tr(docs[1].title))} <sup>[2]</sup></div>`:''}
  <div class="row" style="margin-top:8px">${d.next?`<a class="btn sm" href="#${d.next.v}" ${d.next.v==='ask'?`data-act="tab" data-v="ask" data-k="${/plan/i.test(d.next.en)?'plan':'test'}"`:''}>${esc(pr(d.next))}</a>`:''}${speakBtn(all)}</div>
- <div class="cite">${docs.map((x,i)=>`<span>[${i+1}] ${esc(x.src)}</span>`).join('')}</div></div>`}
-function llmMsgHTML(m){const cites=m.citations||[],all=m.answer+' '+(m.for_you||'');
+ <div class="cite">${docs.map((x,i)=>`<span>[${i+1}] ${esc(tr(x.src))}</span>`).join('')}</div></div>`}
+function llmMsgHTML(m){const cites=m.citations||[],kb=KB.find(k=>k.en===m.answer||k.hi===m.answer),ans=kb?pr(kb):tr(m.answer),all=ans+' '+(m.for_you||'');
  return`<div class="msg"><div class="ag">${esc(tr(m.agent_name))}<span class="chip ${m.handoff?'r':''}">${m.handoff?esc(L('Low confidence','कम भरोसा')):esc(L('Confidence','भरोसा'))+' '+(+m.confidence||0)+'%'}</span>${m.llm_error?'':'<span class="chip b">Claude</span>'}</div>
- <div>${esc(tr(m.answer))}${cites.length?' <sup>'+cites.map(c=>'['+(+c.n)+']').join('')+'</sup>':''}</div>
+ <div>${esc(ans)}${cites.length?' <sup>'+cites.map(c=>'['+(+c.n)+']').join('')+'</sup>':''}</div>
  ${m.for_you?`<div class="you"><b>${esc(L('For you: ','आपके लिए: '))}</b>${esc(m.for_you)}</div>`:''}
- <div class="row" style="margin-top:8px">${m.handoff?askPersonBtn(m.q):m.next_step&&m.next_step.label?`<a class="btn sm" href="#${esc(m.next_step.view)}">${esc(m.next_step.label)}</a>`:''}${speakBtn(all)}</div>
- ${cites.length?`<div class="cite">${cites.map(c=>`<span>[${+c.n}] ${esc(c.source)}</span>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:8px">${m.handoff?askPersonBtn(m.q):m.next_step&&m.next_step.label?`<a class="btn sm" href="#${esc(m.next_step.view)}">${esc(tr(m.next_step.label))}</a>`:''}${speakBtn(all)}</div>
+ ${cites.length?`<div class="cite">${cites.map(c=>`<span>[${+c.n}] ${esc(tr(c.source))}</span>`).join('')}</div>`:''}
  ${m.llm_error?`<div class="note">${esc(L('Claude is not connected, so this is the text of the source itself.','Claude जुड़ा नहीं है, इसलिए यह स्रोत का ही पाठ है।','Claude இணைக்கப்படவில்லை; இது ஆதாரத்தின் உரை.'))}</div>`:''}</div>`}
 const SEV={fatal:'red',warning:'amb',ok:'ok'};
-function reviewHTML(){const r=S.aiReview;
+function reviewHTML(){const r=S.aiReview&&(S.aiReview.lang||'en')===S.lang?S.aiReview:null;
  const btn=`<button class="btn sm" data-act="aiReview" ${busy.review?'disabled':''}>${busy.review?L('Claude is reviewing…','Claude समीक्षा कर रहा है…'):r?L('Review again','फिर से समीक्षा'):L('Get Claude’s review of these numbers','इन आँकड़ों की Claude समीक्षा')}</button>`;
  if(!r)return`<h3>${L('Co-founder review','सह-संस्थापक समीक्षा')}</h3><p class="sm mute">${L('Claude looks at your numbers, idea and sector together and names what could sink it.','Claude आपके आँकड़े, विचार और क्षेत्र देखकर बड़ी कमियाँ बताता है।')}</p>${btn}`;
  return`<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.headline)}</h3><span class="chip b">Claude</span></div>
  <div style="margin-top:10px">${(r.flaws||[]).map(f=>`<div class="flag ${SEV[f.severity]||'amb'}"><b>${esc(f.issue)}</b><br>${esc(f.fix)}</div>`).join('')}</div>
  ${(r.experiments||[]).length?`<h3>${L('Cheap tests to prove demand','माँग साबित करने के सस्ते तरीक़े')}</h3><ul>${r.experiments.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${btn}`}
-function testHTML(){const n=S.numbers,p=P();const f=(k,l,u)=>`<label for="n-${k}">${esc(l)}<input id="n-${k}" type="number" inputmode="decimal" min="0" value="${n[k]}" data-num="${k}">${u?`<span class="note">${esc(u)}</span>`:''}</label>`;
- return`<div class="grid g2"><section class="card"><h2>${esc(L('Your numbers','आपके आँकड़े'))}</h2>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">
- ${f('price',L('Price per unit (₹)','प्रति यूनिट दाम (₹)'))}${f('cost',L('Cost per unit (₹)','प्रति यूनिट लागत (₹)'),L('ingredients, jar, label, delivery','सामग्री, जार, लेबल, डिलीवरी'))}
- ${f('units',L('Units you plan to sell a month','महीने में बिक्री (यूनिट)'))}${f('fixed',L('Fixed costs a month (₹)','महीने का तय ख़र्च (₹)'),L('gas, phone, rent','गैस, फ़ोन, किराया'))}
- ${f('cap',L('Units you can make a month','महीने में बना सकती हैं'))}${f('reach',L('Households you can reach','कितने घरों तक पहुँच'))}
- ${f('rate',L('% who would buy','कितने % खरीदेंगे'))}${f('freq',L('Units each buyer takes a year','हर ग्राहक साल में कितने'))}</div></section>
- <section class="card" id="testOut">${testOut()}</section></div>
- <section class="card" style="margin-top:16px"><h3>${esc(L('Competitors in ','प्रतिस्पर्धी: '))}${esc(secName(p.sector))}</h3><ul>${(RIVALS[p.sector]||[]).map(x=>`<li>${esc(tr(x))}</li>`).join('')}</ul><p class="note">${esc(L('Price bands are illustrative samples; the full build pulls them from marketplace and mandi price data.','दाम नमूने हैं; पूरे संस्करण में ये बाज़ार के आँकड़ों से आते हैं।'))}</p></section>
- ${API?`<section class="card" style="margin-top:16px" id="aiReview">${reviewHTML()}</section>`:''}`}
-const planKinds=()=>[['plan',L('Business plan','बिज़नेस प्लान')],['pitch',L('Pitch outline','पिच की रूपरेखा')],['grant',L('Grant application','अनुदान आवेदन')]];
 function aiPlanText(){const a=S.aiPlan;return a?a.title+'\n\n'+(a.sections||[]).map(s=>s.heading+'\n'+s.body).join('\n\n'):''}
-function testOut(){const r=calc(),fl=flags();const reds=fl.filter(x=>x[0]==='red').length;
- return`<h2>${esc(reds?L(`${reds} fatal flaw${reds>1?'s':''} to fix before spending`,`पैसा लगाने से पहले ${reds} बड़ी कमी ठीक करें`,`செலவிடும் முன் சரிசெய்ய வேண்டிய பெரிய குறைகள்: ${reds}`):L('The idea holds up on these numbers','इन आँकड़ों पर विचार ठीक है'))}</h2>
- <div class="kv"><div><b>${Math.round(r.m*100)}%</b><span>${L('gross margin','मुनाफ़ा %')}</span></div><div><b>${inr(r.profit)}</b><span>${L('profit a month','मासिक लाभ')}</span></div><div><b>${isFinite(r.be)?r.be:'—'}</b><span>${L('break-even units a month','ब्रेक-ईवन यूनिट/माह')}</span></div><div><b>${inr(r.yearly*S.numbers.price)}</b><span>${L('yearly market you can reach','पहुँच वाला सालाना बाज़ार')}</span></div></div>
- ${fl.map(x=>`<div class="flag ${x[0]}">${esc(x[1])}</div>`).join('')}
- <button class="btn sm" data-act="markTest">${esc(L('Save result to my roadmap','रोडमैप में सहेजें'))}</button>`}
-function planHTML(){const ai=!!S.aiPlan;const txt=ai?aiPlanText():planText();return`<section class="card"><div class="row" style="justify-content:space-between"><h2>${esc(ai?(planKinds().find(k=>k[0]===S.aiPlan.kind)||planKinds()[0])[1]:L('One-page business plan','एक पेज का बिज़नेस प्लान'))}${ai?' <span class="chip b">Claude</span>':''}</h2><div class="row"><button class="btn sm" data-act="copyPlan">${L('Copy','कॉपी')}</button>${speakBtn(txt)}</div></div>
- ${API?`<div class="row" style="margin-bottom:10px"><span class="sm mute">${L('Write with Claude:','Claude से लिखवाएँ:')}</span>${planKinds().map(([k,l])=>`<button class="btn sm ${ai&&S.aiPlan.kind===k?'alt':'ghost'}" data-act="aiPlan" data-k="${k}" ${busy.plan?'disabled':''}>${esc(l)}</button>`).join('')}${ai?`<button class="btn sm ghost" data-act="tplPlan">${L('Back to template','टेम्पलेट पर वापस')}</button>`:''}</div>${busy.plan?`<p class="sm">${L('Claude is writing in your language…','Claude आपकी भाषा में लिख रहा है…')}</p>`:''}`:''}
- <p class="note">${esc(ai?L('Written by Claude from your profile, numbers, ledger and eligible schemes. Check every figure before you submit it.','Claude ने आपकी प्रोफ़ाइल, आँकड़ों और योजनाओं से लिखा। जमा करने से पहले हर आँकड़ा जाँचें।'):L('Built from your profile, pressure-test numbers, ledger and matched schemes. Switch the language at the top to get it in Hindi.','आपकी प्रोफ़ाइल, आँकड़ों, बही-खाते और योजनाओं से बना। ऊपर भाषा बदलकर हिंदी में पाएँ।'))}</p>
- <pre class="out" id="planTxt">${esc(txt)}</pre><p class="note">${esc(L('The same template produces a grant application or a 6-slide pitch outline in the full build.','पूरे संस्करण में यही ढाँचा अनुदान आवेदन या पिच भी बनाता है।'))}</p></section>`}
-
 V.capital=()=>head(t('capital'),esc(L('Government schemes matched on eligibility, and investors ranked on fit.','पात्रता के आधार पर सरकारी योजनाएँ, और मेल के आधार पर निवेशक।')))+
- (S.tab.capital==='schemes'?sizeHTML()+schemesHTML():investorsHTML());
+ (S.tab.capital==='schemes'?sizeHTML()+emiHTML()+schemesHTML()+applyHTML():investorsHTML());
 function schemesHTML(){const all=SCHEMES.map(evalScheme).sort((a,b)=>(b.ok-a.ok)||(b.pct-a.pct));
  return`<p class="sm">${esc(L(`${all.filter(s=>s.ok).length} of ${all.length} schemes fit your profile. Gender and category decide eligibility here and are never part of a match score.`,`${all.length} में से ${all.filter(s=>s.ok).length} योजनाएँ आपकी प्रोफ़ाइल से मेल खाती हैं। लिंग और श्रेणी केवल पात्रता के लिए उपयोग होते हैं।`,`${all.length} திட்டங்களில் ${all.filter(s=>s.ok).length} உங்களுக்குப் பொருந்துகின்றன. பாலினமும் பிரிவும் தகுதிக்கு மட்டுமே; பொருத்த மதிப்பெண்ணில் ஒருபோதும் இல்லை.`))}</p>
  <div class="grid g2">${all.map(s=>`<article class="card" style="${s.ok?'':'opacity:.7'}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(tr(s.name))}</h3><span class="chip ${s.ok?'':'r'}">${s.ok?L('Eligible','योग्य'):L('Not yet','अभी नहीं')}</span></div>
  <p class="sm mute" style="margin:6px 0">${esc(tr(s.kind))}</p>
- ${s.r.map(x=>`<div class="sm">${x.ok?'✓':x.soft?'•':'✗'} ${esc(tr(x.t))}${x.soft&&!x.ok&&s.id==='pmegp'?esc(L(' (standard rate applies)',' (सामान्य दर)')):''}</div>`).join('')}
+ ${s.r.map(x=>`<div class="sm">${x.ok?'✓':x.soft?'•':'✗'} ${esc(ledT(x.t))}${x.soft&&!x.ok&&s.id==='pmegp'?esc(L(' (standard rate applies)',' (सामान्य दर)')):''}</div>`).join('')}
  <div class="row" style="margin-top:10px">${s.ok?`<button class="btn sm ${S.shortlist.includes(s.id)?'alt':''}" data-act="short" data-id="${s.id}">${S.shortlist.includes(s.id)?L('Shortlisted','चुनी गई'):L('Shortlist','चुनें')}</button>`:''}<a class="btn ghost sm" href="${s.url}" target="_blank" rel="noopener">${L('Official site','आधिकारिक साइट')}</a></div></article>`).join('')}</div>
  <p class="note" style="margin-top:12px">${esc(L('Scheme rules change; the knowledge base is re-crawled on a schedule and every card links to the official portal to confirm before applying.','नियम बदलते रहते हैं; आवेदन से पहले आधिकारिक पोर्टल पर पुष्टि करें।'))}</p>`}
 function investorsHTML(){
@@ -521,23 +468,23 @@ function papers(){const p=P();const food=p.sector==='food';const gstReq=p.outsid
  {id:'shops',name:'Shops & Establishments',req:!!p.premises,why:p.premises?tr('You work from premises outside home'):tr('Not needed while you work from home without staff'),cost:'Varies by state',time:'1–7 days',docs:'ID, premises proof, staff details',url:'https://shramsuvidha.gov.in'}
  ].filter(Boolean)}
 V.paperwork=()=>head(t('paperwork'),esc(L('Your Secretary/Treasurer agent: what to register, in what order, and your invoices and books.','आपका सचिव/कोषाध्यक्ष एजेंट: क्या पंजीकरण करना है, किस क्रम में, और बिल व बही-खाता।')))+
- tabs('paperwork',[['list',L('Checklist','सूची')],['invoice',L('Invoice','बिल')],['ledger',L('Ledger','बही-खाता')]])+
- (S.tab.paperwork==='list'?listHTML():S.tab.paperwork==='invoice'?invoiceHTML():ledgerHTML());
+ tabs('paperwork',[['list',L('Checklist','सूची')],['invoice',L('Invoice','बिल')],['ledger',L('Ledger','बही-खाता')],['dates',L('Dates','तारीख़ें','தேதிகள்')]])+
+ (S.tab.paperwork==='list'?listHTML():S.tab.paperwork==='invoice'?invoiceHTML():S.tab.paperwork==='dates'?datesHTML():ledgerHTML());
 function listHTML(){const ps=papers();const req=ps.filter(x=>x.req);
  return`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${req.filter(x=>S.done[x.id]).length} ${L('of','में से')} ${req.length} ${L('required steps done','ज़रूरी काम पूरे')}</h2></div><div style="margin-top:10px">${bar(req.filter(x=>S.done[x.id]).length/req.length)}</div></div>
  <div class="grid">${ps.map(x=>`<article class="card"><div class="task" style="border:0;padding:0"><button class="ck" aria-pressed="${!!S.done[x.id]}" data-act="task" data-id="${x.id}" aria-label="${L('Mark done','पूरा हुआ','முடிந்தது')}"></button><div class="t"><div class="row"><h3 style="margin:0">${esc(tr(x.name))}</h3><span class="chip ${x.req?'b':''}">${x.req?L('Required','ज़रूरी'):L('Optional now','अभी वैकल्पिक')}</span></div>
  <p class="sm mute" style="margin:4px 0 8px">${esc(x.why)}</p>
  <div class="kv" style="margin:6px 0"><div><span>${L('Cost','ख़र्च')}</span><div class="sm"><b style="font-size:15px">${esc(tr(x.cost))}</b></div></div><div><span>${L('Time','समय')}</span><div class="sm"><b style="font-size:15px">${esc(tr(x.time))}</b></div></div></div>
  <p class="sm"><b>${L('Keep ready:','तैयार रखें:')}</b> ${esc(tr(x.docs))}</p>
- <div class="row"><button class="btn sm" data-act="draft" data-id="${x.id}">${L('Prepare my form details','फ़ॉर्म विवरण तैयार करें')}</button><a class="btn ghost sm" href="${x.url}" target="_blank" rel="noopener">${L('Official portal','आधिकारिक पोर्टल')}</a></div></div></div></article>`).join('')}</div>`}
+ <div class="row"><button class="btn sm" data-act="draft" data-id="${x.id}">${L('Prepare my form details','फ़ॉर्म विवरण तैयार करें')}</button><a class="btn ghost sm" href="${x.url}" target="_blank" rel="noopener">${L('Official portal','आधिकारिक पोर्टल')}</a></div>${howHTML(x.id)}</div></div></article>`).join('')}</div>`}
 function invTotals(){const iv=S.invoice;const sub=iv.items.reduce((a,x)=>a+x.q*x.r,0);const tax=iv.gst?sub*iv.rate/100:0;return{sub,tax,tot:sub+tax}}
 function invoiceText(){const iv=S.invoice,p=P(),t2=invTotals();const no='INV-'+today().replace(/-/g,'').slice(2)+'-01';
- return`${p.bizName}\n${[tr(p.city||''),tr(p.state||'')].filter(Boolean).join(', ')}${S.done.fssai?'\n'+L('FSSAI Reg. No.: (your number)','FSSAI नंबर: (आपका नंबर)','FSSAI எண்: (உங்கள் எண்)'):''}${iv.gst?'\n'+L('GSTIN: (your GSTIN)','GSTIN: (आपका GSTIN)','GSTIN: (உங்கள் GSTIN)'):''}\n\n${L('Invoice','बिल','பில்')} ${no}   ${L('Date','तारीख़','தேதி')}: ${nice(today())}\n${L('Bill to','किसको','யாருக்கு')}: ${iv.buyer}\n\n${iv.items.map(x=>`${tr(x.n)}  ${x.q} × ${inr(x.r)} = ${inr(x.q*x.r)}`).join('\n')}\n\n${L('Subtotal','उप-योग','கூட்டுத்தொகை')}: ${inr(t2.sub)}${iv.gst?`\nGST @ ${iv.rate}%: ${inr(t2.tax)}`:''}\n${L('Total','कुल','மொத்தம்')}: ${inr(t2.tot)}\n\n${L('Pay by UPI or bank transfer within 7 days. Thank you!','7 दिन में UPI या बैंक ट्रांसफ़र से भुगतान करें। धन्यवाद!','7 நாட்களுக்குள் UPI அல்லது வங்கி மூலம் செலுத்துங்கள். நன்றி!')}`}
+ return`${p.bizName}\n${[tr(p.city||''),tr(p.state||'')].filter(Boolean).join(', ')}${S.done.fssai?'\n'+L('FSSAI Reg. No.: (your number)','FSSAI नंबर: (आपका नंबर)','FSSAI எண்: (உங்கள் எண்)'):''}${iv.gst?'\n'+L('GSTIN: (your GSTIN)','GSTIN: (आपका GSTIN)','GSTIN: (உங்கள் GSTIN)'):''}\n\n${L('Invoice','बिल','பில்')} ${no}   ${L('Date','तारीख़','தேதி')}: ${nice(today())}\n${L('Bill to','किसको','யாருக்கு')}: ${tr(iv.buyer)}\n\n${iv.items.map(x=>`${tr(x.n)}  ${x.q} × ${inr(x.r)} = ${inr(x.q*x.r)}`).join('\n')}\n\n${L('Subtotal','उप-योग','கூட்டுத்தொகை')}: ${inr(t2.sub)}${iv.gst?`\nGST @ ${iv.rate}%: ${inr(t2.tax)}`:''}\n${L('Total','कुल','மொத்தம்')}: ${inr(t2.tot)}\n\n${L('Pay by UPI or bank transfer within 7 days. Thank you!','7 दिन में UPI या बैंक ट्रांसफ़र से भुगतान करें। धन्यवाद!','7 நாட்களுக்குள் UPI அல்லது வங்கி மூலம் செலுத்துங்கள். நன்றி!')}`}
 function invoiceHTML(){const iv=S.invoice,t2=invTotals();
  return`<div class="grid g2"><section class="card"><h2>${L('New invoice','नया बिल')}</h2>
- <label for="iv-buyer">${L('Bill to','किसको')}<input id="iv-buyer" value="${esc(iv.buyer)}" data-iv="buyer"></label>
+ <label for="iv-buyer">${L('Bill to','किसको')}<input id="iv-buyer" value="${esc(tr(iv.buyer))}" data-iv="buyer"></label>
  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>${L('Item','सामान')}</th><th class="n">${L('Qty','मात्रा')}</th><th class="n">${L('Rate ₹','दर ₹')}</th><th></th></tr></thead><tbody>
- ${iv.items.map((x,i)=>`<tr><td><input aria-label="${L('Item','सामान','பொருள்')}" value="${esc(x.n)}" data-ivi="${i}" data-f="n"></td><td style="width:80px"><input aria-label="${L('Qty','मात्रा','அளவு')}" type="number" min="0" value="${x.q}" data-ivi="${i}" data-f="q"></td><td style="width:100px"><input aria-label="${L('Rate','दर','விலை')}" type="number" min="0" value="${x.r}" data-ivi="${i}" data-f="r"></td><td><button class="btn ghost sm" data-act="ivDel" data-i="${i}" aria-label="${L('Remove','हटाएँ','நீக்கு')}">✕</button></td></tr>`).join('')}
+ ${iv.items.map((x,i)=>`<tr><td><input aria-label="${L('Item','सामान','பொருள்')}" value="${esc(tr(x.n))}" data-ivi="${i}" data-f="n"></td><td style="width:80px"><input aria-label="${L('Qty','मात्रा','அளவு')}" type="number" min="0" value="${x.q}" data-ivi="${i}" data-f="q"></td><td style="width:100px"><input aria-label="${L('Rate','दर','விலை')}" type="number" min="0" value="${x.r}" data-ivi="${i}" data-f="r"></td><td><button class="btn ghost sm" data-act="ivDel" data-i="${i}" aria-label="${L('Remove','हटाएँ','நீக்கு')}">✕</button></td></tr>`).join('')}
  </tbody></table></div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="ivAdd">${L('Add item','सामान जोड़ें')}</button>
  <label class="row" style="flex-direction:row;font-weight:600"><input type="checkbox" style="width:22px;min-height:22px" ${iv.gst?'checked':''} data-act="ivGst" id="iv-gst"> ${L('Charge GST','GST लगाएँ')}</label>
  ${iv.gst?`<label for="iv-rate" style="max-width:120px">${L('GST %','GST %')}<input id="iv-rate" type="number" value="${iv.rate}" data-iv="rate"></label>`:''}</div>
@@ -552,7 +499,7 @@ function ledgerHTML(){const l=[...S.ledger].sort((a,b)=>b.d.localeCompare(a.d));
  <div class="row" style="margin-top:8px"><label for="lg-a" style="flex:1">${L('Amount ₹','राशि ₹')}<input id="lg-a" name="a" type="number" min="1" required></label>
  <label for="lg-k" style="flex:1">${L('Type','प्रकार')}<select id="lg-k" name="k"><option value="1">${L('Money in','आमदनी')}</option><option value="-1">${L('Money out','ख़र्च')}</option></select></label></div>
  <button class="btn" style="margin-top:12px">${L('Add','जोड़ें')}</button></form>
- <div class="card scroll"><table><thead><tr><th>${L('Date','तारीख़')}</th><th>${L('Entry','विवरण')}</th><th class="n">₹</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${nice(x.d)}</td><td>${esc(tr(x.t))}</td><td class="n" style="color:${x.a<0?'var(--red)':'var(--green)'}">${inr(x.a)}</td><td><button class="btn ghost sm" data-act="lgDel" data-i="${S.ledger.indexOf(x)}" aria-label="${L('Delete','मिटाएँ','நீக்கு')}">✕</button></td></tr>`).join('')}</tbody></table><p class="note">${L('Sample entries.','नमूना प्रविष्टियाँ।')}</p></div></div>`}
+ <div class="card scroll"><table><thead><tr><th>${L('Date','तारीख़')}</th><th>${L('Entry','विवरण')}</th><th class="n">₹</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${nice(x.d)}</td><td>${esc(ledT(x.t))}</td><td class="n" style="color:${x.a<0?'var(--red)':'var(--green)'}">${inr(x.a)}</td><td><button class="btn ghost sm" data-act="lgDel" data-i="${S.ledger.indexOf(x)}" aria-label="${L('Delete','मिटाएँ','நீக்கு')}">✕</button></td></tr>`).join('')}</tbody></table><p class="note">${L('Sample entries.','नमूना प्रविष्टियाँ।')}</p></div></div>`}
 
 V.network=()=>{if(S.tab.network==='mentor')S.tab.network='cofounder';const kind=S.tab.network;const nIn=S.inbox.length;
  return head(t('network'),esc(L('Ranked partners with a 0–100 compatibility score. Contact details unlock step by step, only with mutual consent.','0–100 मेल अंक के साथ साथी। संपर्क विवरण धीरे-धीरे, दोनों की सहमति से खुलते हैं।')))+
@@ -563,7 +510,7 @@ V.network=()=>{if(S.tab.network==='mentor')S.tab.network='cofounder';const kind=
 function filtersHTML(){const f=S.netf;
  return`<div class="filters card"><label>${L('Search','खोजें')}<input type="search" data-netf="q" value="${esc(f.q)}" placeholder="${esc(L('Name, city or skill','नाम, शहर या हुनर'))}"></label>
  <label>${L('Skill','हुनर')}<select data-netf="skill"><option value="">${L('Any skill','कोई भी')}</option>${SKILLS.map(x=>`<option value="${esc(x)}" ${f.skill===x?'selected':''}>${esc(tr(x))}</option>`).join('')}</select></label>
- <label>${L('Language','भाषा')}<select data-netf="lang"><option value="">${L('Any','कोई भी')}</option>${[['hi',langName('hi')],['en',langName('en')],['ta',langName('ta')]].map(([v,l])=>`<option value="${v}" ${f.lang===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>${L('Language','भाषा')}<select data-netf="lang"><option value="">${L('Any','कोई भी')}</option>${LANGS.map(x=>[x[0],langName(x[0])]).map(([v,l])=>`<option value="${v}" ${f.lang===v?'selected':''}>${l}</option>`).join('')}</select></label>
  <label class="check"><input type="checkbox" data-netf="state" ${f.state?'checked':''}>${L('My state only','सिर्फ़ मेरा राज्य')}</label>
  <label class="check"><input type="checkbox" data-netf="verified" ${f.verified?'checked':''}>${L('Verified only','सिर्फ़ सत्यापित')}</label></div>`}
 function netList(){const f=S.netf,q=f.q.trim().toLowerCase();
@@ -576,13 +523,15 @@ function requestsHTML(){const out=Object.entries(S.conns).filter(([,k])=>k.pendi
  return`<section class="card" style="margin-bottom:16px"><h2>${L('Incoming','आए हुए अनुरोध')}</h2>
  ${S.inbox.length?S.inbox.map(r=>{const c=PEOPLE.find(x=>x.id===r.id),sc=score(c);return`<div class="task"><div class="rank">${sc.total}</div><div class="t"><b>${esc(alias(c,0))}</b> <span class="sm mute">· ${esc(tr(c.city))} · ${esc(c.skills.map(tr).join(', '))}</span>${c.verified?` <span class="chip">${L('Verified','सत्यापित')}</span>`:''}<div class="reason">“${esc(tr(r.note))}”</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="accept" data-id="${c.id}" data-note="${esc(r.note)}">${L('Accept','स्वीकार करें')}</button><button class="btn sm ghost" data-act="decline" data-id="${c.id}">${L('Decline','मना करें')}</button><span class="note">${L('Their name and contact stay hidden until you accept.','स्वीकार करने तक नाम और संपर्क छिपे रहते हैं।')}</span></div></div></div>`}).join(''):`<p class="sm mute">${L('No new requests.','कोई नया अनुरोध नहीं।')}</p>`}</section>
  <section class="card"><h2>${L('Sent by you','आपके भेजे अनुरोध')}</h2>${out.length?out.map(([id,k])=>{const c=PEOPLE.find(x=>x.id===id);return`<div class="task"><div class="t"><b>${esc(alias(c,0))}</b> · <span class="chip b">${L('Waiting for reply','जवाब का इंतज़ार')}</span><div class="sm mute">“${esc(k.note||'')}”</div></div><button class="btn sm ghost" data-act="cancelReq" data-id="${id}">${L('Withdraw','वापस लें')}</button></div>`}).join(''):`<p class="sm mute">${L('Nothing pending. Find people in Co-founders or Mentors.','कुछ लंबित नहीं।')}</p>`}</section>`}
-function connectDlg(id){const c=PEOPLE.find(x=>x.id===id),p=P();const sug=L(`Namaste! I'm building ${p.bizName} in ${p.city}. You bring ${c.skills.slice(0,2).join(' and ')}, which is exactly what I'm missing. Could we talk this week?`,`नमस्ते! मैं ${tr(p.city)} से हूँ और ${p.bizName} पर काम कर रही हूँ। आपके पास ${c.skills.slice(0,2).map(tr).join(' और ')} का अनुभव है, जो मुझे चाहिए। क्या इस हफ़्ते बात कर सकते हैं?`,`வணக்கம்! நான் ${tr(p.city)}-இல் ${p.bizName} நடத்துகிறேன். உங்களிடம் உள்ள ${c.skills.slice(0,2).map(tr).join(", ")} அனுபவம் எனக்குத் தேவை. இந்த வாரம் பேசலாமா?`);
+/* a profile can be half empty: messages still need something to say */
+const PX=()=>{const p=P();return{...p,bizName:p.bizName||L('My business','मेरा काम','என் தொழில்'),city:p.city||p.state||tr('India')}};
+function connectDlg(id){const c=PEOPLE.find(x=>x.id===id),p=PX();const sug=L(`Namaste! I'm building ${nm(p.bizName)} in ${nm(p.city)}. You bring ${c.skills.slice(0,2).map(tr).join(S.lang==='en'?' and ':', ')}, which is exactly what I'm missing. Could we talk this week?`,`नमस्ते! मैं ${tr(p.city)} से हूँ और ${nm(p.bizName)} पर काम कर रही हूँ। आपके पास ${c.skills.slice(0,2).map(tr).join(' और ')} का अनुभव है, जो मुझे चाहिए। क्या इस हफ़्ते बात कर सकते हैं?`,`வணக்கம்! நான் ${tr(p.city)}-இல் ${nm(p.bizName)} நடத்துகிறேன். உங்களிடம் உள்ள ${c.skills.slice(0,2).map(tr).join(", ")} அனுபவம் எனக்குத் தேவை. இந்த வாரம் பேசலாமா?`);
  return`<h2>${L('Request to connect','जुड़ने का अनुरोध')}</h2><p class="sm mute">${L('They see your note, skills and city, not your phone or email. A short, specific note gets more replies.','उन्हें आपका संदेश, हुनर और शहर दिखेगा, फ़ोन या ईमेल नहीं।')}</p>
  <form data-form="connectReq" data-id="${id}" class="grid" style="gap:10px"><label>${L('Your note','आपका संदेश')}<textarea name="note" required minlength="20" maxlength="400">${esc(sug)}</textarea></label><p class="form-err" role="alert"></p>
  <div class="row"><button class="btn">${L('Send request','अनुरोध भेजें')}</button><button type="button" class="btn ghost" data-act="close">${L('Cancel','रद्द करें')}</button></div></form>`}
 const LV=[['Discover','Alias, skills, city, score'],['Connect','In-app chat'],['Engage','In-app video call'],['Trust','Phone, email, LinkedIn']];
 function conn(id){return S.conns[id]||{lv:0,msgs:[],days:1,mine:false,rep:false}}
-function alias(c,lv){return lv>=1?c.name:c.name.split(' ')[0][0]+'. '+'·'.repeat(4)}
+function alias(c,lv){return lv>=1?c.name:ini(c.name)+'. '+'·'.repeat(4)}
 function matchCard(x,i){const c=x.c,k=conn(c.id);const lab=[L('Best match','सबसे अच्छा'),L('2nd best','दूसरा'),L('3rd best','तीसरा')][i];
  return`<article class="card match"><div class="rank ${i?'':'r1'}">${i+1}</div><div>
  <div class="row"><h3 style="margin:0">${esc(alias(c,k.lv))}</h3>${lab?`<span class="chip ${i?'b':''}">${esc(lab)}</span>`:''}${c.verified?`<span class="chip">${L('Verified','सत्यापित')}</span>`:''}${c.tier?`<span class="chip b">${c.tier==='paid'?inr(c.fee)+L(' / 30 min',' / 30 मिनट',' / 30 நிமிடம்'):L('Volunteer','स्वयंसेवक')}</span>`:''}</div>
@@ -632,40 +581,27 @@ function briefText(who,slot){const p=P(),n=S.numbers,r=calc(),pg=progress(),nt=n
  L('Open questions','खुले सवाल','கேள்விகள்')+':',...(qs.length?qs:def).concat(def).slice(0,3).map((q,i)=>`${i+1}. ${q}`),'',
  L('Skip the basics: the checklist and the numbers above are already done.','बुनियादी बातें छोड़ें: सूची और ऊपर के आँकड़े पहले से तैयार हैं।','அடிப்படைகளைத் தவிருங்கள்: பட்டியலும் மேலுள்ள எண்களும் ஏற்கனவே தயார்.')].join('\n')}
 
-V.grow=()=>head(t('grow'),esc(L('Day-to-day tools for a running business: pricing, stock, a digital storefront and customer messages.','रोज़ के काम: दाम, स्टॉक, ऑनलाइन दुकान और ग्राहक संदेश।')))+
- tabs('grow',[['pricing',L('Pricing','दाम')],['inventory',L('Inventory','स्टॉक')],['store',L('Storefront','दुकान')],['msgs',L('Customer messages','ग्राहक संदेश')]])+
- ({pricing:pricingHTML,inventory:invHTML,store:storeHTML,msgs:msgsHTML}[S.tab.grow])();
 function priceOut(){const cost=S.costs.reduce((a,x)=>a+(+x.c||0),0);const sug=Math.ceil(cost/(1-S.margin/100)/5)*5;const diff=sug-S.rival;
  return`<div class="kv"><div><b>${inr(cost)}</b><span>${L('full cost per unit','प्रति यूनिट पूरी लागत')}</span></div><div><b style="color:var(--green)">${inr(sug)}</b><span>${L('suggested price','सुझाया दाम')}</span></div><div><b>${inr(S.rival)}</b><span>${L('competitor price','प्रतिस्पर्धी का दाम')}</span></div></div>
  <div class="flag ${Math.abs(diff)<=20?'ok':'amb'}">${esc(diff>20?L(`You’d be ${inr(diff)} above the competitor. Justify it with “homemade, no preservatives” on the label, or trim cost.`,`आप प्रतिस्पर्धी से ${inr(diff)} महँगे होंगे। लेबल पर “घर का बना” लिखें या लागत घटाएँ।`,`போட்டியாளரை விட ${inr(diff)} அதிகம். லேபிளில் “வீட்டுத் தயாரிப்பு, பதப்படுத்தி இல்லை” என்று எழுதுங்கள், அல்லது செலவைக் குறையுங்கள்.`):diff<-20?L(`You could charge up to ${inr(S.rival)} — you’re leaving ${inr(-diff)} a unit on the table.`,`आप ${inr(S.rival)} तक ले सकती हैं — ${inr(-diff)} प्रति यूनिट छोड़ रही हैं।`,`${inr(S.rival)} வரை வாங்கலாம்; ஒரு பொருளுக்கு ${inr(-diff)} இழக்கிறீர்கள்.`):L('Your price sits close to the market. Compete on taste and trust.','आपका दाम बाज़ार के करीब है। स्वाद और भरोसे पर मुक़ाबला करें।'))}</div>
  <button class="btn sm" data-act="usePrice" data-p="${sug}" data-c="${cost}">${L('Use in my plan','प्लान में लगाएँ')}</button>`}
 function pricingHTML(){return`<div class="grid g2"><section class="card"><h2>${L('Cost per unit','प्रति यूनिट लागत')}</h2>
- ${S.costs.map((x,i)=>`<div class="row" style="margin-bottom:8px"><input aria-label="${L('Cost item','लागत का नाम','செலவின் பெயர்')}" value="${esc(x.n)}" data-cost="${i}" data-f="n" style="flex:2"><input aria-label="₹" type="number" min="0" value="${x.c}" data-cost="${i}" data-f="c" style="flex:1"></div>`).join('')}
+ ${S.costs.map((x,i)=>`<div class="row" style="margin-bottom:8px"><input aria-label="${L('Cost item','लागत का नाम','செலவின் பெயர்')}" value="${esc(tr(x.n))}" data-cost="${i}" data-f="n" style="flex:2"><input aria-label="₹" type="number" min="0" value="${x.c}" data-cost="${i}" data-f="c" style="flex:1"></div>`).join('')}
  <button class="btn ghost sm" data-act="costAdd">${L('Add cost line','लागत जोड़ें')}</button>
  <div class="row" style="margin-top:12px"><label for="pm" style="flex:1">${L('Target margin %','लक्ष्य मुनाफ़ा %')}<input id="pm" type="number" value="${S.margin}" data-top="margin"></label><label for="pr" style="flex:1">${L('Competitor price ₹','प्रतिस्पर्धी दाम ₹')}<input id="pr" type="number" value="${S.rival}" data-top="rival"></label></div></section>
  <section class="card" id="priceOut">${priceOut()}</section></div>`}
-function invHTML(){return`<section class="card scroll"><table><thead><tr><th>${L('Item','सामान')}</th><th class="n">${L('In stock','स्टॉक')}</th><th class="n">${L('Reorder at','कब मँगाएँ')}</th></tr></thead><tbody>
- ${S.inv.map((x,i)=>`<tr><td>${esc(tr(x.n))}${x.q<=x.r?` <span class="low-stock">· ${L('low','कम')}</span>`:''}</td><td class="n"><span class="pill-in" style="justify-content:flex-end"><button data-act="inv" data-i="${i}" data-d="-1" aria-label="${L('Less','कम करें','குறை')}">−</button><b style="min-width:2.5em;text-align:center">${x.q}</b><button data-act="inv" data-i="${i}" data-d="1" aria-label="${L('More','बढ़ाएँ','கூட்டு')}">+</button></span></td><td class="n">${x.r}</td></tr>`).join('')}
- </tbody></table>
- ${S.inv.some(x=>x.q<=x.r)?`<div class="flag amb" style="margin-top:12px">${esc(L('Low: ','कम: ')+S.inv.filter(x=>x.q<=x.r).map(x=>tr(x.n)).join(', '))}</div><button class="btn sm" data-act="reorder">${L('Copy reorder message for supplier','सप्लायर को संदेश कॉपी करें')}</button>`:''}
- <p class="note">${L('Sample stock.','नमूना स्टॉक।')}</p></section>`}
-function storeText(){const p=P();return`${p.bizName}: ${L('order on WhatsApp','WhatsApp पर ऑर्डर करें')}\n\n${S.inv.filter(x=>x.p).map(x=>`• ${tr(x.n)}: ${inr(x.p)}${x.q<=0?` (${L('sold out','ख़त्म','தீர்ந்தது')})`:''}`).join('\n')}\n\n${L(`Homemade in ${p.city}. Free delivery above ₹500. Reply with item and quantity.`,`${tr(p.city)} में घर पर बना। ₹500 से ऊपर मुफ़्त डिलीवरी। सामान और मात्रा लिखकर भेजें।`,`${tr(p.city)}-இல் வீட்டுத் தயாரிப்பு. ₹500-க்கு மேல் இலவச டெலிவரி. பொருளையும் அளவையும் பதிலாக அனுப்புங்கள்.`)}`}
-function storeHTML(){const p=P();return`<div class="grid g2"><div class="sf"><header><h2 style="color:inherit;margin:0">${esc(p.bizName)}</h2><div class="sm">${esc(L(`Homemade in ${p.city}`,`${tr(p.city)} में घर पर बना`,`${tr(p.city)}-இல் வீட்டுத் தயாரிப்பு`))}</div></header>
- ${S.inv.filter(x=>x.p).map(x=>`<div class="it"><div><b>${esc(tr(x.n))}</b><div class="sm mute">${x.q>0?`${x.q} ${L('in stock','उपलब्ध')}`:L('Sold out','ख़त्म')}</div></div><b>${inr(x.p)}</b></div>`).join('')}
- <div style="padding:14px"><span class="btn" style="width:100%">${L('Order on WhatsApp','WhatsApp पर ऑर्डर')}</span></div></div>
- <section class="card"><h3>${L('Catalogue text to share','साझा करने का संदेश')}</h3><pre class="out">${esc(storeText())}</pre><button class="btn sm" data-act="copyStore">${L('Copy','कॉपी')}</button><p class="note">${L('Prices and stock come from your inventory tab.','दाम और स्टॉक आपके स्टॉक टैब से आते हैं।')}</p></section></div>`}
 const TPL={festival:{en:'Festival offer',hi:'त्योहार ऑफ़र'},batch:{en:'Fresh batch ready',hi:'नया बैच तैयार'},remind:{en:'Payment reminder',hi:'भुगतान याद दिलाना'},thanks:{en:'Thank you + review',hi:'धन्यवाद + समीक्षा'}};
-function tplText(k){const p=P(),top=S.inv.find(x=>x.p),nm=top?tr(top.n):L('our product','हमारा सामान','எங்கள் பொருள்'),pc=top?inr(top.p):'',b=p.bizName;return{
+function tplText(k){const p=PX(),top=S.inv.find(x=>x.p),nm=top?tr(top.n):L('our product','हमारा सामान','எங்கள் பொருள்'),pc=top?inr(top.p):'',b=p.bizName;return{
  festival:()=>L(`Namaste! This festive season ${b} has a special offer: buy any 2 and get 20% off the third. Reply YES to order.`,`नमस्ते! 🪔 त्योहार पर ${b} का ख़ास ऑफ़र: कोई भी 2 लें, तीसरे पर 20% छूट। ऑर्डर के लिए बस "हाँ" लिखें।`,`வணக்கம்! 🪔 பண்டிகைக்கு ${b} சிறப்புச் சலுகை: ஏதேனும் 2 வாங்கினால் மூன்றாவதற்கு 20% தள்ளுபடி. ஆர்டர் செய்ய "ஆம்" என்று அனுப்புங்கள்.`),
  batch:()=>L(`Namaste! A fresh batch is ready: ${nm}, ${pc}. Limited stock, so reply today to reserve yours.`,`नमस्ते! ताज़ा बैच तैयार है: ${nm}, ${pc}। सीमित स्टॉक है, आज ही ऑर्डर करें।`,`வணக்கம்! புதிய தயாரிப்பு தயார்: ${nm}, ${pc}. குறைந்த அளவே உள்ளது, இன்றே பதிலளியுங்கள்.`),
  remind:()=>L(`Hello, a gentle reminder that payment for your last order is pending. You can pay by UPI. Thank you! ${b}`,`नमस्ते जी, पिछले ऑर्डर का भुगतान बाक़ी है। आप UPI से भेज सकते हैं। धन्यवाद! ${b}`,`வணக்கம், உங்கள் கடைசி ஆர்டருக்கான பணம் நிலுவையில் உள்ளது. UPI மூலம் செலுத்தலாம். நன்றி! ${b}`),
  thanks:()=>L(`Thank you for buying from ${b}! How was it? One line of feedback helps us a lot.`,`${b} से ख़रीदने के लिए धन्यवाद! कैसा लगा? एक लाइन में बताएँ, इससे हमें बहुत मदद मिलती है।`,`${b}-இல் வாங்கியதற்கு நன்றி! எப்படி இருந்தது? ஒரு வரிக் கருத்து எங்களுக்குப் பெரிதும் உதவும்.`)}[k]()}
 function msgsHTML(){return`<div class="chips" style="margin-bottom:12px">${Object.keys(TPL).map(k=>`<button aria-pressed="${S.tpl===k}" data-act="tpl" data-k="${k}">${esc(pr(TPL[k]))}</button>`).join('')}</div>
- <section class="card"><div class="wa" style="background:var(--sage);max-width:520px">${esc(tplText(S.tpl))}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-act="copyTpl">${L('Copy message','संदेश कॉपी करें')}</button>${speakBtn(tplText(S.tpl))}</div>
+ <section class="card"><div class="wa" style="background:var(--sage);max-width:520px">${esc(tplText(S.tpl))}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-act="copyTpl">${L('Copy message','संदेश कॉपी करें')}</button>${waBtn(tplText(S.tpl))}${speakBtn(tplText(S.tpl))}</div>
  <p class="note" style="margin-top:8px">${L('Change the language at the top to change the message. Broadcast from the WhatsApp Business app to customers who saved your number.','ऊपर भाषा बदलने से संदेश भी बदलता है। WhatsApp Business ऐप से उन ग्राहकों को भेजें जिन्होंने आपका नंबर सहेजा है।','மேலே மொழியை மாற்றினால் செய்தியும் மாறும். உங்கள் எண்ணைச் சேமித்த வாடிக்கையாளர்களுக்கு WhatsApp Business செயலியிலிருந்து அனுப்புங்கள்.')}</p></section>`}
 
 V.setup=()=>{if(role()==='supporter')return supSetup();const p=P();const sel=(id,k,opts)=>`<label for="${id}">${esc(k)}<select id="${id}" data-p="${id.slice(2)}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(p[id.slice(2)])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
- const inp=(id,k,type='text')=>`<label for="${id}">${esc(k)}<input id="${id}" type="${type}" value="${esc(p[id.slice(2)])}" data-p="${id.slice(2)}"></label>`;
+ const inp=(id,k,type='text')=>`<label for="${id}">${esc(k)}<input id="${id}" type="${type}" value="${esc(tr(p[id.slice(2)]))}" data-p="${id.slice(2)}"></label>`;
  const chips=(f)=>`<div class="chips">${SKILLS.map(s=>`<button aria-pressed="${p[f].includes(s)}" data-act="skill" data-f="${f}" data-s="${s}">${esc(tr(s))}</button>`).join('')}</div>`;
  return head(t('setup'),esc(L('Everything Saathi suggests is personalised from this. Changes save as you type.','साथी के सारे सुझाव इसी से बनते हैं। बदलाव अपने-आप सहेजे जाते हैं।')))+
  standingHTML()+`<section class="card" style="margin-bottom:16px"><h2>${L('Where are you today?','आप आज कहाँ हैं?')}</h2><div class="pick">
@@ -673,8 +609,8 @@ V.setup=()=>{if(role()==='supporter')return supSetup();const p=P();const sel=(id
  <button data-act="track" data-k="existing" aria-pressed="${p.track==='existing'}"><h3>${L('I already run a business','मेरा व्यवसाय पहले से है')}</h3><span class="sm mute">${L('Get advice to run and grow: pricing, stock, customers.','चलाने और बढ़ाने की सलाह: दाम, स्टॉक, ग्राहक।')}</span></button></div></section>
  <div class="grid g2"><section class="card grid" style="gap:12px"><h2 style="margin:0">${L('About you','आपके बारे में')}</h2>
  ${inp('p-name',L('Your name','आपका नाम'))}${inp('p-bizName',L('Business name','व्यवसाय का नाम'))}
- <label for="p-idea">${L('Your idea in one line','एक लाइन में विचार')}<textarea id="p-idea" data-p="idea">${esc(p.idea)}</textarea></label>
- <label for="p-vision">${L('Where you want to be in 5 years (used for matching)','5 साल में कहाँ (मिलान के लिए)')}<textarea id="p-vision" data-p="vision">${esc(p.vision)}</textarea></label>
+ <label for="p-idea">${L('Your idea in one line','एक लाइन में विचार')}<textarea id="p-idea" data-p="idea">${esc(tr(p.idea))}</textarea></label>
+ <label for="p-vision">${L('Where you want to be in 5 years (used for matching)','5 साल में कहाँ (मिलान के लिए)')}<textarea id="p-vision" data-p="vision">${esc(tr(p.vision))}</textarea></label>
  ${sel('p-sector',L('Sector','क्षेत्र'),[...(p.sector?[]:[['',L('Choose…','चुनें…')]]),...Object.entries(SECTORS).map(([v,l])=>[v,tr(l)])])}${sel('p-stage',L('Stage','चरण'),Object.entries(STAGE_L).map(([v,l])=>[v,tr(l)]))}
  <div class="row">${sel('p-state',L('State','राज्य'),[...(p.state?[]:[['',L('Choose…','चुनें…')]]),...STATES.map(s=>[s,tr(s)])])}${inp('p-city',L('City / town','शहर / क़स्बा'))}</div></section>
  <section class="card grid" style="gap:12px"><h2 style="margin:0">${L('Money and eligibility','पैसा और पात्रता')}</h2>
@@ -700,8 +636,8 @@ const MIC='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="c
 const SPARK='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg>';
 const LOGO=(sz=34,dark)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="${dark?'#164A41':'#fff'}"/><path d="M17 27V15" stroke="#F1B24A" stroke-width="2.6" stroke-linecap="round"/><path d="M17 17c-6 0-9-4-9-9 6 0 9 4 9 9z" fill="${dark?'#9DC88D':'#4D774E'}"/><path d="M17 15c0-5 3-8 9-8 0 5-3 8-9 8z" fill="${dark?'#fff':'#9DC88D'}"/></svg>`;
 const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-function setLang(l){S.lang=l;LS.set('saathi.lang',l);save();render()}
-const langSel=cls=>`<select data-langsel aria-label="${L('Language','भाषा','மொழி')}" class="${cls||''}">${[['en','English'],['hi','हिन्दी'],['ta','தமிழ்']].map(([v,l])=>`<option value="${v}" ${S.lang===v?'selected':''}>${l}</option>`).join('')}</select>`;
+function setLang(l){loadLang(l).then(()=>{S.lang=l;LS.set('saathi.lang',l);save();render()}).catch(()=>{toast(tr('Something went wrong. Please try again.'));render()})}
+const langSel=cls=>`<select data-langsel aria-label="${L('Language','भाषा','மொழி')}" class="${cls||''}">${LANGS.map(([v,l])=>`<option value="${v}" ${S.lang===v?'selected':''}>${l}</option>`).join('')}</select>`;
 
 /* ---------- accounts: server sessions when the backend runs, this browser only otherwise ---------- */
 const DEMO={email:'demo@saathi.in',pw:'saathi-demo'};
@@ -723,7 +659,7 @@ async function loadUser(){APP=await loadApp();let st=null;
  if(!st)st=LS.get(ukey(),null);S=hydrate(st);
  if(prof)for(const k in prof){const v=S.p[k];if(v===undefined||v===''||v===0||(Array.isArray(v)&&!v.length))S.p[k]=prof[k]}
  if(!S.p.langs.length)S.p.langs=[S.lang];LS.set(ukey(),S)}
-async function startSession(u){resetCommunity();const guest=LS.get('saathi.app:guest',null);USER=u;await loadUser();
+async function startSession(u){resetCommunity();const guest=LS.get('saathi.app:guest',null);USER=u;await loadUser();try{await loadLang(S.lang)}catch(e){S.lang='en'}
  if(guest&&guest.data&&Object.keys(guest.data).length&&APP.status==='draft'&&!Object.keys(APP.data).length){APP.data=guest.data;APP.step=guest.step||0;saveApp();LS.del('saathi.app:guest')}}
 async function logout(){await AUTH.logout();USER=null;S=hydrate(null);APP=LS.get('saathi.app:guest',null)||blankApp();resetCommunity();location.hash='';render()}
 
@@ -813,7 +749,7 @@ function paintCoach(id){const el=$('#coach-'+id);if(el)el.outerHTML=coachHTML(id
 function dictate(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){toast(L('Voice typing works in Chrome and Edge. You can also use your phone keyboard’s mic.','बोलकर लिखना Chrome और Edge में चलता है।'));return}
  if(REC){REC.stop();return}
- const r=new SR();r.lang={hi:'hi-IN',ta:'ta-IN',en:'en-IN'}[S.lang];r.continuous=true;r.interimResults=false;
+ const r=new SR();r.lang=VOICE();r.continuous=true;r.interimResults=false;
  r.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)txt+=e.results[i][0].transcript;const el=document.querySelector(`[data-aq="${id}"]`);
   if(el&&txt.trim()){el.value=(el.value.trim()?el.value.trim()+' ':'')+txt.trim();el.dispatchEvent(new Event('input',{bubbles:true}))}};
  r.onerror=e=>{if(e.error!=='aborted'&&e.error!=='no-speech')toast(L('The microphone is blocked or unavailable.','माइक्रोफ़ोन उपलब्ध नहीं है।'))};
@@ -822,7 +758,7 @@ function dictate(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechR
 function syncProfile(){const d=APP.data,p=S.p;if(d.name)p.name=d.name;if(d.company)p.bizName=d.company;if(d.city)p.city=d.city;if(STATES.includes(d.state))p.state=d.state;
  if(SECTORS[d.sector])p.sector=d.sector;if(STAGES.includes(d.stage)){p.stage=d.stage;p.track=['revenue','growth'].includes(d.stage)?'existing':'new'}
  if(d.oneliner)p.idea=d.oneliner;if(d.success)p.vision=d.success;if(+d.hours)p.hours=+d.hours;if(+d.need)p.loan=+d.need;
- const ls=(d.langs||[]).filter(l=>['en','hi','ta'].includes(l));if(ls.length)p.langs=ls}
+ const ls=(d.langs||[]).filter(l=>LANGS.some(x=>x[0]===l));if(ls.length)p.langs=ls}
 async function submitApp(f){const err=f.querySelector('.form-err'),g=n=>(f.elements.namedItem(n)||{}).value||'';err.textContent='';
  const miss=missingJS();if(miss.length){MISS=new Set(miss.map(q=>q.id));err.textContent=L('Some required answers are missing. Use the buttons at the top to jump to them.','कुछ ज़रूरी जवाब बाक़ी हैं। ऊपर के बटन से वहाँ जाएँ।');return}
  if(!f.elements.namedItem('agree').checked){err.textContent=L('Please confirm the statement above.','कृपया ऊपर दिए कथन की पुष्टि करें।');return}
@@ -971,7 +907,7 @@ const CMP=[
  [['Getting in','चयन'],['Only about 1–2% of applicants get in. Most get a form email with no reasons.','सिर्फ़ 1–2% आवेदक चुने जाते हैं। ज़्यादातर को बिना कारण का ईमेल मिलता है।'],['Every applicant gets a rubric score and written feedback within 14 days.','हर आवेदक को 14 दिन में स्कोर और लिखित फ़ीडबैक मिलता है।']],
  [['Timing','समय'],['Fixed batch deadlines. Miss one and wait months.','तय समय-सीमा। एक चूकी तो महीनों इंतज़ार।'],['Rolling applications. Apply the day you’re ready.','कभी भी आवेदन करें, जिस दिन आप तैयार हों।']],
  [['Cost','क़ीमत'],['Funding comes in exchange for equity in your company.','पैसे के बदले आपकी कंपनी में हिस्सेदारी ली जाती है।'],['0% equity. We help you raise from schemes, banks and angels on your terms.','0% हिस्सेदारी। योजनाओं, बैंकों और एंजेल से आपकी शर्तों पर पैसा जुटाने में मदद।']],
- [['Where & language','जगह और भाषा'],['In person in San Francisco, in English.','सैन फ़्रांसिस्को में, आमने-सामने, अंग्रेज़ी में।'],['Online and on WhatsApp, in English, हिन्दी and தமிழ். Speak your answers if you prefer.','ऑनलाइन और WhatsApp पर, तीन भाषाओं में। चाहें तो बोलकर जवाब दें।']],
+ [['Where & language','जगह और भाषा'],['In person in San Francisco, in English.','सैन फ़्रांसिस्को में, आमने-सामने, अंग्रेज़ी में।'],['Online and on WhatsApp, in 7 languages. Speak your answers if you prefer.','ऑनलाइन और WhatsApp पर, 7 भाषाओं में। चाहें तो बोलकर जवाब दें।']],
  [['Who it’s for','किसके लिए'],['Mostly venture-scale software startups.','ज़्यादातर बड़े पैमाने के सॉफ़्टवेयर स्टार्टअप।'],['Any real business: kirana, food, crafts, services, agri and tech.','हर असली व्यवसाय: किराना, खाना, हस्तशिल्प, सेवाएँ, खेती और टेक।']],
  [['Bias','पक्षपात'],['Warm intros, elite colleges and big-name employers help you stand out.','जान-पहचान, बड़े कॉलेज और बड़ी कंपनियों का नाम मदद करता है।'],['Blind first review: names, gender and community are hidden, and a published rubric scores the business. Rural, women and minority founders can opt in to be reviewed first.','पहली समीक्षा बिना पहचान के: नाम, लिंग और समुदाय छिपे रहते हैं, और प्रकाशित रूब्रिक से स्कोर बनता है। ग्रामीण, महिला और अल्पसंख्यक संस्थापक चाहें तो उनकी समीक्षा पहले होती है।']],
  [['Networking','नेटवर्किंग'],['Open messaging between strangers. You judge fit and safety yourself.','अजनबियों से सीधे संदेश। फ़िट और सुरक्षा आपको ख़ुद देखनी होती है।'],['0–100 compatibility scores, verified profiles, and contact details that unlock only with consent.','0–100 मेल स्कोर, सत्यापित प्रोफ़ाइल, और सहमति से ही खुलने वाले संपर्क।']],
@@ -982,7 +918,7 @@ const FAQ=[
  [['Is Saathi really free? Do you take equity?','क्या साथी सच में मुफ़्त है? क्या आप हिस्सेदारी लेते हैं?'],['Yes, it is free, and we take 0% equity. The only paid option is booking an expert mentor, and the price is shown before you book.','हाँ, मुफ़्त है और हम 0% हिस्सेदारी लेते हैं। केवल विशेषज्ञ मार्गदर्शक सशुल्क हैं, और दाम बुकिंग से पहले दिखता है।']],
  [['I already run a shop or small business. Can I apply?','मेरी पहले से दुकान या छोटा व्यवसाय है। क्या मैं आवेदन कर सकती हूँ?'],['Yes. Choose “Steady revenue” or “Growing” as your stage and you get the existing-business track: pricing, stock, going digital and capital.','हाँ। अपना चरण "नियमित कमाई" या "बढ़ रहा है" चुनें, आपको मौजूदा व्यवसाय वाला ट्रैक मिलेगा।']],
  [['Do I need a co-founder or a tech idea?','क्या मुझे सह-संस्थापक या टेक आइडिया चाहिए?'],['No. Solo founders and non-tech businesses are welcome. If you want a partner, the network ranks people whose skills fill your gaps.','नहीं। अकेले संस्थापक और बिना टेक वाले व्यवसाय, सबका स्वागत है।']],
- [['Can I apply in Hindi or Tamil, or by speaking?','क्या मैं हिंदी या तमिल में, या बोलकर आवेदन कर सकती हूँ?'],['Yes. Switch the language at the top. Every long answer has a Speak button that types as you talk (Chrome and Edge), and you can save and come back any time.','हाँ। ऊपर भाषा बदलें। हर लंबे जवाब में "बोलें" बटन है जो बोलते ही लिखता है।']],
+ [['Can I apply in my own language, or by speaking?','क्या मैं अपनी भाषा में, या बोलकर आवेदन कर सकती हूँ?'],['Yes. Switch the language at the top. Every long answer has a Speak button that types as you talk (Chrome and Edge), and you can save and come back any time.','हाँ। ऊपर भाषा बदलें। हर लंबे जवाब में "बोलें" बटन है जो बोलते ही लिखता है।']],
  [['How are applications reviewed?','आवेदनों की समीक्षा कैसे होती है?'],['First-round reviewers see the business, not you: names and contact details are removed, and the form never asks college, gender or caste. Each application is scored on the same six-part rubric, and a person makes the decision. You see your score.','पहले दौर में समीक्षक व्यवसाय देखते हैं, आपको नहीं। नाम और संपर्क हटाए जाते हैं, और फ़ॉर्म कॉलेज, लिंग या जाति नहीं पूछता। सबको एक ही रूब्रिक पर आँका जाता है, फ़ैसला एक इंसान लेता है, और आपको अपना स्कोर दिखता है।']],
  [['What if I’m not accepted?','अगर मेरा चयन न हो तो?'],['You still get written feedback and keep every tool: the AI co-founder, mentors, schemes and paperwork. Improve the weak areas and reapply when you’re ready; there’s no batch to wait for.','आपको फिर भी लिखित फ़ीडबैक मिलेगा और सारे टूल्स रहेंगे। सुधार करें और जब चाहें फिर आवेदन करें।']],
  [['How do you keep me safe when I network?','नेटवर्किंग में आप मुझे सुरक्षित कैसे रखते हैं?'],['People first see only an alias, skills and city. Chat opens when a request is accepted, video after real conversation, and phone or email only when both of you consent. You can report or block anyone, and gender, caste and religion are never used for matching.','पहले सिर्फ़ उपनाम, हुनर और शहर दिखता है। फ़ोन या ईमेल तभी खुलता है जब दोनों सहमत हों। आप किसी को भी रिपोर्ट या ब्लॉक कर सकती हैं।']],
@@ -1013,8 +949,8 @@ SITE.site=()=>{const s=SLIDES[slide];
    <div class="g-tile t1"><div class="s-badge" id="hbadge">${badge(s)}</div></div>
    <div class="g-tile t2 g-thumb"><img src="img/paperwork.jpg" alt=""></div>
    <div class="g-tile t3"><p>${L('Feedback for every applicant, accepted or not. No form rejections.','हर आवेदक को फ़ीडबैक, चयन हो या न हो।')}</p></div>
-   <div class="g-tile t4"><p>${L('Apply in English, हिन्दी or தமிழ். Type it or say it.','अंग्रेज़ी, हिन्दी या தமிழ் में आवेदन करें। लिखें या बोलें।')}</p>
-    <div class="s-soc" role="group" aria-label="${L('Language','भाषा','மொழி')}">${[['en','EN'],['hi','हि'],['ta','த']].map(([v,l])=>`<button data-act="langPick" data-l="${v}" aria-pressed="${S.lang===v}" aria-label="${v}">${l}</button>`).join('')}</div></div>
+   <div class="g-tile t4"><p>${L('Apply in your own language. Type it or say it.','अपनी भाषा में आवेदन करें। लिखें या बोलें।')}</p>
+    <div class="s-soc" role="group" aria-label="${L('Language','भाषा','மொழி')}">${LANGS.map(([v,l])=>`<button data-act="langPick" data-l="${v}" aria-pressed="${S.lang===v}" lang="${v}">${l}</button>`).join('')}</div></div>
    <div class="s-dots" role="tablist" aria-label="${L('Slides','स्लाइड')}">${SLIDES.map((x,i)=>`<button role="tab" aria-selected="${i===slide}" aria-label="${esc(tl(x.k))}" data-act="slide" data-i="${i}"></button>`).join('')}</div>
   </div>
   <button class="s-down" data-act="goto" data-t="numbers" aria-label="${L('Scroll down','नीचे जाएँ')}"><svg width="18" height="30" viewBox="0 0 22 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 2v34M4 29l7 7 7-7"/></svg></button>
@@ -1022,7 +958,7 @@ SITE.site=()=>{const s=SLIDES[slide];
    <div><b>0%</b><span>${L('equity taken from founders','संस्थापकों से ली गई हिस्सेदारी')}</span></div>
    <div><b>14</b><span>${L('days from application to decision','दिन, आवेदन से फ़ैसले तक')}</span></div>
    <div><b>100%</b><span>${L('of applicants get written feedback','आवेदकों को लिखित फ़ीडबैक')}</span></div>
-   <div><b>3</b><span>${L('languages: English, हिन्दी, தமிழ்','भाषाएँ: English, हिन्दी, தமிழ்')}</span></div></div></div>
+   <div><b>${LANGS.length}</b><span>${L('languages, on every page','भाषाएँ, हर पेज पर')}</span></div></div></div>
  </section>
 
  <section class="s-sec tint" id="sec-why"><div class="s-wrap">
@@ -1113,27 +1049,73 @@ async function demoLogin(who){try{await startSession(await AUTH.login((who||'dem
 /* ---------- shell ---------- */
 let ro=null,BOOTED=false;
 let mLastR=null;
-/* same entrance as the landing reveals, played once per page change on the dashboard, login, sign-up and application pages */
-function mEnter(el,r,first){if(r===mLastR)return;const prev=mLastR;mLastR=r;
- if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const app=$('#app');if(first&&!(prev&&V[prev])){app.classList.remove('m-app-in');void app.offsetWidth;app.classList.add('m-app-in');setTimeout(()=>app.classList.remove('m-app-in'),1800)}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* login, sign-up and application pages: blocks rise once per page change */
+function mEnter(el,r){if(r===mLastR)return;mLastR=r;if(!el||calm())return;
  el.classList.remove('m-enter');void el.offsetWidth;el.classList.add('m-enter');clearTimeout(el._mT);el._mT=setTimeout(()=>el.classList.remove('m-enter'),1900)}
+/* first arrival on the dashboard: the bar fades in and its items follow one by one */
+let appOn=false;
+function appIn(r){mLastR=r;const first=!appOn;appOn=true;if(calm()||!first)return;const app=$('#app');app.classList.remove('m-app-in');void app.offsetWidth;app.classList.add('m-app-in');setTimeout(()=>app.classList.remove('m-app-in'),1800)}
+/* ---------- page header and reveals for the signed-in side ---------- */
+let phRoute=null,phIO=null,pgKey='',pgT=0,pgN=0,pgIO=null;const INKP={};
+/* a marker that slides from the last choice to the new one */
+function slideInk(box,key){if(!box)return;const a=box.querySelector('[aria-current],[aria-selected=true]');if(!a||!a.offsetWidth)return;const i=document.createElement('i');i.className='ink';
+ const set=p=>{i.style.width=p.w+'px';i.style.height=p.h+'px';i.style.transform=`translate(${p.x}px,${p.y}px)`},now={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight},was=INKP[key];
+ /* a redraw in the middle of a slide starts again from where that slide began */
+ const mid=was&&performance.now()-was.t<450&&was.x===now.x&&was.w===now.w,from=mid?was.from:was&&{x:was.x,y:was.y,w:was.w,h:was.h};INKP[key]={...now,from,t:mid?was.t:performance.now()};
+ set(from&&!calm()?from:now);box.prepend(i);if(from){void i.offsetWidth;set(now)}}
+addEventListener('resize',()=>{for(const k in INKP)delete INKP[k];document.querySelectorAll('#app .ink').forEach(i=>{const b=i.parentElement;i.remove();slideInk(b,b.dataset.ink||b.id)})});
+/* pages redraw several times while their data arrives. The header stays in place when its content is unchanged (moving a node would cancel its animation); only what is below it is swapped. */
+function pageHead(root,r,html,pub){const T=document.createElement('template');T.innerHTML=html;const kid=(n,c)=>[...n.children].find(e=>e.classList.contains(c)),box=pub?kid(T.content,'pub'):T.content;if(!box)return false;
+ let h=kid(box,'pagehead');if(!pub){if(!h){box.prepend(Object.assign(document.createElement('section'),{className:'pagehead slim',innerHTML:'<div class="g-gridbg"></div>'}));h=box.firstElementChild}h.insertAdjacentHTML('beforeend',subnav(r))}
+ const old=kid(root,'pagehead'),same=h&&old&&phRoute===r&&old._src===h.outerHTML;
+ if(pub&&!same)return false;
+ if(same){h.remove();[...root.childNodes].forEach(n=>n!==old&&n.remove());root.append(...box.childNodes);
+  if(pub){const site=root.parentNode,kids=[...T.content.childNodes],k=kids.indexOf(box);[...site.childNodes].forEach(n=>n!==root&&n.remove());root.before(...kids.slice(0,k));root.after(...kids.slice(k+1))}return true}
+ root.replaceChildren(...box.childNodes);startHead(h,r);return true}
+function startHead(h,r){const fresh=phRoute!==r;phRoute=r;if(phIO)phIO.disconnect();if(!h)return;h._src=h.outerHTML;
+ const sn=h.querySelector('.subnav');if(sn){sn.dataset.ink='sub';const g=groupOf(r);if(g&&INKP._g!==g[0]){delete INKP.sub;INKP._g=g[0]}slideInk(sn,'sub')}
+ if(calm())return;
+ if(fresh){/* put it in its starting pose without animating, then let it go */h.classList.add('set','m-pre');void h.offsetWidth;h.classList.remove('set');requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('m-pre')))}
+ phIO=new IntersectionObserver(es=>es.forEach(e=>{if(!h.classList.contains('m-pre'))h.classList.toggle('m-off',!e.isIntersecting)}),{threshold:.2});setTimeout(()=>h.isConnected&&phRoute===r&&phIO.observe(h),1500)}
+const A_GROUPS=[['.ups .banner','m-pop'],['.banner,.tip1',''],['.journey','m-pop'],['.tabs,.fbar1','m-ink'],['h2','m-ink'],['.stc','m-right'],['.acard','m-zoom'],['.imp-t','m-pop'],['.card,.today,.phone,.sf,.stepl>li,.due,.peer','']];
+function pageMotion(root,r,params){const tabsEl=root.querySelector(':scope>.tabs');if(tabsEl){tabsEl.dataset.ink='tabs-'+r;slideInk(tabsEl,'tabs-'+r)}
+ if(pgIO)pgIO.disconnect();if(calm()||!('IntersectionObserver' in window))return;
+ const key=r+'|'+(params.id||params.new||'')+'|'+(S.tab[r]||'')+'|'+S.lang,t=performance.now();const items=[],per=new Map();root.classList.add('still');
+ for(const[sel,cls]of A_GROUPS)root.querySelectorAll(sel).forEach(el=>{if(el.classList.contains('m-rv')||el.closest('.pagehead')||el.parentElement.closest('.m-rv'))return;const i=per.get(el.parentElement)||0;per.set(el.parentElement,i+1);el._d=Math.min(i*85,680);el.classList.add('m-rv');if(cls)el.classList.add(...cls.split(' '));items.push(el)});
+ /* a new page, or content that has only now arrived, animates; a redraw of what is on screen does not */
+ const fresh=key!==pgKey||pgN<2&&items.length>=2;if(fresh)pgT=t;pgKey=key;pgN=items.length;const gone=t-pgT,still=!fresh&&gone>1500;
+ const show=(el,d)=>{el.style.setProperty('--d',d+'ms');el.classList.add('m-in');clearTimeout(el._mT);el._mT=setTimeout(()=>el.style.setProperty('--d','0ms'),Math.max(0,d)+1200)};
+ if(!still){void root.offsetWidth;root.classList.remove('still')}else{items.forEach(el=>{const b=el.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0)show(el,0)});void root.offsetWidth;requestAnimationFrame(()=>root.classList.remove('still'))}
+ let first=true;pgIO=new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target;if(e.isIntersecting){if(!el.classList.contains('m-in')){show(el,first&&!still?Math.round(el._d+120-gone):Math.min(el._d,250));if(fresh)el.querySelectorAll('.stat,.imp-t b').forEach(mCount),el.matches('.imp-t')&&el.querySelectorAll('b').forEach(mCount)}}
+  else if(el.classList.contains('m-in')){el.style.setProperty('--d','0ms');el.classList.remove('m-in')}});first=false},{threshold:.06,rootMargin:'0px 0px -4% 0px'});
+ items.forEach(el=>pgIO.observe(el))}
+addEventListener('scroll',()=>{const b=$('#app .top');if(b)b.classList.toggle('m-scrolled',scrollY>10)},{passive:true});
+/* ---------- logo intro ---------- */
+const spDone=(()=>{const s=$('#splash');if(!s)return Promise.resolve();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return new Promise(r=>setTimeout(r,350));
+ return Promise.race([Promise.all(s.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))),new Promise(r=>{s.addEventListener('click',r);addEventListener('keydown',r,{once:true});setTimeout(r,3200)})])})();
+/* the logo flies to its place in the bar while the green curtain closes around it */
+function splashOut(){const s=$('#splash');if(!s)return;const g=s.querySelector('svg'),to=document.querySelector('#app:not([hidden]) #topLogo svg,#site:not([hidden]) .s-logo svg');
+ if(calm()||!s.animate||!to){s.remove();return}const a=g.getBoundingClientRect(),b=to.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,o={duration:850,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'};
+ s.style.pointerEvents='none';s.querySelector('.sp-w').animate([{opacity:1},{opacity:0,transform:'translateY(14px)'}],{duration:260,fill:'forwards'});
+ g.animate([{transform:'none'},{transform:`translate(${x-a.left-a.width/2}px,${y-a.top-a.height/2}px) scale(${b.width/a.width})`}],o);
+ s.animate([{clipPath:'circle(150% at 50% 50%)'},{clipPath:`circle(${b.width/2}px at ${x}px ${y}px)`}],o).finished.then(()=>s.remove(),()=>s.remove())}
 /* on phones the tab rows scroll sideways: bring the open tab into view */
 function showActiveTab(){document.querySelectorAll('#main .subnav,#main .tabs').forEach(n=>{const a=n.querySelector('[aria-current],[aria-selected=true]');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2})}
 function render(){if(!BOOTED)return;const{r,params}=hashRoute();
- document.documentElement.lang=S.lang;$('#boot').hidden=true;onRoute(r);
+ document.documentElement.lang=S.lang;document.title=S.lang==='en'?'Saathi: the accelerator for founders India overlooks':nm('Saathi');$('#boot').hidden=true;onRoute(r);
  if(V[r]&&(USER||!PUBLIC.includes(r))){if(!USER){location.replace('#login?next='+r);return}
   if(!allowed(r)){location.replace('#home');return}
-  $('#site').hidden=true;$('#site').innerHTML='';$('#app').hidden=false;document.body.className='';
-  $('#lang').value=S.lang;$('#lang').setAttribute('aria-label',L('Language','भाषा','மொழி'));$('#nav').setAttribute('aria-label',L('Sections','भाग','பகுதிகள்'));$('#tag').textContent=t('tag');$('#topLogo').innerHTML=LOGO(34);$('#logoutBtn').textContent=L('Log out','लॉग आउट');
+  $('#site').hidden=true;$('#site').innerHTML='';$('#app').hidden=false;document.body.className='app-mode';
+  if(!$('#lang').options.length)$('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('#lang').value=S.lang;$('#lang').setAttribute('aria-label',L('Language','भाषा','மொழி'));$('#nav').setAttribute('aria-label',L('Sections','भाग','பகுதிகள்'));$('#tag').textContent=t('tag');document.querySelector('#app .brand b').textContent=nm('Saathi');$('#topLogo').innerHTML=LOGO(34);$('#logoutBtn').textContent=L('Log out','लॉग आउट');
   $('#topBell').innerHTML=bellBtn();
-  $('#whoTop').innerHTML=`<span class="avatar" aria-hidden="true">${esc((USER.name||'?').trim()[0]||'?').toUpperCase()}</span><span>${esc(tr(USER.name))}<small>${esc(roleName())}</small></span>`;$('#whoTop').setAttribute('aria-label',L('My profile','मेरी प्रोफ़ाइल','என் சுயவிவரம்'));
-  $('#nav').innerHTML=navHTML(r);$('#main').innerHTML=subnav(r)+V[r](params);mEnter($('#main'),r,true);showActiveTab();
+  $('#whoTop').innerHTML=`<span class="avatar" aria-hidden="true">${esc(ini(USER.name)).toUpperCase()}</span><span>${esc(tr(USER.name))}<small>${esc(roleName())}</small></span>`;$('#whoTop').setAttribute('aria-label',L('My profile','मेरी प्रोफ़ाइल','என் சுயவிவரம்'));
+  {const n=$('#nav'),h=navHTML(r);if(n._h!==h){n._h=h;n.innerHTML=h}}pageHead($('#main'),r,V[r](params));appIn(r);showActiveTab();if(!$('#nav .ink'))slideInk($('#nav'),'nav');pageMotion($('#main'),r,params);
   if($('#jr')){drawJourney();if(ro)ro.disconnect();ro=new ResizeObserver(()=>drawJourney());ro.observe($('#jr'))}
   paintChat();return}
  if((r==='login'||r==='signup')&&USER){location.replace('#'+(params.next||'home'));return}
- $('#app').hidden=true;$('#site').hidden=false;document.body.className='site-mode';
- const fn=SITE[r]||SITE.site;$('#site').innerHTML=fn(params);if(fn!==SITE.site)mEnter($('#site'),r);else mLastR=r;paintChat();
+ $('#app').hidden=true;appOn=false;$('#site').hidden=false;document.body.className='site-mode';
+ const fn=SITE[r]||SITE.site,html=fn(params);let pub=$('#site>.pub');const kept=pub&&pageHead(pub,r,html,true);if(!kept)$('#site').innerHTML=html;pub=$('#site>.pub');if(pub){if(!kept)startHead(pub.querySelector(':scope>.pagehead'),r);mLastR=r;pageMotion(pub,r,params)}else if(fn!==SITE.site)mEnter($('#site'),r);else mLastR=r;paintChat();
  if(fn===SITE.site){paintLanding();startHero();initMotion();if(pendingScroll){const el=document.getElementById('sec-'+pendingScroll);pendingScroll=null;if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),40)}}else clearInterval(heroT);
 }
 function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');if(!d.open)d.showModal()}
@@ -1150,7 +1132,7 @@ async function sendAsk(q){q=q.trim();if(!q)return;
  S.chat=S.chat.slice(-30);save();paintChat(true)}
 async function run(key,fn){if(busy[key])return;busy[key]=true;render();try{await fn()}catch(e){toast(e.message||tr('Something went wrong. Please try again.'))}finally{busy[key]=false;save();render()}}
 const VIEWS_OK=['home','ask','capital','paperwork','network','mentors','grow','setup'];
-function cleanRM(ms){if(!Array.isArray(ms)||!ms.length)throw new Error('Claude returned an empty roadmap');return ms.map(m=>({en:String(m.en||''),hi:String(m.hi||''),ta:String(m.ta||''),tasks:(m.tasks||[]).map(x=>({id:String(x.id||Math.random()),en:String(x.en||''),hi:String(x.hi||''),v:VIEWS_OK.includes(x.v)?x.v:'home'}))})).filter(m=>m.tasks.length)}
+function cleanRM(ms,l){const lc=x=>x.local?{[l]:String(x.local)}:{};if(!Array.isArray(ms)||!ms.length)throw new Error(tr('Something went wrong. Please try again.'));return ms.map(m=>({en:String(m.en||''),hi:String(m.hi||''),ta:String(m.ta||''),loc:lc(m),tasks:(m.tasks||[]).map(x=>({id:String(x.id||Math.random()),en:String(x.en||''),hi:String(x.hi||''),loc:lc(x),v:VIEWS_OK.includes(x.v)?x.v:'home'}))})).filter(m=>m.tasks.length)}
 function fmtBrief(b,who,slot){return`Pre-session brief for ${who} — ${slot}\n\n${b.summary}\n\nNumbers: ${b.numbers}\nProgress: ${b.progress}\n\nOpen questions:\n${(b.open_questions||[]).map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nSuggested agenda:\n${(b.suggested_agenda||[]).map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\n(Written by Claude from the founder's profile and questions.)`}
 function setTask(id,on){if(on)S.done[id]=1;else delete S.done[id];save()}
 
@@ -1175,14 +1157,14 @@ document.addEventListener('click',e=>{
  if(act==='tab'){S.tab[d.v]=d.k;save();if(d.v==='ask')chatToggle(false);if(location.hash!=='#'+d.v){location.hash=d.v}else render();e.preventDefault();return}
  if(act==='task'){setTask(d.id,!S.done[d.id]);render();return}
  if(act==='ms'){S.sel=+d.i;render();return}
- if(act==='speak'){try{const u=new SpeechSynthesisUtterance(d.t);u.lang={hi:'hi-IN',ta:'ta-IN',en:'en-IN'}[S.lang];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){toast(tr('Read-aloud is not available here'))}return}
+ if(act==='speak'){try{const u=new SpeechSynthesisUtterance(d.t);u.lang=VOICE();{const v=speechSynthesis.getVoices();if(v.length&&!v.some(x=>x.lang.replace('_','-').toLowerCase().startsWith(S.lang)))toast(L('This phone has no voice for your language yet. You can add one in its text-to-speech settings.','इस फ़ोन में आपकी भाषा की आवाज़ नहीं है। इसे टेक्स्ट-टू-स्पीच सेटिंग में जोड़ सकते हैं।','இந்தக் கருவியில் உங்கள் மொழிக் குரல் இல்லை. உரை-பேச்சு அமைப்பில் சேர்க்கலாம்.'))}speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){toast(tr('Read-aloud is not available here'))}return}
  if(act==='sugg'){sendAsk(d.q);return}
  if(act==='markTest'){setTask('test',true);toast(L('Saved to your roadmap','रोडमैप में सहेजा'));render();return}
- if(act==='copyPlan'){copy(S.aiPlan?aiPlanText():planText());setTask('plan',true);return}
- if(act==='aiPlan'){const sales=S.ledger.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0);run('plan',async()=>{const r=await api('plan',{...ctx(),kind:d.k,sales_recorded:sales,shortlist:S.shortlist});S.aiPlan={kind:d.k,title:String(r.title||''),sections:(r.sections||[]).map(s=>({heading:String(s.heading||''),body:String(s.body||'')}))};setTask('plan',true)});return}
+ if(act==='copyPlan'){copy(curDoc());setTask('plan',true);return}
+ if(act==='aiPlan'){const sales=S.ledger.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0);run('plan',async()=>{const r=await api('plan',{...ctx(),kind:d.k,sales_recorded:sales,shortlist:S.shortlist});S.aiPlan={kind:d.k,lang:S.lang,title:String(r.title||''),sections:(r.sections||[]).map(s=>({heading:String(s.heading||''),body:String(s.body||'')}))};setTask('plan',true)});return}
  if(act==='tplPlan'){S.aiPlan=null;save();render();return}
- if(act==='aiReview'){run('review',async()=>{S.aiReview=await api('pressure-test',ctx());setTask('test',true)});return}
- if(act==='aiRoadmap'){run('rm',async()=>{const r=await api('roadmap',ctx());S.customRM=cleanRM(r.milestones);S.sel=null;toast(L('Your roadmap is personalised','आपका रोडमैप व्यक्तिगत हो गया'))});return}
+ if(act==='aiReview'){run('review',async()=>{S.aiReview={...await api('pressure-test',ctx()),lang:S.lang};setTask('test',true)});return}
+ if(act==='aiRoadmap'){run('rm',async()=>{const r=await api('roadmap',ctx());S.customRM=cleanRM(r.milestones,S.lang);S.sel=null;toast(L('Your roadmap is personalised','आपका रोडमैप व्यक्तिगत हो गया'))});return}
  if(act==='stdRoadmap'){S.customRM=null;S.sel=null;save();render();return}
  if(act==='short'){const i=S.shortlist.indexOf(d.id);i<0?S.shortlist.push(d.id):S.shortlist.splice(i,1);if(S.shortlist.length>=2)setTask('shortlist',true);save();render();return}
  if(act==='invView'){S.investorView=!S.investorView;save();render();return}
@@ -1201,7 +1183,7 @@ document.addEventListener('click',e=>{
  if(act==='ivDel'){S.invoice.items.splice(+d.i,1);save();render();return}
  if(act==='ivGst'){S.invoice.gst=a.checked;save();render();return}
  if(act==='ivCopy'){copy(invoiceText());return}
- if(act==='ivBook'){S.ledger.push({d:today(),t:L('Invoice','बिल','பில்')+': '+S.invoice.buyer.split(',')[0],a:invTotals().tot});setTask('ledger',true);save();toast(L('Added to ledger','बही में जोड़ा'));return}
+ if(act==='ivBook'){S.ledger.push({d:today(),t:'Invoice: '+S.invoice.buyer.split(',')[0],a:invTotals().tot});setTask('ledger',true);save();toast(L('Added to ledger','बही में जोड़ा'));return}
  if(act==='lgDel'){S.ledger.splice(+d.i,1);save();render();return}
  if(act==='connect'){openDlg(connectDlg(d.id));return}
  if(act==='accept'||act==='decline'){S.inbox=S.inbox.filter(x=>x.id!==d.id);if(act==='accept'){const k=conn(d.id);k.lv=1;k.msgs.unshift({t:d.note||''});S.conns[d.id]=k;toast(L('Connected — chat is open','जुड़ गए — चैट खुली'))}save();render();if(act==='accept')openDlg(chatDlg(d.id));return}
@@ -1221,7 +1203,7 @@ document.addEventListener('click',e=>{
  if(act==='costAdd'){S.costs.push({n:'',c:0});save();render();return}
  if(act==='usePrice'){S.numbers.price=+d.p;S.numbers.cost=+d.c;setTask('pricecalc',true);save();toast(L('Price and cost updated in your plan','दाम और लागत अपडेट'));return}
  if(act==='inv'){const x=S.inv[+d.i];x.q=Math.max(0,x.q+ +d.d);save();render();return}
- if(act==='reorder'){copy(L('Namaste, please send','नमस्ते, कृपया भेजें','வணக்கம், இவற்றை அனுப்புங்கள்')+`: ${S.inv.filter(x=>x.q<=x.r).map(x=>`${tr(x.n)} × ${Math.max(x.r*2-x.q,10)}`).join(', ')}. ${P().bizName}, ${tr(P().city||'')}`);return}
+ if(act==='reorder'){copy(reorderText());return}
  if(act==='copyStore'){copy(storeText());setTask('catalog',true);return}
  if(act==='tpl'){S.tpl=d.k;save();render();return}
  if(act==='copyTpl'){copy(tplText(S.tpl));if(S.tpl==='festival')setTask('broadcast',true);return}
@@ -1263,8 +1245,10 @@ window.addEventListener('hashchange',()=>{closeDlg();if(REC){try{REC.stop()}catc
 async function boot(){try{const h=await fetch('/api/health');if(h.ok){const j=await h.json();if(j&&j.ok)API=j}}catch(e){}
  if(API){try{USER=(await req('GET','auth/me')).user}catch(e){USER=null}}else USER=LS.get('saathi.session',null);
  if(USER)await loadUser();else{APP=LS.get('saathi.app:guest',null)||blankApp();APP.data=APP.data||{}}
- BOOTED=true;render();afterBoot()}
+ try{await loadLang(S.lang)}catch(e){S.lang='en'}await spDone;if($('#splash'))mIntroDone=true;BOOTED=true;render();splashOut();watchNames();afterBoot()}
 </script>
-<script src="js/community.js?v=4"></script>
+<script src="js/community.js?v=8"></script>
+<script src="js/program.js?v=3"></script>
+<script src="js/tools.js?v=4"></script>
 </body>
 </html>

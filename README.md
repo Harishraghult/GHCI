@@ -41,7 +41,7 @@ Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
 | About 1–2% get in; the rest get a form email | Every applicant gets a rubric score and written feedback |
 | Fixed batch deadlines | Rolling applications, decision within 14 days |
 | Takes equity | 0% equity |
-| In person, in English | Online, in English, Hindi and Tamil; answers can be spoken |
+| In person, in English | Online, in 7 languages; answers can be spoken |
 | Pedigree and warm intros help | Blind first review: the form asks for no college, gender or caste; names and contacts hidden. Priority support is opt-in and changes the queue, never the score |
 | Open messaging between strangers | Ranked matches, intro-note requests, contact unlocked only with consent |
 
@@ -63,7 +63,10 @@ Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
 | Feature | How it works |
 |---|---|
 | Five tabs and a chat button | Home, Funding, People, Community, My business. "Ask Saathi" floats on every page, with voice input and "Ask a person" |
-| Languages | Every page in English, Hindi and Tamil. Strings live beside the code and in `frontend/js/i18n.js` |
+| Languages | English, Hindi, Tamil, Telugu, Kannada, Marathi and Gujarati, on every page, dialog and message. To add one: a file in `frontend/js/lang/`, a line in `LANGS` (`frontend/js/lang.js`), its words in `frontend/js/terms.js` and its code in `models.py` and `orchestrator.py`. Translations have not been checked by native speakers yet |
+| 12-week program | A two-minute weekly check-in (sales, buyers, goal, what is stopping you), advice from fixed rules, a small founder group that sees growth but never rupees, interview practice, and a Demo Day page anyone can open |
+| Online shop | A public shop link with stock and prices. Buyers send an order without an account; the owner accepts, calls or WhatsApps, and a delivered order goes into the ledger. Payment is made directly between buyer and seller |
+| Daily running | Orders, prices, stock with reorder alerts, credit book, ready customer messages, invoices and paperwork dates |
 | Verification | Founders and supporters send one proof (Udyam, FSSAI, GSTIN, artisan card, CIN and so on). The format is checked by code and a reviewer decides. Founders without papers can use a letter from a teacher, bank mitra or panchayat member. Aadhaar numbers are refused |
 | Business size | Micro, small, medium or large, from the MSME limits in force since April 2025, with what each size can get and a PMEGP subsidy estimate |
 | Priority support | Rural, women-led, SC/ST/OBC/minority, disabled and first-generation founders can choose to be reviewed first. Others see a badge, never the reason. Scores don't change |
@@ -81,13 +84,20 @@ A pledge is a promise. **No money moves through Saathi**, and it does not offer 
 saathi/
 ├── frontend/index.html        Single-page app: public site, login, application, founder tools
 ├── frontend/js/community.js   Roles, navigation, chat button, matching, fundraisers, forum, impact, review desk
+├── frontend/js/program.js     12-week program, interview practice, Demo Day
+├── frontend/js/tools.js       Pressure-test extras, plan and pitch, paperwork dates, shop, orders, credit book
+├── frontend/js/lang.js        Language loader: picks the file, translates text, writes sample names in the reader's script
 ├── frontend/js/i18n.js        Hindi and Tamil dictionaries
+├── frontend/js/lang/          One file per language, loaded when chosen
+├── frontend/js/terms.js       Business words in six Indian languages -> English search words (also used by the backend)
 ├── frontend/css/saathi.css    Styles (palette #164A41 · #4D774E · #9DC88D · #F1B24A · #FFFFFF)
+├── frontend/css/app.css       Signed-in side: logo intro, floating menu, page headers, reveals
 └── backend/
     ├── app/
     │   ├── main.py            FastAPI routes; also serves the frontend
     │   ├── accounts.py        Sign-up, login, sessions, saved state, application endpoints
     │   ├── community.py       Verification, fundraisers, matching, introductions, forum, notifications, impact, admin
+    │   ├── program.py         Weekly check-ins, founder groups, Demo Day, shops and orders
     │   ├── seed.py            Fictional sample community for the demo
     │   ├── application.py     Application rubric, blind view, feedback and answer coaching
     │   ├── orchestrator.py    LangGraph: route → retrieve → specialist agent → guard (or human handoff)
@@ -110,7 +120,7 @@ question ─► route ─► retrieve ─┬─► specialist agent ─► guard
                                └─► handoff to a human mentor (no reliable source)
 ```
 
-1. **Route**: Claude (low effort) picks one of four agents (Co-founder, Secretary/Treasurer, Roadmap & schemes, Matchmaker), detects the reply language and rewrites the question as English search keywords, so a Hindi question finds English documents. If Claude is unreachable, a keyword router takes over.
+1. **Route**: Claude (low effort) picks one of four agents (Co-founder, Secretary/Treasurer, Roadmap & schemes, Matchmaker), detects the reply language and rewrites the question as English search keywords, so a Hindi question finds English documents. If Claude is unreachable, a keyword router takes over, using `terms.js` to understand business words in Indian languages.
 2. **Retrieve**: hybrid search over that agent's collections. BM25 matches scheme names and form numbers exactly. Embeddings add cross-language meaning (optional). Chunks tagged for another sector or state are pushed down, so a Lucknow pickle maker gets FSSAI and Uttar Pradesh answers.
 3. **Answer**: the specialist agent answers only from the retrieved sources, personalised with the founder's profile and pre-computed numbers. The output is schema-checked JSON: answer, "for you" line, next step and cited source ids.
 4. **Guard**: any citation that wasn't retrieved is removed. An answer with no grounded citation becomes a handoff to a human mentor.
@@ -125,7 +135,7 @@ Numbers are never left to the model. Margin, break-even, scheme eligibility and 
 | POST | `/api/ask` | Orchestrated, cited answer | yes |
 | POST | `/api/plan` | Business plan, pitch outline or grant application (`kind`) in the founder's language | yes |
 | POST | `/api/pressure-test` | Fatal flaws, fixes and demand experiments, plus computed numbers | yes |
-| POST | `/api/roadmap` | Personal milestone roadmap (English / Hindi / Tamil) | yes |
+| POST | `/api/roadmap` | Personal milestone roadmap (in the chosen language) | yes |
 | POST | `/api/mentor-brief` | Pre-session brief for a human mentor | yes |
 | POST | `/api/economics` | Margin, profit, break-even, reachable market | |
 | POST | `/api/schemes` | Eligibility for central and state schemes, with reasons | |
@@ -136,6 +146,8 @@ Numbers are never left to the model. Margin, break-even, scheme eligibility and 
 | GET, POST | `/api/forum`, `/{id}/reply`, `/vote`, `/report` | Open forum | |
 | GET | `/api/feed`, `/api/impact`, `/api/ranking` | Notifications, impact numbers, track-record ranking | |
 | POST | `/api/verification`, `/api/help` | Send a proof; ask a person | |
+| GET, POST | `/api/program`, `/join`, `/checkin`, `/demo`, `/api/demoday` | Weekly check-ins, advice and Demo Day pitches | |
+| GET, PUT, POST | `/api/shop`, `/api/shops/{id}`, `/{id}/order`, `/api/orders/{id}` | Shop, public shop page, orders | |
 | POST | `/api/translate` | Translate a post | yes |
 | GET, POST | `/api/admin/...` | Review queue and decisions (reviewers only) | |
 
@@ -180,5 +192,12 @@ Page photos in `frontend/img/` come from [Pexels](https://www.pexels.com/license
 [capital](https://www.pexels.com/photo/seven-indian-rupee-banknotes-hanging-from-clothesline-on-clothes-pegs-3521353/) ·
 [paperwork](https://www.pexels.com/photo/a-woman-signing-the-documents-6517092/) ·
 [grow](https://www.pexels.com/photo/woman-in-traditional-clothing-selling-pottery-18977427/) ·
-[setup](https://www.pexels.com/photo/indian-lady-working-remotely-on-laptop-at-table-in-room-6392976/).
+[setup](https://www.pexels.com/photo/indian-lady-working-remotely-on-laptop-at-table-in-room-6392976/) ·
+[sewing](https://www.pexels.com/photo/36739505/) ·
+[field](https://www.pexels.com/photo/20223767/) ·
+[farmer](https://www.pexels.com/photo/20445208/) ·
+[weaver](https://www.pexels.com/photo/28382914/) ·
+[loom](https://www.pexels.com/photo/31508152/) ·
+[kirana](https://www.pexels.com/photo/36317181/) ·
+[tailor](https://www.pexels.com/photo/37920153/).
 `team-1.jpg` and `team-2.jpg` were supplied separately; confirm their licence before public use.

@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Lang = Literal["en", "hi", "ta"]
+Lang = Literal["en", "hi", "ta", "te", "kn", "mr", "gu"]
 View = Literal["home", "ask", "capital", "paperwork", "network", "mentors", "grow", "setup"]
 
 

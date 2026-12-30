@@ -20,7 +20,7 @@ from langgraph.graph import END, START, StateGraph
 
 from . import config
 from .domain import economics_text, profile_text
-from .knowledge import Hit, kb
+from .knowledge import Hit, expand, kb
 from .llm import LLMUnavailable, llm
 from .models import AskRequest
 
@@ -56,7 +56,8 @@ AGENTS = {
         "role": "a co-founder who turns a rough idea into a business plan, pitch or grant application.",
     },
 }
-LANG_NAME = {"en": "English", "hi": "Hindi (Devanagari script)", "ta": "Tamil (Tamil script)"}
+LANG_NAME = {"en": "English", "hi": "Hindi (Devanagari script)", "ta": "Tamil (Tamil script)", "te": "Telugu (Telugu script)",
+             "kn": "Kannada (Kannada script)", "mr": "Marathi (Devanagari script)", "gu": "Gujarati (Gujarati script)"}
 VIEWS = ["home", "ask", "capital", "paperwork", "network", "mentors", "grow", "setup"]
 
 KEYWORD_ROUTES = [
@@ -70,7 +71,7 @@ ROUTE_SCHEMA = {
     "type": "object",
     "properties": {
         "agent": {"type": "string", "enum": list(AGENTS)},
-        "reply_language": {"type": "string", "enum": ["en", "hi", "ta"]},
+        "reply_language": {"type": "string", "enum": list(LANG_NAME)},
         "search_query": {"type": "string"},
     },
     "required": ["agent", "reply_language", "search_query"],
@@ -101,7 +102,7 @@ ROUTER_SYSTEM = """You route questions from first-time Indian founders to one sp
 - schemes: government schemes, subsidies, bank loans, grants, raising money
 - matchmaker: finding or working with a co-founder, partner, mentor or investor
 - plan: writing a business plan, pitch or grant application
-reply_language: the language the founder wrote in (en, hi or ta); if unclear, use the app language you are given.
+reply_language: the language the founder wrote in (en, hi, ta, te, kn, mr, gu, bn, ml, pa or or=Odia); if unclear, use the app language you are given.
 search_query: 4-12 English keywords for searching an English/Hindi knowledge base, keeping scheme names and form numbers exact."""
 
 ANSWER_RULES = """You are part of Saathi, an always-on co-founder for first-time, women and small-town founders in India.
@@ -135,6 +136,7 @@ class AskState(TypedDict, total=False):
 
 
 def keyword_route(q: str) -> str:
+    q = expand(q)
     for agent, pattern in KEYWORD_ROUTES:
         if re.search(pattern, q, re.IGNORECASE):
             return agent
@@ -162,7 +164,7 @@ def route(state: AskState) -> AskState:
 
 def retrieve(state: AskState) -> AskState:
     req = state["req"]
-    query = f"{req.question} {state.get('search_query', '')}"
+    query = f"{expand(req.question)} {state.get('search_query', '')}"
     hits = kb.search(query, profile=req.profile, boost_collections=AGENTS[state["agent"]]["collections"], k=4)
     return {"hits": hits}
 
@@ -213,12 +215,14 @@ def answer(state: AskState) -> AskState:
 
 def handoff(state: AskState) -> AskState:
     lang = state.get("reply_language", state["req"].lang)
+    # Languages other than these three are translated in the browser from the English text.
+    en = "I don't have a reliable source for this, so I won't guess. A human mentor can help you with it."
     msg = {
-        "en": "I don't have a reliable source for this, so I won't guess. A human mentor can help you with it.",
+        "en": en,
         "hi": "इसका भरोसेमंद स्रोत मेरे पास नहीं है, इसलिए मैं अनुमान नहीं लगाऊँगा। कोई मार्गदर्शक इसमें आपकी मदद कर सकता है।",
         "ta": "இதற்கு நம்பகமான ஆதாரம் என்னிடம் இல்லை, அதனால் ஊகிக்க மாட்டேன். ஒரு வழிகாட்டி உதவுவார்.",
-    }[lang]
-    label = {"en": "Talk to a human mentor", "hi": "मार्गदर्शक से बात करें", "ta": "வழிகாட்டியிடம் பேசுங்கள்"}[lang]
+    }.get(lang, en)
+    label = {"en": "Talk to a human mentor", "hi": "मार्गदर्शक से बात करें", "ta": "வழிகாட்டியிடம் பேசுங்கள்"}.get(lang, "Talk to a human mentor")
     return {"result": {"grounded": False, "answer": msg, "for_you": "",
                        "next_step": {"label": label, "view": "mentors"}, "cited_ids": []}}
 

@@ -18,7 +18,7 @@ from .accounts import DEMO_USERS, _app_row, _save_app, current_user, db
 from .application import blind_view
 from .domain import RELATED, SECTORS, STAGES, classify
 from .llm import LLMUnavailable, llm
-from .models import AskRequest, Profile
+from .models import AskRequest, Lang, Profile
 from .orchestrator import LANG_NAME, ask
 
 router = APIRouter(prefix="/api")
@@ -144,6 +144,7 @@ def track(con, uid: int, role: str) -> dict:
     if role == "entrepreneur":
         app = con.execute("SELECT status FROM applications WHERE user_id=?", (uid,)).fetchone()
         prog = {"accepted": 25, "in_review": 8, "changes": 8}.get(app["status"] if app else "", 0)
+        prog = min(25, prog + 2 * one("SELECT COUNT(*) FROM checkins WHERE user_id=?", uid))
         funded = one("SELECT COUNT(*) FROM fundraisers WHERE user_id=? AND status='funded'", uid)
         ups = one("SELECT COUNT(*) FROM fund_updates x JOIN fundraisers f ON f.id=x.fundraiser_id WHERE f.user_id=?", uid)
         parts = [("verified", ver, 25), ("program", prog, 25), ("raised", min(20, funded * 12 + ups * 4), 20),
@@ -548,7 +549,7 @@ def new_post(b: PostBody, saathi_session: str | None = Cookie(None)):
     with db() as con:
         _post_limit(con, u["id"])
         cur = con.execute("INSERT INTO posts(user_id,title,body,cat,lang,created) VALUES(?,?,?,?,?,?)",
-                          (u["id"], b.title.strip(), b.body.strip(), b.cat, b.lang if b.lang in ("en", "hi", "ta") else "en", time.time()))
+                          (u["id"], b.title.strip(), b.body.strip(), b.cat, b.lang if b.lang in LANG_NAME else "en", time.time()))
         return {"id": cur.lastrowid}
 
 
@@ -684,7 +685,7 @@ def ranking():
 # ---------- translation of what people write ----------
 class TranslateBody(BaseModel):
     text: str = Field(min_length=2, max_length=3000)
-    lang: Literal["en", "hi", "ta"]
+    lang: Lang
 
 
 @router.post("/translate")
@@ -841,7 +842,7 @@ def draft_ticket(tid: int, saathi_session: str | None = Cookie(None)):
             p = Profile(**profile(con, r["user_id"]))
         except ValueError:
             p = Profile()
-    out = ask(AskRequest(question=r["question"], lang=lang if lang in ("en", "hi", "ta") else "en", profile=p))
+    out = ask(AskRequest(question=r["question"], lang=lang if lang in LANG_NAME else "en", profile=p))
     src = "; ".join(c["source"] for c in out.get("citations") or [])
     return {"draft": out.get("answer", "") + (f"\n\n({src})" if src else ""), "confident": not out.get("handoff")}
 

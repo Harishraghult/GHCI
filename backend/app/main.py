@@ -7,7 +7,7 @@ from fastapi import Cookie, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, community, config, generators
+from . import accounts, community, config, generators, program
 from .domain import economics, match_schemes, rank_investors, rank_people
 from .knowledge import kb
 from .llm import LLMUnavailable
@@ -22,8 +22,10 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8000", "http
                    allow_methods=["*"], allow_headers=["*"])
 accounts.init()
 community.init()
+program.init()
 app.include_router(accounts.router)
 app.include_router(community.router)
+app.include_router(program.router)
 
 
 @app.middleware("http")

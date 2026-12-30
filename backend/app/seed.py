@@ -181,3 +181,62 @@ def run(con) -> None:
                 (ids["meena"], json.dumps(APPLICATION, ensure_ascii=False), "in_review", now - 2 * DAY, json.dumps(sc), json.dumps(_fallback_feedback(sc)), now))
     con.execute("INSERT OR IGNORE INTO intros(ent_id,sup_id,from_id,score,note,status,created) VALUES(?,?,?,?,?,'review',?)",
                 (ids["shabnam"], ids["haat"], ids["shabnam"], 82, "We print stoles by hand in Barabanki and can supply 60 pieces a month. May I send you three samples?", now - DAY / 3))
+
+
+# ---------- the 12-week program ----------
+# key: (days since joining, [(sales, buyers, talked, goal for next week, blocker)])
+PROGRAM = {
+    "shabnam": (61, [(9000, 6, 5, 10000, "customers"), (10200, 7, 6, 11500, "price"), (11900, 9, 5, 13000, "none"), (12800, 9, 4, 14000, "making"),
+                     (14600, 11, 7, 16000, "making"), (16900, 13, 6, 18500, "none"), (18200, 14, 5, 20000, "money"), (20400, 16, 6, 22500, "none")]),
+    "sona": (47, [(1200, 10, 8, 1500, "papers"), (1700, 14, 9, 2000, "papers"), (2100, 17, 7, 2400, "none"), (2000, 16, 3, 2400, "making"),
+                  (2700, 21, 8, 3000, "none"), (3300, 26, 9, 3700, "customers")]),
+    "selvi": (33, [(78000, 5, 3, 82000, "money"), (81000, 5, 4, 88000, "money"), (86500, 6, 5, 94000, "none"), (95000, 7, 5, 102000, "time")]),
+    "john": (26, [(2400, 4, 6, 3000, "customers"), (2300, 4, 2, 3000, "customers"), (3100, 6, 7, 3500, "none")]),
+}
+KAMLA = (37, [(2100, 14, 6, 2400, "papers"), (2400, 16, 7, 2700, "price"), (2550, 17, 4, 2900, "customers"), (3000, 20, 8, 3300, "customers"),
+              (3450, 23, 6, 3800, "making")])
+DEMOS = {
+    "shabnam": ("Hand block-printed stoles from one village, sold direct to city buyers at ₹900",
+                "Village printers get ₹120 for a stole that sells for ₹1,200 in the city. Buyers never learn who made it.",
+                "16 buyers last week. 5 shops have ordered again. 9 women now earn every month.",
+                "₹6 lakh for two printing tables and cloth, and an introduction to three boutiques"),
+    "sona": ("Ready-to-eat millet snacks for school children, ₹10 a packet",
+             "Children buy fried packets at the school gate because nothing healthier is as cheap or as easy.",
+             "26 regular buyers in 6 weeks. Two schools let us sell at the gate.",
+             "₹3 lakh for a roaster and packing machine, and help with packaging"),
+    "john": ("Forest honey with the beekeeper’s village on every jar, ₹450",
+             "Buyers cannot tell real honey from sugar syrup, so honest beekeepers are paid the same as cheats.",
+             "12 beekeepers have joined. Every jar sold carries a lab test result.",
+             "₹2 lakh for bottles and lab tests, and one shop in Kolkata to stock us"),
+}
+SHOP_ITEMS = [{"n": "Mango pickle 400 g", "p": 180, "q": 18}, {"n": "Lime pickle 400 g", "p": 170, "q": 6}, {"n": "Mixed pickle 250 g", "p": 120, "q": 22}]
+
+
+def run_program(con) -> None:
+    """Runs once, after run(). Uses the sample people that run() created."""
+    now = time.time()
+    if con.execute("SELECT 1 FROM programs").fetchone():
+        return
+
+    def join(uid, days, rows):
+        t0 = now - days * DAY
+        con.execute("INSERT OR IGNORE INTO programs VALUES(?,?)", (uid, t0))
+        for i, (sales, buyers, talked, goal, blocker) in enumerate(rows, 1):
+            con.execute("INSERT OR IGNORE INTO checkins(user_id,week,sales,buyers,talked,goal,blocker,learned,created) VALUES(?,?,?,?,?,?,?,'',?)",
+                        (uid, i, sales, buyers, talked, goal, blocker, t0 + (i * 7 - 1) * DAY))
+
+    for key, (days, rows) in PROGRAM.items():
+        r = con.execute("SELECT id FROM users WHERE email=? AND sample=1", (f"{key}@sample.invalid",)).fetchone()
+        if not r:
+            continue
+        join(r["id"], days, rows)
+        if key in DEMOS:
+            con.execute("INSERT OR IGNORE INTO demos VALUES(?,?,?,?,?,1,?)", (r["id"], *DEMOS[key], now - 2 * DAY))
+    k = con.execute("SELECT id FROM users WHERE email='demo@saathi.in'").fetchone()
+    if k:
+        join(k["id"], *KAMLA)
+        con.execute("INSERT OR IGNORE INTO shops VALUES(?,1,?,?)", (k["id"], json.dumps(SHOP_ITEMS), now))
+        for name, place, items, ago in (("Sample buyer: Rekha", "Aminabad, Lucknow", [(0, 2)], .2), ("Sample buyer: Salim", "Aliganj, Lucknow", [(0, 1), (2, 2)], .6)):
+            lines = [{"n": SHOP_ITEMS[i]["n"], "p": SHOP_ITEMS[i]["p"], "q": q} for i, q in items]
+            con.execute("INSERT INTO orders(shop_id,name,phone,place,items,total,created) VALUES(?,?,?,?,?,?,?)",
+                        (k["id"], name, "5550100000", place, json.dumps(lines), sum(x["p"] * x["q"] for x in lines), now - ago * DAY))

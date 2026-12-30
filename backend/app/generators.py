@@ -93,14 +93,14 @@ ROADMAP_SCHEMA = {
     "properties": {"milestones": {"type": "array", "items": {
         "type": "object",
         "properties": {
-            "en": {"type": "string"}, "hi": {"type": "string"}, "ta": {"type": "string"},
+            "en": {"type": "string"}, "hi": {"type": "string"}, "ta": {"type": "string"}, "local": {"type": "string"},
             "tasks": {"type": "array", "items": {
                 "type": "object",
                 "properties": {"id": {"type": "string"}, "en": {"type": "string"}, "hi": {"type": "string"},
-                               "v": {"type": "string", "enum": VIEWS}},
-                "required": ["id", "en", "hi", "v"], "additionalProperties": False}},
+                               "local": {"type": "string"}, "v": {"type": "string", "enum": VIEWS}},
+                "required": ["id", "en", "hi", "local", "v"], "additionalProperties": False}},
         },
-        "required": ["en", "hi", "ta", "tasks"], "additionalProperties": False}}},
+        "required": ["en", "hi", "ta", "local", "tasks"], "additionalProperties": False}}},
     "required": ["milestones"],
     "additionalProperties": False,
 }
@@ -113,7 +113,7 @@ def roadmap(req: FounderContext) -> dict:
             f"loan or funding (new founders) or to steady growth (existing businesses). Each milestone has 2-3 small tasks "
             f"that take under a day each. Milestone names: 1-3 words, in English (en), Hindi (hi) and Tamil (ta). "
             f"Task text in English (en) and Hindi (hi), under 15 words each. Only include registrations their sector "
-            f"and state need. Reuse these task ids when a task matches, so finished work stays ticked: {KNOWN_TASKS}. "
+            f"and state need. local is the same text again in {LANG_NAME[req.lang]}. Reuse these task ids when a task matches, so finished work stays ticked: {KNOWN_TASKS}. "
             f"Otherwise make a short lowercase id. v is the app page where the task is done.")
     return llm.json(system="You are Saathi's roadmap agent. Like an agri-advisory app that tells a first-time farmer "
                            "what to do each day, you break a business into small, ordered steps. " + STYLE,
