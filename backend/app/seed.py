@@ -9,6 +9,9 @@ from .application import _fallback_feedback, rubric
 
 DAY = 86400
 
+# household income bands for the fictional sample founders
+INCOME = {"shabnam": "to3", "sona": "under15", "selvi": "to3", "john": "under15", "meena": "under15", "imtiaz": "to8",
+          "lakshmi": "over8", "arjun": "to8"}
 ENTREPRENEURS = [
     # key, name, business, sector, city, state, area, gender, category, pwd, firstgen, track, stage, loan, turnover, invest, langs, needs, skills, idea
     ("shabnam", "Shabnam Ansari", "Rangrez Block Prints", "crafts", "Barabanki", "Uttar Pradesh", "rural", "female", "Minority", False, True,
@@ -93,7 +96,7 @@ FORUM = [
 ]
 DEMO_PROFILES = {
     "demo@saathi.in": {"name": "Kamla Devi", "bizName": "Kamla Achaar", "track": "new", "sector": "food", "city": "Lucknow", "state": "Uttar Pradesh",
-                       "area": "rural", "gender": "female", "category": "OBC", "firstgen": True, "boost": True, "age": 38, "loan": 150000, "turnover": 400000,
+                       "area": "rural", "gender": "female", "category": "OBC", "income": "to3", "firstgen": True, "boost": True, "age": 38, "loan": 150000, "turnover": 400000,
                        "invest": 40000, "skills": ["production", "recipes"], "needs": ["sales", "digital marketing", "packaging", "loans"], "hours": 30,
                        "langs": ["hi"], "stage": "idea", "idea": "Homemade mango, lime and mixed pickles in glass jars, sold to families in Lucknow and later online"},
     "supporter@saathi.in": {"name": "Nandini Rao", "org": "Nandini Rao, angel investor", "supType": "investor", "sectors": ["food", "crafts", "agri"],
@@ -128,7 +131,7 @@ def run(con) -> None:
 
     cols = ("sector", "city", "state", "area", "gender", "category", "pwd", "firstgen", "track", "stage", "loan", "turnover", "invest", "langs", "needs", "skills", "idea")
     for key, name, biz, *rest in ENTREPRENEURS:
-        prof = {"name": name, "bizName": biz, "boost": key != "arjun", **dict(zip(cols, rest))}
+        prof = {"name": name, "bizName": biz, "boost": key != "arjun", "income": INCOME[key], **dict(zip(cols, rest))}
         if key == "meena":  # one person waiting, so the review desk has a real decision to make
             person(key, name, "entrepreneur", prof, "pending", ("voucher", "Letter from ward member, Kankarbagh, Patna"))
         else:
@@ -240,3 +243,11 @@ def run_program(con) -> None:
             lines = [{"n": SHOP_ITEMS[i]["n"], "p": SHOP_ITEMS[i]["p"], "q": q} for i, q in items]
             con.execute("INSERT INTO orders(shop_id,name,phone,place,items,total,created) VALUES(?,?,?,?,?,?,?)",
                         (k["id"], name, "5550100000", place, json.dumps(lines), sum(x["p"] * x["q"] for x in lines), now - ago * DAY))
+
+
+def fill_income(con) -> None:
+    """Demo databases made before income was asked get it added to the sample and demo founders."""
+    known = {f"{k}@sample.invalid": v for k, v in INCOME.items()} | {"demo@saathi.in": "to3"}
+    for email, band in known.items():
+        con.execute("UPDATE profiles SET json=json_set(json,'$.income',?) WHERE json_extract(json,'$.income') IS NULL "
+                    "AND user_id=(SELECT id FROM users WHERE email=?)", (band, email))

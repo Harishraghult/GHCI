@@ -4,10 +4,10 @@ Serves the frontend at http://localhost:8000 and the API under /api.
 import logging
 
 from fastapi import Cookie, FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, community, config, generators, program
+from . import accounts, community, config, generators, program, security
 from .domain import economics, match_schemes, rank_investors, rank_people
 from .knowledge import kb
 from .llm import LLMUnavailable
@@ -17,10 +17,11 @@ from .orchestrator import ask
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 app = FastAPI(title="Saathi API", version="1.0",
-              description="GenAI co-founder for first-time founders: agents, RAG, schemes and matching.")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
-                   allow_methods=["*"], allow_headers=["*"])
+              description="GenAI co-founder for first-time founders: agents, RAG, schemes and matching.",
+              docs_url="/docs" if config.DOCS else None, redoc_url=None,
+              openapi_url="/openapi.json" if config.DOCS else None)
 accounts.init()
+security.init()
 community.init()
 program.init()
 app.include_router(accounts.router)
@@ -28,13 +29,11 @@ app.include_router(community.router)
 app.include_router(program.router)
 
 
-@app.middleware("http")
-async def revalidate_frontend(request, call_next):
-    """Make browsers re-check the page, styles and scripts on every load, so edits show up without a hard refresh."""
-    response = await call_next(request)
-    if not request.url.path.startswith("/api"):
-        response.headers["Cache-Control"] = "no-cache"
-    return response
+# No CORS: the page and the API share one address, so no other website needs access.
+# The last one added runs first: host check, then headers and limits, then body size.
+app.add_middleware(security.BodyLimit)
+app.middleware("http")(security.guard)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.HOSTS)
 
 
 def _llm_call(fn, *args):

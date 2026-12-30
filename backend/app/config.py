@@ -27,3 +27,11 @@ DEMO = os.getenv("SAATHI_DEMO", "1") == "1"
 # The real reviewer/admin account. Both must be set.
 ADMIN_EMAIL = os.getenv("SAATHI_ADMIN_EMAIL", "").strip()
 ADMIN_PASSWORD = os.getenv("SAATHI_ADMIN_PASSWORD", "")
+# Web addresses Saathi answers to. Add your domain (comma separated) before hosting.
+HOSTS = [h.strip() for h in os.getenv("SAATHI_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+# Demo logins work only on this computer. 1 lets other computers use them (never on a server with real people).
+DEMO_REMOTE = os.getenv("SAATHI_DEMO_REMOTE", "0") == "1"
+# The API reference page at /docs. Off unless asked for.
+DOCS = os.getenv("SAATHI_DOCS", "0") == "1"
+AI_PER_DAY = int(os.getenv("SAATHI_AI_PER_DAY", "1000"))
+SIGNUPS_PER_HOUR = int(os.getenv("SAATHI_SIGNUPS_PER_HOUR", "10"))

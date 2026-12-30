@@ -56,6 +56,7 @@ def init() -> None:
         con.executescript(TABLES)
         if config.DEMO:
             seed.run(con)
+            seed.fill_income(con)
 
 
 # ---------- shared helpers ----------
@@ -118,8 +119,9 @@ def _num(p: dict, k: str) -> float:
 
 
 # ---------- boosters and track record ----------
+LOW_INCOME = ("under15", "to3")  # household earns under ₹3 lakh a year, as the founder declares it
 BOOSTERS = [("rural", 5, lambda p: p.get("area") == "rural"), ("woman", 5, lambda p: p.get("gender") == "female"),
-            ("community", 5, lambda p: p.get("category") in ("SC", "ST", "OBC", "Minority")),
+            ("lowincome", 5, lambda p: p.get("income") in LOW_INCOME),
             ("pwd", 5, lambda p: bool(p.get("pwd"))), ("firstgen", 3, lambda p: bool(p.get("firstgen")))]
 BOOST_CAP = 15
 
@@ -663,7 +665,7 @@ def impact():
                 "verified": sum(i in ver for i, _ in ents), "live": live, "women_n": len(women),
                 "women": share(lambda p: p.get("gender"), lambda p: p.get("gender") == "female"),
                 "rural": share(lambda p: p.get("area"), lambda p: p.get("area") == "rural"),
-                "community": share(lambda p: p.get("category"), lambda p: p.get("category") in ("SC", "ST", "OBC", "Minority")),
+                "lowincome": share(lambda p: p.get("income"), lambda p: p.get("income") in LOW_INCOME),
                 "firsttime": share(lambda p: p.get("track"), lambda p: p.get("track") == "new"),
                 "pledged": sum(raised.values()), "pledged_women": sum(v for i, v in raised.items() if i in women),
                 "sectors": sorted(sectors, key=lambda s: -s["all"]), "sizes": sizes}

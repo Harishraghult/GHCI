@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 backend/data/kb_extra.jsonl
 backend/data/saathi.db*
+backend/data/backups/

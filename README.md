@@ -2,7 +2,7 @@
 
 GenAI for equitable entrepreneurship (AnitaB.org India hackathon, Problem Statement 1: Founder's Edge).
 
-Saathi is a free startup accelerator that puts rural, women, minority and first-time founders first. It gives them the four things the privileged already have:
+Saathi is a free startup accelerator that puts rural, women, low-income and first-time founders first. It gives them the four things the privileged already have:
 
 | Missing advantage | Saathi's answer |
 |---|---|
@@ -69,12 +69,12 @@ Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
 | Daily running | Orders, prices, stock with reorder alerts, credit book, ready customer messages, invoices and paperwork dates |
 | Verification | Founders and supporters send one proof (Udyam, FSSAI, GSTIN, artisan card, CIN and so on). The format is checked by code and a reviewer decides. Founders without papers can use a letter from a teacher, bank mitra or panchayat member. Aadhaar numbers are refused |
 | Business size | Micro, small, medium or large, from the MSME limits in force since April 2025, with what each size can get and a PMEGP subsidy estimate |
-| Priority support | Rural, women-led, SC/ST/OBC/minority, disabled and first-generation founders can choose to be reviewed first. Others see a badge, never the reason. Scores don't change |
+| Priority support | Rural, women-led, low-income (household under ₹3 lakh a year, self-declared), disabled and first-generation founders can choose to be reviewed first. Others see a badge, never the reason. Scores don't change |
 | Matching | Code computes a 0–100 score from need, sector, money, stage, language, place and track record. Claude explains a match on request. A reviewer reads each introduction, then the other side accepts or declines. Emails are shared only after a yes |
 | Fundraisers | Several supporters can back one business. Goals, pledges and updates are public and appear in everyone's notifications |
 | Track record | Built only from what happens on Saathi: verification, progress, goals reached, helpful answers. New people are shown as new |
 | Forum | Ask and answer by topic and language, mark answers helpful, report posts. Translation uses Claude |
-| Impact | Shares of women, rural, SC/ST/OBC/minority and first-time founders. Groups that are too small are hidden |
+| Impact | Shares of women, rural, low-income and first-time founders. Groups that are too small are hidden |
 
 A pledge is a promise. **No money moves through Saathi**, and it does not offer shares or returns.
 
@@ -183,6 +183,28 @@ For cross-language semantic search, also install `sentence-transformers`. It dow
 - Accounts and data are in one SQLite file. Production: Postgres + pgvector, backups, and email or SMS for sign-in codes and notifications.
 - Voice in and out over WhatsApp (Bhashini / Sarvam) is the next channel. The web app reads answers aloud.
 - Scheme rules change. Every scheme card links to its official portal, and answers tell founders to confirm there before applying.
+
+## Database and security
+
+Data is kept in SQLite (`backend/data/saathi.db`), created on first start. A copy is saved to `backend/data/backups/` once a day and the last seven are kept. To restore, stop the server and copy a backup over `saathi.db` (delete `saathi.db-wal` and `saathi.db-shm` first).
+
+Built in:
+
+- Passwords hashed with scrypt; sessions are httpOnly cookies, stored only as hashes
+- All database queries are parameterised
+- Limits on sign-ups, password guessing, writes and AI calls, and on request size
+- Content Security Policy and other browser security headers; requests from other websites are refused
+- Only listed host names are answered; demo logins work only on this computer
+- Failed logins and blocked requests are recorded in the `security_log` table for 30 days
+
+No software can be promised to be unbreakable. Before hosting it for real people:
+
+1. Set `SAATHI_DEMO=0`, `SAATHI_HOSTS` to your domain, and an admin password of 12 or more characters.
+2. Serve it over HTTPS behind a reverse proxy (nginx, Caddy or your host's), which also absorbs traffic floods.
+3. Keep the server and the Python packages updated, and copy backups to another machine.
+4. The database file is not encrypted and holds phone numbers and emails, so use an encrypted disk.
+5. Run a single server process: the limits are counted in memory.
+6. Have it tested by someone other than its builder.
 
 ## Photo credits
 

@@ -459,7 +459,24 @@ const HI={
 "Ministry of Food Processing, pmfme.mofpi.gov.in":"खाद्य प्रसंस्करण मंत्रालय, pmfme.mofpi.gov.in",
 "UP MSME department, msme.up.gov.in":"उत्तर प्रदेश MSME विभाग, msme.up.gov.in",
 "Tamil Nadu MSME department, msmeonline.tn.gov.in":"तमिलनाडु MSME विभाग, msmeonline.tn.gov.in",
-"India":"भारत"
+"India":"भारत",
+"Too many requests. Wait a few minutes and try again.":"बहुत ज़्यादा अनुरोध। कुछ मिनट रुककर फिर कोशिश करें।",
+"That request was blocked.":"वह अनुरोध रोक दिया गया।",
+"That password is too easy to guess. Choose another.":"यह पासवर्ड आसानी से पहचाना जा सकता है। दूसरा चुनें।",
+"The accelerator for the founders India overlooks: <b>rural</b>, <b>women</b>, <b>low-income</b> and <b>first-time</b> founders.":"उन संस्थापकों का एक्सेलरेटर जिन्हें भारत अनदेखा करता है: <b>ग्रामीण</b>, <b>महिला</b>, <b>कम आय वाले</b> और <b>पहली बार</b> के संस्थापक।",
+"A free accelerator and always-on AI co-founder that puts rural, women, low-income and first-time founders in India first.":"मुफ़्त एक्सेलरेटर और हमेशा साथ रहने वाला AI सह-संस्थापक, जो भारत के ग्रामीण, महिला, कम आय वाले और पहली बार के संस्थापकों को पहले रखता है।",
+"Blind first review: names, gender and community are hidden, and a published rubric scores the business. Rural, women and low-income founders can opt in to be reviewed first.":"पहली समीक्षा बिना पहचान के: नाम, लिंग और समुदाय छिपे रहते हैं, और प्रकाशित रूब्रिक से स्कोर बनता है। ग्रामीण, महिला और कम आय वाले संस्थापक चाहें तो उनकी समीक्षा पहले होती है।",
+"If you run a rural, woman-led, low-income, disability-led or first-generation business, you can switch it on in your profile. Your application, verification and fundraiser are then looked at first. It never changes a score, others see only a “Priority founder” badge without the reason, and you can switch it off any time.":"अगर आपका व्यवसाय ग्रामीण है, या महिला, कम आय वाले परिवार, दिव्यांग या परिवार की पहली पीढ़ी के उद्यमी चलाते हैं, तो इसे प्रोफ़ाइल में चालू कर सकते हैं। तब आपका आवेदन, सत्यापन और फ़ंडरेज़र पहले देखा जाता है। स्कोर कभी नहीं बदलता, दूसरों को बिना कारण के सिर्फ़ \"प्राथमिकता संस्थापक\" बैज दिखता है, और आप इसे कभी भी बंद कर सकते हैं।",
+"Villages, women and low-income founders looked at first":"गाँव, महिलाएँ और कम आय वाले पहले",
+"Low-income household":"कम आय वाला परिवार",
+"The family earns under ₹3 lakh a year":"परिवार की सालाना आय ₹3 लाख से कम",
+"from low-income households":"कम आय वाले परिवारों से",
+"Household income in a year":"परिवार की सालाना आय",
+"Under ₹1.5 lakh":"₹1.5 लाख से कम",
+"₹1.5 to 3 lakh":"₹1.5 से 3 लाख",
+"₹3 to 8 lakh":"₹3 से 8 लाख",
+"Over ₹8 lakh":"₹8 लाख से ज़्यादा",
+"Optional. Social category is used only to check scheme eligibility. Income is used for priority support, and only if you switch it on. Neither is shown to others or part of a match score.":"वैकल्पिक। सामाजिक श्रेणी सिर्फ़ योजना की पात्रता जाँचने के लिए है। आय प्राथमिकता सहायता के लिए, और आप चालू करें तभी। दोनों न दूसरों को दिखते हैं, न मेल के अंक में गिने जाते हैं।"
 };
 const TA={
 "Because you plan to sell outside your state or above the limit, register for GST before you start.":"உங்கள் மாநிலத்திற்கு வெளியே அல்லது வரம்பிற்கு மேல் விற்கத் திட்டமிடுவதால், தொடங்கும் முன் GST பதிவு செய்யுங்கள்.",
@@ -1524,7 +1541,24 @@ const TA={
 "Ministry of Food Processing, pmfme.mofpi.gov.in":"உணவு பதப்படுத்தல் அமைச்சகம், pmfme.mofpi.gov.in",
 "UP MSME department, msme.up.gov.in":"உத்தரப் பிரதேச MSME துறை, msme.up.gov.in",
 "Tamil Nadu MSME department, msmeonline.tn.gov.in":"தமிழ்நாடு MSME துறை, msmeonline.tn.gov.in",
-"India":"இந்தியா"
+"India":"இந்தியா",
+"Too many requests. Wait a few minutes and try again.":"மிக அதிகமான கோரிக்கைகள். சில நிமிடங்கள் கழித்து மீண்டும் முயலவும்.",
+"That request was blocked.":"அந்தக் கோரிக்கை தடுக்கப்பட்டது.",
+"That password is too easy to guess. Choose another.":"இந்தக் கடவுச்சொல்லை எளிதில் ஊகிக்கலாம். வேறொன்றைத் தேர்வுசெய்யவும்.",
+"The accelerator for the founders India overlooks: <b>rural</b>, <b>women</b>, <b>low-income</b> and <b>first-time</b> founders.":"இந்தியா கவனிக்கத் தவறும் நிறுவனர்களுக்கான ஆக்சிலரேட்டர்: <b>ஊரக</b>, <b>பெண்</b>, <b>குறைந்த வருமான</b>, <b>முதல்முறை</b> நிறுவனர்கள்.",
+"A free accelerator and always-on AI co-founder that puts rural, women, low-income and first-time founders in India first.":"ஊரக, பெண், குறைந்த வருமான, முதல்முறை நிறுவனர்களை முதலில் வைக்கும் இலவச ஆக்சிலரேட்டர் மற்றும் எப்போதும் துணை நிற்கும் AI இணை நிறுவனர்.",
+"Blind first review: names, gender and community are hidden, and a published rubric scores the business. Rural, women and low-income founders can opt in to be reviewed first.":"அடையாளம் மறைத்த முதல் மதிப்பாய்வு: பெயர், பாலினம், சமூகம் மறைக்கப்படும்; வெளியிடப்பட்ட அளவுகோல் தொழிலுக்கு மதிப்பெண் தரும். ஊரக, பெண், குறைந்த வருமான நிறுவனர்கள் விரும்பினால் முதலில் மதிப்பாய்வு பெறலாம்.",
+"If you run a rural, woman-led, low-income, disability-led or first-generation business, you can switch it on in your profile. Your application, verification and fundraiser are then looked at first. It never changes a score, others see only a “Priority founder” badge without the reason, and you can switch it off any time.":"உங்கள் தொழில் ஊரகப் பகுதியில் இருந்தாலோ, பெண்கள், குறைந்த வருமானக் குடும்பத்தினர், மாற்றுத்திறனாளிகள் அல்லது முதல் தலைமுறைத் தொழில்முனைவோர் நடத்தினாலோ, சுயவிவரத்தில் இதை இயக்கலாம். அப்போது உங்கள் விண்ணப்பம், சரிபார்ப்பு, நிதி திரட்டல் முதலில் பார்க்கப்படும். மதிப்பெண் ஒருபோதும் மாறாது; மற்றவர்களுக்குக் காரணம் இன்றி \"முன்னுரிமை நிறுவனர்\" அடையாளம் மட்டுமே தெரியும்; எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+"Villages, women and low-income founders looked at first":"கிராமங்கள், பெண்கள், குறைந்த வருமானத்தினர் முதலில்",
+"Low-income household":"குறைந்த வருமானக் குடும்பம்",
+"The family earns under ₹3 lakh a year":"குடும்ப ஆண்டு வருமானம் ₹3 லட்சத்துக்குக் குறைவு",
+"from low-income households":"குறைந்த வருமானக் குடும்பத்தினர்",
+"Household income in a year":"குடும்ப ஆண்டு வருமானம்",
+"Under ₹1.5 lakh":"₹1.5 லட்சத்துக்குக் குறைவு",
+"₹1.5 to 3 lakh":"₹1.5 முதல் 3 லட்சம்",
+"₹3 to 8 lakh":"₹3 முதல் 8 லட்சம்",
+"Over ₹8 lakh":"₹8 லட்சத்துக்கு மேல்",
+"Optional. Social category is used only to check scheme eligibility. Income is used for priority support, and only if you switch it on. Neither is shown to others or part of a match score.":"விருப்பத்திற்குரியது. சமூகப் பிரிவு திட்டத் தகுதியைச் சரிபார்க்க மட்டுமே. வருமானம் முன்னுரிமை ஆதரவுக்கு, நீங்கள் இயக்கினால் மட்டும். இரண்டும் பிறருக்குக் காட்டப்படாது; பொருத்த மதிப்பெண்ணிலும் சேராது."
 };
 const EN={
 "घर से टिफ़िन शुरू करना है, पहला कदम क्या हो?":"I want to start a tiffin service from home. What is the first step?",

@@ -6,6 +6,7 @@ ever holds an opaque session token in an httpOnly cookie, and the database store
 import hashlib
 import hmac
 import json
+import logging
 import re
 import secrets
 import sqlite3
@@ -28,10 +29,13 @@ DEMO_EMAIL, DEMO_PASSWORD = "demo@saathi.in", "saathi-demo"
 DEMO_USERS = {DEMO_EMAIL: ("Kamla Devi", "entrepreneur"), "supporter@saathi.in": ("Nandini Rao", "supporter"),
               "admin@saathi.in": ("Saathi reviewer", "admin")}
 ROLES = ("entrepreneur", "supporter", "admin")
-PROFILE_KEYS = ("name", "bizName", "track", "idea", "vision", "sector", "state", "city", "area", "gender", "category",
+PROFILE_KEYS = ("name", "bizName", "track", "idea", "vision", "sector", "state", "city", "area", "gender", "category", "income",
                 "pwd", "firstgen", "boost", "age", "loan", "turnover", "invest", "skills", "needs", "hours", "langs", "stage",
                 "org", "about", "offers", "sectors", "stages", "min", "max", "supType")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MAX_SESSIONS = 10
+COMMON_PASSWORDS = {"password", "password1", "password123", "12345678", "123456789", "1234567890", "qwerty123", "qwertyuiop",
+                    "11111111", "iloveyou", "welcome1", "admin123", "abc12345", "india123", "saathi123", "saathi-demo"}
 
 _lock = threading.Lock()
 
@@ -39,8 +43,9 @@ _lock = threading.Lock()
 @contextmanager
 def db():
     with _lock:
-        con = sqlite3.connect(DB_PATH)
+        con = sqlite3.connect(DB_PATH, timeout=10)
         con.row_factory = sqlite3.Row
+        con.execute("PRAGMA secure_delete=ON")  # deleted rows are overwritten, not left in the file
         try:
             yield con
             con.commit()
@@ -71,7 +76,9 @@ def init() -> None:
                 if not con.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
                     con.execute("INSERT INTO users(email,name,pw,role,created) VALUES(?,?,?,?,?)",
                                 (email, name, hash_pw(DEMO_PASSWORD), role, time.time()))
-        if config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
+        if config.ADMIN_PASSWORD and len(config.ADMIN_PASSWORD) < 12:
+            logging.getLogger("saathi.security").error("SAATHI_ADMIN_PASSWORD needs 12 or more characters. Reviewer account not set.")
+        elif config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
             # The real reviewer account comes from the environment; its password follows SAATHI_ADMIN_PASSWORD.
             con.execute("INSERT INTO users(email,name,pw,role,created) VALUES(?,?,?,'admin',?) ON CONFLICT(email) DO "
                         "UPDATE SET role='admin', pw=excluded.pw",
@@ -98,11 +105,15 @@ def _tok_hash(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def _start_session(resp: Response, user_id: int) -> None:
+def _start_session(request: Request, resp: Response, user_id: int) -> None:
     raw = secrets.token_urlsafe(32)
     with db() as con:
         con.execute("INSERT INTO sessions VALUES(?,?,?)", (_tok_hash(raw), user_id, time.time() + SESSION_DAYS * 86400))
-    resp.set_cookie(COOKIE, raw, max_age=SESSION_DAYS * 86400, httponly=True, samesite="lax", path="/")
+        con.execute("DELETE FROM sessions WHERE expires<? OR (user_id=? AND token NOT IN "
+                    "(SELECT token FROM sessions WHERE user_id=? ORDER BY expires DESC LIMIT ?))",
+                    (time.time(), user_id, user_id, MAX_SESSIONS))
+    resp.set_cookie(COOKIE, raw, max_age=SESSION_DAYS * 86400, httponly=True, samesite="lax", path="/",
+                    secure=request.url.scheme == "https")
 
 
 def current_user(token: str | None) -> sqlite3.Row:
@@ -140,18 +151,18 @@ def save_profile(con, uid: int, p) -> None:
                 "updated=excluded.updated", (uid, json.dumps(clean_profile(p)), time.time()))
 
 
-# Login throttling: at most 5 failures per email+IP in 15 minutes.
-_fails: dict[str, list[float]] = {}
+# Login throttling in 15 minutes: 5 failures for one account from one address, 20 from one address over all accounts.
+_NO_USER_HASH = ""
 
 
-def _throttle(key: str) -> None:
-    now = time.time()
-    _fails[key] = [t for t in _fails.get(key, []) if now - t < 900]
-    if len(_fails[key]) >= 5:
-        raise HTTPException(429, "Too many attempts. Wait 15 minutes and try again.")
+def _too_easy(password: str, email: str, name: str) -> bool:
+    p = password.lower()
+    return p in COMMON_PASSWORDS or len(set(p)) < 4 or p in (email, email.split("@")[0], name.strip().lower())
 
 
 # ---------- routes ----------
+from . import security  # noqa: E402  (security reads DB_PATH and db() above)
+
 router = APIRouter(prefix="/api")
 
 
@@ -169,10 +180,12 @@ class LoginBody(BaseModel):
 
 
 @router.post("/auth/signup")
-def signup(body: SignupBody, resp: Response):
+def signup(body: SignupBody, request: Request, resp: Response):
     email = body.email.strip().lower()
     if not EMAIL_RE.match(email):
         raise HTTPException(422, "Enter a valid email address.")
+    if _too_easy(body.password, email, body.name):
+        raise HTTPException(422, "That password is too easy to guess. Choose another.")
     with db() as con:
         if con.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
             raise HTTPException(409, "An account with this email already exists. Log in instead.")
@@ -183,24 +196,32 @@ def signup(body: SignupBody, resp: Response):
                            "supporter" if body.role == "supporter" else "entrepreneur", time.time()))
         uid = cur.lastrowid
         row = con.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-    _start_session(resp, uid)
+    _start_session(request, resp, uid)
     return {"user": _public(row)}
 
 
 @router.post("/auth/login")
 def login(body: LoginBody, request: Request, resp: Response):
     email = body.email.strip().lower()
-    key = f"{email}|{request.client.host if request.client else ''}"
-    _throttle(key)
+    global _NO_USER_HASH
+    ip = security.client_ip(request)
+    key, everyone = f"login|{email}|{ip}", f"login|{ip}"
+    if security.limited(key, 5, 900, count=False) or security.limited(everyone, 20, 900, count=False):
+        security.record("login locked", ip, email)
+        raise HTTPException(429, "Too many attempts. Wait 15 minutes and try again.")
     with db() as con:
         row = con.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
-    if email in DEMO_USERS and not config.DEMO:
-        row = None
-    if not row or not check_pw(body.password, row["pw"]):
-        _fails.setdefault(key, []).append(time.time())
+    if email in DEMO_USERS and not (config.DEMO and (config.DEMO_REMOTE or security.is_local(request))):
+        row = None  # the demo passwords are public, so they only open the door on this computer
+    _NO_USER_HASH = _NO_USER_HASH or hash_pw(secrets.token_hex(16))
+    # hash even for unknown emails, so timing does not show which accounts exist
+    if not check_pw(body.password, row["pw"] if row else _NO_USER_HASH) or not row:
+        security.limited(key, 5, 900)
+        security.limited(everyone, 20, 900)
+        security.record("login failed", ip, email)
         raise HTTPException(401, "That email and password don't match.")
-    _fails.pop(key, None)
-    _start_session(resp, row["id"])
+    security.forget(key)
+    _start_session(request, resp, row["id"])
     return {"user": _public(row)}
 
 

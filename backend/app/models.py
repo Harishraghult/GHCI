@@ -7,8 +7,11 @@ Lang = Literal["en", "hi", "ta", "te", "kn", "mr", "gu"]
 View = Literal["home", "ask", "capital", "paperwork", "network", "mentors", "grow", "setup"]
 
 
+SAFE = ConfigDict(extra="ignore", str_max_length=8000, allow_inf_nan=False)  # nothing unbounded reaches the model
+
+
 class Profile(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+    model_config = SAFE
     name: str = "Founder"
     bizName: str = "My business"
     track: Literal["new", "existing"] = "new"
@@ -35,7 +38,7 @@ class Profile(BaseModel):
 
 
 class Numbers(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+    model_config = SAFE
     price: float = 0
     cost: float = 0
     units: float = 0
@@ -47,6 +50,7 @@ class Numbers(BaseModel):
 
 
 class Turn(BaseModel):
+    model_config = SAFE
     role: Literal["user", "assistant"]
     content: str
 
@@ -56,8 +60,8 @@ class AskRequest(BaseModel):
     lang: Lang = "en"
     profile: Profile = Field(default_factory=Profile)
     numbers: Numbers = Field(default_factory=Numbers)
-    done: list[str] = Field(default_factory=list)
-    history: list[Turn] = Field(default_factory=list)
+    done: list[str] = Field(default_factory=list, max_length=200)
+    history: list[Turn] = Field(default_factory=list, max_length=60)
 
 
 class FounderContext(BaseModel):

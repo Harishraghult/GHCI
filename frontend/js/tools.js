@@ -142,7 +142,7 @@ function storeHTML(){const p=P(),s=need('shop'),on=s&&s.open;
  return`<div class="grid g2"><section class="card"><div class="row between"><h2 style="margin:0">${L('Your online shop','आपकी ऑनलाइन दुकान','உங்கள் ஆன்லைன் கடை')}</h2><span class="chip ${on?'ok':'r'}">${on?L('Open','खुली है','திறந்துள்ளது'):L('Closed','बंद है','மூடியுள்ளது')}</span></div>
  <p>${L('Buyers open the link, pick items and leave their number. You call them to confirm. They pay you directly by UPI or cash.','ग्राहक लिंक खोलते हैं, सामान चुनते हैं और अपना नंबर छोड़ते हैं। आप फ़ोन करके पक्का करते हैं। पैसे सीधे आपको UPI या नकद मिलते हैं।','வாடிக்கையாளர்கள் இணைப்பைத் திறந்து, பொருட்களைத் தேர்ந்து, எண்ணை விடுவார்கள். நீங்கள் அழைத்து உறுதிசெய்வீர்கள். பணம் நேரடியாக உங்களுக்கு UPI அல்லது ரொக்கமாக வரும்.')}</p>
  ${!API?offline():`<div class="row"><button class="btn ${on?'ghost':'alt'}" data-act="shopOpen" data-on="${on?'':1}">${on?L('Close my shop','मेरी दुकान बंद करें','என் கடையை மூடு'):L('Open my shop','मेरी दुकान खोलें','என் கடையைத் திற')}</button>${on?`<a class="btn" href="#shop?id=${s.id}">${L('See it as a buyer','ग्राहक की तरह देखें','வாடிக்கையாளராகப் பார்')}</a>`:''}</div>`}
- ${on?`<label class="topgap">${L('Shop link','दुकान का लिंक','கடை இணைப்பு')}<input readonly value="${esc(shopUrl())}" onclick="this.select()"></label>`:''}</section>
+ ${on?`<label class="topgap">${L('Shop link','दुकान का लिंक','கடை இணைப்பு')}<input readonly value="${esc(shopUrl())}" data-select></label>`:''}</section>
  <section class="card"><h2>${L('Message to share','साझा करने का संदेश','பகிர வேண்டிய செய்தி')}</h2><pre class="out">${esc(storeText())}</pre><div class="row">${waBtn(storeText())}<button class="btn sm" data-act="copyStore">${L('Copy','कॉपी')}</button>${linkTo('grow','inventory',L('Change items and prices','सामान और दाम बदलें','பொருட்கள், விலையை மாற்று'),'btn ghost sm')}</div></section></div>`}
 const OST={new:['b',()=>L('New','नया','புதிது')],accepted:['',()=>L('Accepted','स्वीकार','ஏற்கப்பட்டது')],done:['ok',()=>L('Delivered','पहुँचा दिया','வழங்கப்பட்டது')],cancelled:['r',()=>L('Cancelled','रद्द','ரத்து')]};
 function ordersHTML(){if(!API)return offline();const s=need('shop');if(!s)return wait();const o=s.orders||[];
@@ -202,4 +202,6 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset,num=+el.val
  if(d.inv){S.inv[+d.inv][d.f]=d.f==='n'?el.value:num;save()}});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.due){(S.due||(S.due={}))[el.dataset.due]=el.value;save();render()}if('gston' in el.dataset){S.gstOn=el.checked;if(el.checked)S.done.gst=1;else delete S.done.gst;save();render()}});
 
+/* inline handlers are blocked by the security policy, so this lives here */
+document.addEventListener('click',e=>{if(e.target.matches('[data-select]'))e.target.select()});
 boot();
