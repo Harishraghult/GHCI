@@ -33,5 +33,10 @@ HOSTS = [h.strip() for h in os.getenv("SAATHI_HOSTS", "localhost,127.0.0.1").spl
 DEMO_REMOTE = os.getenv("SAATHI_DEMO_REMOTE", "0") == "1"
 # The API reference page at /docs. Off unless asked for.
 DOCS = os.getenv("SAATHI_DOCS", "0") == "1"
+# Read-aloud voices (ElevenLabs). v3 speaks all seven app languages; the flash and multilingual models do not.
+ELEVEN_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
+ELEVEN_VOICE = os.getenv("ELEVENLABS_VOICE_ID", "").strip() or "JBFqnCBsd6RMkjVDRZzb"
+ELEVEN_MODEL = os.getenv("ELEVENLABS_MODEL", "").strip() or "eleven_v3"
+VOICE_PER_DAY = int(os.getenv("SAATHI_VOICE_PER_DAY", "300"))
 AI_PER_DAY = int(os.getenv("SAATHI_AI_PER_DAY", "1000"))
 SIGNUPS_PER_HOUR = int(os.getenv("SAATHI_SIGNUPS_PER_HOUR", "10"))

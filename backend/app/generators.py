@@ -7,7 +7,7 @@ from .orchestrator import LANG_NAME, VIEWS
 
 STYLE = ("Write for a first-time founder with low digital literacy: short sentences, everyday words, no jargon, "
          "no markdown. Use ₹ with Indian digit grouping. Use only the numbers given; never invent statistics, "
-         "sales figures, awards or customer quotes.")
+         "sales figures, awards, customer quotes, competitor names or sources. Never promise approval.")
 
 
 def _sources(query: str, collections: tuple[str, ...], profile, k: int = 4) -> str:
@@ -48,6 +48,10 @@ def business_plan(req: PlanRequest) -> dict:
             f"Eligible schemes: {', '.join(eligible) or 'none'}. Shortlisted: {', '.join(shortlisted) or 'none'}.\n"
             f"<sources>\n{_sources('business plan pitch loan file project report', ('template',), req.profile)}\n</sources>\n\n"
             f"Write {KIND[req.kind]} for this founder, in {LANG_NAME[req.lang]}.")
+    if req.scheme or req.facts:
+        wanted = next((s["name"] for s in match_schemes(req.profile, req.done) if s["id"] == req.scheme), "not chosen")
+        user += (f"\nScheme applied for: {wanted}.\nUse only these facts given by the founder, and do not add others. "
+                 f"Where a fact is missing, write [missing: what is needed].\n<facts>\n{req.facts}\n</facts>")
     return llm.json(system="You are Saathi's co-founder agent, writing documents founders submit to banks, "
                            "investors and scheme officers. " + STYLE,
                     messages=[{"role": "user", "content": user}], schema=PLAN_SCHEMA, effort="medium")

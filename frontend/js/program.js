@@ -104,7 +104,7 @@ function itvHTML(){const q=ITV(),a=S.qa.itv||(S.qa.itv={}),i=Math.min(S.qa.iti||
 
 /* ---------- my Demo Day pitch ---------- */
 function demoDraft(){const p=P(),r=calc(),c=(C.program&&C.program.checkins)||[],z=c[c.length-1],A=(APP&&APP.data)||{};
- return{line:A.oneliner||tr(p.idea)||'',problem:A.problem||'',proof:z?L(`${z.buyers} buyers last week and ${inr(z.sales)} in sales. ${c.length} weeks of steady records.`,`पिछले हफ़्ते ${z.buyers} ग्राहक और ${inr(z.sales)} की बिक्री। ${c.length} हफ़्ते का लगातार हिसाब।`,`கடந்த வாரம் ${z.buyers} வாடிக்கையாளர்கள், ${inr(z.sales)} விற்பனை. ${c.length} வாரத் தொடர் பதிவு.`):'',
+ return{line:A.oneliner||tr(p.idea)||'',problem:A.problem||p.problem||'',proof:z?L(`${z.buyers} buyers last week and ${inr(z.sales)} in sales. ${c.length} weeks of steady records.`,`पिछले हफ़्ते ${z.buyers} ग्राहक और ${inr(z.sales)} की बिक्री। ${c.length} हफ़्ते का लगातार हिसाब।`,`கடந்த வாரம் ${z.buyers} வாடிக்கையாளர்கள், ${inr(z.sales)} விற்பனை. ${c.length} வாரத் தொடர் பதிவு.`):'',
   ask:p.loan?L(`${inr(p.loan)} for materials, equipment and packaging`,`कच्चे माल, उपकरण और पैकेजिंग के लिए ${inr(p.loan)}`,`மூலப்பொருள், கருவிகள், பொதியிடலுக்கு ${inr(p.loan)}`):''}}
 function demoEdit(d){const m=d.demo||demoDraft(),v=C.me&&C.me.verification&&C.me.verification.status==='approved';
  const f=(k,l,h,mx,rows)=>`<label for="dm-${k}">${esc(l)}<span class="note">${esc(h)}</span><span class="withmic"><textarea id="dm-${k}" name="${k}" required maxlength="${mx}" rows="${rows}">${esc(m[k]||'')}</textarea>${micBtn('dm-'+k)}</span></label>`;

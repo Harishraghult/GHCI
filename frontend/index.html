@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/saathi.css?v=26">
-<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=5">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -34,8 +34,8 @@
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/i18n.js?v=11"></script>
-<script src="js/lang.js?v=9"></script>
+<script src="js/i18n.js?v=17"></script>
+<script src="js/lang.js?v=15"></script>
 <script src="js/terms.js?v=1"></script>
 <script>
 /* ---------- helpers ---------- */
@@ -245,7 +245,7 @@ const DEF=()=>({lang:'en',p:{name:'Kamla Devi',bizName:'Kamla Achaar',track:'new
 /* State belongs to the signed-in founder. It is cached in this browser and, when the server is running, saved to the account. */
 let USER=null,APP=null;
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const BLANK={name:'',bizName:'',idea:'',vision:'',sector:'',state:'',city:'',gender:'',category:'',income:'',age:'',loan:0,turnover:0,skills:[],needs:[],hours:20,langs:[],stage:'idea',area:'',invest:0,firstgen:false,boost:false,
+const BLANK={name:'',bizName:'',idea:'',vision:'',sector:'',state:'',city:'',gender:'',category:'',income:'',problem:'',savings:'',monthlySales:'',age:'',loan:0,turnover:0,skills:[],needs:[],hours:20,langs:[],stage:'idea',area:'',invest:0,firstgen:false,boost:false,
  org:'',about:'',offers:[],sectors:[],stages:[],min:0,max:0,supType:''};
 const role=()=>(USER&&USER.role)||'entrepreneur';
 function hydrate(st){const d=DEF();
@@ -260,7 +260,7 @@ let S=hydrate(null);S.lang=LS.get('saathi.lang','en');
 const ukey=()=>KEY+':'+(USER?USER.email:'guest');
 let syncT;
 const save=()=>{if(!USER)return;LS.set(ukey(),S);syncShop();if(API){clearTimeout(syncT);syncT=setTimeout(()=>{req('PUT','state',{state:S}).catch(()=>{})},800)}};
-const ctx=()=>({lang:S.lang,profile:S.p,numbers:S.numbers,done:Object.keys(S.done)});
+const ctx=()=>({lang:S.lang,profile:{...S.p,income:undefined,savings:+S.p.savings||0,monthlySales:+S.p.monthlySales||0},numbers:S.numbers,done:Object.keys(S.done)});
 /* L(english, hindi, tamil): Hindi and Tamil are written in place or in js/i18n.js. Every other language has its own file in
    js/lang/, keyed by the English text. Text with numbers or names in it is matched against patterns such as "{0} of {1} schemes". */
 const L=(en,hi,ta)=>S.lang==='en'?en:S.lang==='hi'?(hi||HI[en]||en):S.lang==='ta'?(ta||TA[en]||en):xl(en);
@@ -353,7 +353,7 @@ function invScore(i){const p=P();const parts=[
 
 /* ---------- views ---------- */
 const V={};
-const PH={ask:['ask','28%'],capital:['capital','45%'],paperwork:['paperwork','45%'],network:['loom','45%'],mentors:['team-2','45%'],grow:['kirana','45%'],setup:['setup','22%'],fund:['grow','22%'],forum:['community','35%'],matches:['team-1','45%'],impact:['field','50%'],home:['team-2','45%'],program:['farmer','30%'],demoday:['weaver','40%'],application:['tailor','60%']};
+const PH={ask:['ask','28%'],capital:['capital','45%'],paperwork:['paperwork','45%'],network:['loom','45%'],mentors:['team-2','45%'],grow:['kirana','45%'],setup:['setup','22%'],fund:['grow','22%'],forum:['community','35%'],matches:['team-1','45%'],impact:['field','50%'],home:['team-2','45%'],start:['setup','22%'],portfolio:['grow','22%'],grant:['capital','45%'],more:['community','35%'],program:['farmer','30%'],demoday:['weaver','40%'],application:['tailor','60%']};
 const phLines=`<svg class="g-lines" viewBox="0 0 430 220" preserveAspectRatio="none" aria-hidden="true">${['M60 46H190L238 96H430','M100 196H200L262 134H430'].map((d,i)=>`<path class="g-ln" pathLength="1" d="${d}"/><path class="g-pulse" style="--i:${i*2}" pathLength="1" d="${d}"/>`).join('')}</svg>`;
 function head(title,sub){const v=hashRoute().r;const[img,py]=PH[v]||PH.network;
  return`<section class="pagehead"><div class="g-gridbg"></div><div class="ph-in"><div class="ph-copy"><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="ph-art" aria-hidden="true">${phLines}<div class="ph-core"><div class="ph-pic"><img src="img/${img}.jpg" alt="" style="object-position:50% ${py}"></div></div>${motif(v)}</div></div></section>`}
@@ -361,22 +361,13 @@ function tabs(view,list){return`<div class="tabs" role="tablist">${list.map(([k,
 function bar(p){return`<div class="bar"><i style="width:${clamp(p)*100}%"></i></div>`}
 function speakBtn(txt){return`<button class="btn ghost sm" data-act="speak" data-t="${esc(txt)}" aria-label="${esc(t('listen'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>${esc(t('listen'))}</button>`}
 
-V.home=()=>{if(role()==='admin')return deskHTML();if(role()==='supporter')return supHome();
- const p=P(),{ms,cur}=msState(),nt=nextTask(),pg=progress();
+V.home=()=>{if(role()==='admin')return deskHTML();if(isNew())return newHome();if(role()==='supporter')return supHome();
+ const p=P(),{ms,cur}=msState();
  const sel=S.sel??Math.min(cur,ms.length-1);const m=ms[sel];
  const sch=matchedSchemes(),top=ranked('cofounder')[0];
- const nudge=nt?L(`Good morning, ${p.name.split(' ')[0]}. Today’s one step: ${nt.task.en}. It takes about 20 minutes.`,`सुप्रभात ${p.name.split(' ')[0]} जी। आज का एक काम: ${nt.task.hi}। लगभग 20 मिनट लगेंगे।`,`காலை வணக்கம் ${p.name.split(' ')[0]}. இன்றைய ஒரு செயல்: ${pr(nt.task)}.`):L('Every milestone is done. Time to set a bigger goal.','सारे पड़ाव पूरे हो गए। अब बड़ा लक्ष्य तय करें।');
- const biz=p.bizName||L('My business','मेरा काम','என் தொழில்'),steps=L(`${biz}: ${pg.d} of ${pg.n} steps done`,`${biz}: ${pg.n} में से ${pg.d} काम पूरे`,`${biz}: ${pg.n}-இல் ${pg.d} படிகள் முடிந்தன`);
  const st=(h,img,n,l)=>`<a class="card stc" href="#${h}" style="--img:${esc(IMG(img))}"><div class="stat">${n}</div><div class="sm">${esc(l)}</div>${ARROW}</a>`;
- return`<section class="pagehead home"><div class="g-gridbg"></div><div class="ph-in"><div class="ph-copy">
-   <span class="g-chip"><i class="g-dot"></i>${esc(steps)}</span><h1>${esc(t('hi'))}, <em>${esc(nm(p.name).split(' ')[0]||nm(USER.name).split(' ')[0])}</em></h1>
-   ${nt?`<div><span class="h-now">${esc(t('today'))}</span><p class="h-task">${esc(pr(nt.task))}</p></div>`:`<p class="h-task">${esc(nudge)}</p>`}
-   <div class="g-ctas">${nt?`<a class="pill" href="#${nt.task.v}">${esc(L('Do it now','अभी करें'))} ${ARROW}</a>`:`<a class="pill" href="#program">${esc(t('open'))} ${ARROW}</a>`}${speakBtn(nudge)}</div></div>
-  <div class="ph-art"><svg class="g-lines" viewBox="0 0 530 370" preserveAspectRatio="none" aria-hidden="true">${['M-90 190H30L72 148H270','M600 250H470L430 210H270','M600 330H470L400 290H270'].map((d,i)=>`<path class="g-ln" pathLength="1" d="${d}"/><path class="g-pulse" style="--i:${i}" pathLength="1" d="${d}"/>`).join('')}</svg>
-   <div class="ph-core"><div class="ph-pic"><img src="img/sewing.jpg" alt="" style="object-position:72% 40%"></div></div>
-   <a class="h-tile a" href="#program"><svg class="ringp" viewBox="0 0 52 52" aria-hidden="true"><circle class="t" cx="26" cy="26" r="22"/><circle class="v" cx="26" cy="26" r="22" pathLength="1" stroke-dasharray="1" style="stroke-dashoffset:${1-pg.d/Math.max(1,pg.n)}"/></svg><span>${esc(pr(m))}<br><small class="mute">${esc(L(`Milestone ${sel+1} of ${ms.length}`,`पड़ाव ${sel+1} / ${ms.length}`,`மைல்கல் ${sel+1} / ${ms.length}`))}</small></span></a>
-   <a class="h-tile b" href="#capital"><b>${sch.length}</b>${esc(L('schemes you qualify for','योजनाएँ जिनके आप योग्य हैं'))}</a>
-   <div class="h-tile c"><small>${L('WhatsApp · Saathi · 8:00 am','WhatsApp · साथी · सुबह 8:00')}</small>${esc(nt?L('Reply 1 when done, 2 for help, or send a voice note.','पूरा होने पर 1 भेजें, मदद के लिए 2, या वॉइस नोट भेजें।'):nudge)}</div></div></div></section>`+
+ return entHome()+`
+ <details class="allsteps" ${S.allOpen?'open':''}><summary>${esc(L('See all my steps and tools','मेरे सभी कदम और साधन देखें'))}</summary>`+
  (x=>x?`<div class="ups">${x}</div>`:'')(todoHTML()+progBanner())+
  `<section class="journey"><div class="row between"><div><h2 style="margin:0 0 4px">${esc(t('home'))}</h2><p class="note" style="margin:0">${esc(L('Tap a milestone to see its steps.','पड़ाव पर टैप करें और उसके काम देखें।'))}${S.customRM?esc(L(' Personalised by Claude.',' Claude द्वारा व्यक्तिगत।')):''}</p></div>
    <span class="row">${API?`<button class="btn sm alt" data-act="aiRoadmap" ${busy.rm?'disabled':''}>${busy.rm?L('Building…','बन रहा है…'):L('Personalise with Claude','Claude से व्यक्तिगत बनाएँ')}</button>`:''}${S.customRM?`<button class="btn sm light" data-act="stdRoadmap">${L('Standard roadmap','सामान्य रोडमैप')}</button>`:''}</span></div><svg id="jr" role="img" aria-label="${L('Roadmap','रोडमैप','பாதை')}"></svg></section>
@@ -384,9 +375,10 @@ V.home=()=>{if(role()==='admin')return deskHTML();if(role()==='supporter')return
   <section class="card tasks"><div class="row" style="justify-content:space-between"><h2>${esc(pr(m))}</h2><span class="chip b">${esc(L(`Milestone ${sel+1} of ${ms.length}`,`पड़ाव ${sel+1} / ${ms.length}`,`மைல்கல் ${sel+1} / ${ms.length}`))}</span></div>
    ${m.tasks.map(x=>`<div class="task ${S.done[x.id]?'done':''}"><button class="ck" aria-pressed="${!!S.done[x.id]}" data-act="task" data-id="${x.id}" aria-label="${L('Mark done','पूरा हुआ','முடிந்தது')}"></button><div class="t">${esc(pr(x))}</div><a class="btn ghost sm" href="#${x.v}">${esc(t('open'))}</a></div>`).join('')}
   </section>
-  <div class="stats3">${st('capital','capital',sch.length,L('schemes you qualify for','योजनाएँ जिनके आप योग्य हैं'))}${st('network','team-1',top.total,L(`best partner score: ${top.c.name.split(' ')[0]}`,`सबसे अच्छा साथी: ${top.c.name.split(' ')[0]}`,`சிறந்த கூட்டாளி: ${top.c.name.split(" ")[0]}`))}${st('paperwork','paperwork',papers().filter(x=>S.done[x.id]).length+'/'+papers().filter(x=>x.req).length,L('required registrations done','ज़रूरी पंजीकरण पूरे'))}</div>
+  <div class="stats3">${st('capital','capital',sch.length,L('schemes you may qualify for','योजनाएँ जो आपको मिल सकती हैं'))}${st('network','team-1',top.total,L(`best partner score: ${top.c.name.split(' ')[0]}`,`सबसे अच्छा साथी: ${top.c.name.split(' ')[0]}`,`சிறந்த கூட்டாளி: ${top.c.name.split(" ")[0]}`))}${st('paperwork','paperwork',papers().filter(x=>S.done[x.id]).length+'/'+papers().filter(x=>x.req).length,L('required registrations done','ज़रूरी पंजीकरण पूरे'))}</div>
  </div>${assistHTML()}
- <div class="tip1"><span>${L('Your dashboard starts with sample numbers so every tool works on day one. Replace them in','आपका डैशबोर्ड नमूना आँकड़ों से शुरू होता है। इन्हें बदलें:')} <a href="#setup">${esc(t('setup'))}</a>.</span><span class="chip">${p.track==='new'?L('Track: new founder','ट्रैक: नए संस्थापक'):L('Track: existing business','ट्रैक: मौजूदा व्यवसाय')}</span></div>`};
+ <div class="tip1"><span>${L('Your dashboard starts with sample numbers so every tool works on day one. Replace them in','आपका डैशबोर्ड नमूना आँकड़ों से शुरू होता है। इन्हें बदलें:')} <a href="#setup">${esc(t('setup'))}</a>.</span><span class="chip">${p.track==='new'?L('Track: new founder','ट्रैक: नए संस्थापक'):L('Track: existing business','ट्रैक: मौजूदा व्यवसाय')}</span></div></details>`};
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('allsteps')){S.allOpen=e.target.open;save();if(S.allOpen)drawJourney()}},true);
 function drawJourney(){
  const svg=$('#jr');if(!svg)return;const w=svg.clientWidth||600;const{ms,cur}=msState();const n=ms.length;const sel=S.sel??Math.min(cur,n-1);
  const narrow=w<520;let pts,h;
@@ -413,21 +405,22 @@ function msgHTML(m){
  if(m.role==='me')return`<div class="msg me">${esc(m.text)}</div>`;
  if(m.role==='pending')return`<div class="msg"><div class="ag">Saathi</div><span class="mute">${esc(L('Thinking…','सोच रहा हूँ…','யோசிக்கிறேன்…'))}</span></div>`;
  if(m.role==='llm')return llmMsgHTML(m);
+ if(m.role==='act')return actHTML(m);
  const docs=m.ids.map(id=>KB.find(k=>k.id===id)).filter(Boolean);const p=P();
  if(!docs.length||m.conf<25)return`<div class="msg"><div class="ag">${esc(tr(AGENTS[m.ag].n))}<span class="chip r">${L('Low confidence','कम भरोसा')}</span></div><div class="low">${esc(L('I don’t have a reliable source for this, so I won’t guess. A human mentor can help.','इसका भरोसेमंद स्रोत नहीं मिला, इसलिए अनुमान नहीं लगाऊँगा। कोई मार्गदर्शक मदद कर सकता है।'))}</div>${askPersonBtn(m.q)}</div>`;
  const d=docs[0],body=L(d.en,d.hi),you=d.you?d.you(p):'';
  const all=body+' '+you;
- return`<div class="msg"><div class="ag">${esc(tr(AGENTS[m.ag].n))}<span class="chip">${L('Confidence','भरोसा')} ${m.conf}%</span></div>
+ return`<div class="msg"><div class="ag">${esc(tr(AGENTS[m.ag].n))}<span class="chip">${L('Confidence','भरोसा')} ${m.conf}%</span><span class="chip">${L('Basic answer','सामान्य जवाब')}</span></div>
  <div>${esc(body)} <sup>[1]</sup></div>${you?`<div class="you"><b>${esc(L('For you: ','आपके लिए: '))}</b>${esc(you)}</div>`:''}
  ${docs[1]?`<div class="sm mute">${esc(L('Also relevant: ','यह भी देखें: '))}${esc(tr(docs[1].title))} <sup>[2]</sup></div>`:''}
  <div class="row" style="margin-top:8px">${d.next?`<a class="btn sm" href="#${d.next.v}" ${d.next.v==='ask'?`data-act="tab" data-v="ask" data-k="${/plan/i.test(d.next.en)?'plan':'test'}"`:''}>${esc(pr(d.next))}</a>`:''}${speakBtn(all)}</div>
- <div class="cite">${docs.map((x,i)=>`<span>[${i+1}] ${esc(tr(x.src))}</span>`).join('')}</div></div>`}
+ <div class="cite">${docs.map((x,i)=>`<span>[${i+1}] ${esc(tr(x.src))}</span>`).join('')}</div>${/^(sch|reg)-/.test(d.id)?checkedLine(d.id.slice(4)):''}</div>`}
 function llmMsgHTML(m){const cites=m.citations||[],kb=KB.find(k=>k.en===m.answer||k.hi===m.answer),ans=kb?pr(kb):tr(m.answer),all=ans+' '+(m.for_you||'');
- return`<div class="msg"><div class="ag">${esc(tr(m.agent_name))}<span class="chip ${m.handoff?'r':''}">${m.handoff?esc(L('Low confidence','कम भरोसा')):esc(L('Confidence','भरोसा'))+' '+(+m.confidence||0)+'%'}</span>${m.llm_error?'':'<span class="chip b">Claude</span>'}</div>
+ return`<div class="msg"><div class="ag">${esc(tr(m.agent_name))}<span class="chip ${m.handoff?'r':''}">${m.handoff?esc(L('Low confidence','कम भरोसा')):esc(L('Confidence','भरोसा'))+' '+(+m.confidence||0)+'%'}</span>${m.llm_error?`<span class="chip">${L('Basic answer','सामान्य जवाब')}</span>`:'<span class="chip b">Claude</span>'}</div>
  <div>${esc(ans)}${cites.length?' <sup>'+cites.map(c=>'['+(+c.n)+']').join('')+'</sup>':''}</div>
  ${m.for_you?`<div class="you"><b>${esc(L('For you: ','आपके लिए: '))}</b>${esc(m.for_you)}</div>`:''}
  <div class="row" style="margin-top:8px">${m.handoff?askPersonBtn(m.q):m.next_step&&m.next_step.label?`<a class="btn sm" href="#${esc(m.next_step.view)}">${esc(tr(m.next_step.label))}</a>`:''}${speakBtn(all)}</div>
- ${cites.length?`<div class="cite">${cites.map(c=>`<span>[${+c.n}] ${esc(tr(c.source))}</span>`).join('')}</div>`:''}
+ ${cites.length?`<div class="cite">${cites.map(c=>`<span>[${+c.n}] ${/^https:/.test(c.url||'')?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(tr(c.source))}</a>`:esc(tr(c.source))}</span>`).join('')}</div>${cites.filter(c=>/^(sch|reg)-/.test(c.id||'')).slice(0,1).map(c=>checkedLine(c.id.slice(4))).join('')}`:''}
  ${m.llm_error?`<div class="note">${esc(L('Claude is not connected, so this is the text of the source itself.','Claude जुड़ा नहीं है, इसलिए यह स्रोत का ही पाठ है।','Claude இணைக்கப்படவில்லை; இது ஆதாரத்தின் உரை.'))}</div>`:''}</div>`}
 const SEV={fatal:'red',warning:'amb',ok:'ok'};
 function reviewHTML(){const r=S.aiReview&&(S.aiReview.lang||'en')===S.lang?S.aiReview:null;
@@ -441,11 +434,11 @@ V.capital=()=>head(t('capital'),esc(L('Government schemes matched on eligibility
  (S.tab.capital==='schemes'?sizeHTML()+emiHTML()+schemesHTML()+applyHTML():investorsHTML());
 function schemesHTML(){const all=SCHEMES.map(evalScheme).sort((a,b)=>(b.ok-a.ok)||(b.pct-a.pct));
  return`<p class="sm">${esc(L(`${all.filter(s=>s.ok).length} of ${all.length} schemes fit your profile. Gender and category decide eligibility here and are never part of a match score.`,`${all.length} में से ${all.filter(s=>s.ok).length} योजनाएँ आपकी प्रोफ़ाइल से मेल खाती हैं। लिंग और श्रेणी केवल पात्रता के लिए उपयोग होते हैं।`,`${all.length} திட்டங்களில் ${all.filter(s=>s.ok).length} உங்களுக்குப் பொருந்துகின்றன. பாலினமும் பிரிவும் தகுதிக்கு மட்டுமே; பொருத்த மதிப்பெண்ணில் ஒருபோதும் இல்லை.`))}</p>
- <div class="grid g2">${all.map(s=>`<article class="card" style="${s.ok?'':'opacity:.7'}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(tr(s.name))}</h3><span class="chip ${s.ok?'':'r'}">${s.ok?L('Eligible','योग्य'):L('Not yet','अभी नहीं')}</span></div>
+ <div class="grid g2">${all.map(s=>`<article class="card" style="${s.ok?'':'opacity:.7'}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(tr(s.name))}</h3><span class="chip ${s.ok?'':'r'}">${s.ok?L('May qualify','मिल सकती है'):L('Not yet','अभी नहीं')}</span></div>
  <p class="sm mute" style="margin:6px 0">${esc(tr(s.kind))}</p>
  ${s.r.map(x=>`<div class="sm">${x.ok?'✓':x.soft?'•':'✗'} ${esc(ledT(x.t))}${x.soft&&!x.ok&&s.id==='pmegp'?esc(L(' (standard rate applies)',' (सामान्य दर)')):''}</div>`).join('')}
- <div class="row" style="margin-top:10px">${s.ok?`<button class="btn sm ${S.shortlist.includes(s.id)?'alt':''}" data-act="short" data-id="${s.id}">${S.shortlist.includes(s.id)?L('Shortlisted','चुनी गई'):L('Shortlist','चुनें')}</button>`:''}<a class="btn ghost sm" href="${s.url}" target="_blank" rel="noopener">${L('Official site','आधिकारिक साइट')}</a></div></article>`).join('')}</div>
- <p class="note" style="margin-top:12px">${esc(L('Scheme rules change; the knowledge base is re-crawled on a schedule and every card links to the official portal to confirm before applying.','नियम बदलते रहते हैं; आवेदन से पहले आधिकारिक पोर्टल पर पुष्टि करें।'))}</p>`}
+ ${schemeTrust(s.id)}<div class="row" style="margin-top:10px">${s.ok?`<button class="btn sm ${S.shortlist.includes(s.id)?'alt':''}" data-act="short" data-id="${s.id}">${S.shortlist.includes(s.id)?L('Shortlisted','चुनी गई'):L('Shortlist','चुनें')}</button>`:''}<a class="btn ghost sm" href="${s.url}" target="_blank" rel="noopener">${L('Official site','आधिकारिक साइट')}</a></div></article>`).join('')}</div>
+ <p class="note" style="margin-top:12px">${esc(NO_PROMISE())}</p><p class="note">${esc(L('Scheme rules change; the knowledge base is re-crawled on a schedule and every card links to the official portal to confirm before applying.','नियम बदलते रहते हैं; आवेदन से पहले आधिकारिक पोर्टल पर पुष्टि करें।'))}</p>`}
 function investorsHTML(){
  if(S.investorView){const inv=INVESTORS[0];return`<div class="banner"><span>${esc(L(`Investor view: the dashboard ${inv.name} sees. Founders appear by alias until they accept.`,`निवेशक दृश्य: ${inv.name} यह डैशबोर्ड देखते हैं।`,`முதலீட்டாளர் பார்வை: ${inv.name} பார்க்கும் பலகை. ஏற்கும் வரை நிறுவனர்கள் புனைபெயரில் தெரிவார்கள்.`))}</span><button class="btn sm ghost" data-act="invView">${L('Back to founder view','संस्थापक दृश्य')}</button></div>
  <div class="card scroll"><table class="stack"><thead><tr><th>${L('Founder','संस्थापक')}</th><th>${L('Sector','क्षेत्र')}</th><th>${L('Stage','चरण')}</th><th class="n">${L('Ask','माँग')}</th><th class="n">${L('Fit','मेल')}</th></tr></thead><tbody>
@@ -476,7 +469,7 @@ function listHTML(){const ps=papers();const req=ps.filter(x=>x.req);
  <p class="sm mute" style="margin:4px 0 8px">${esc(x.why)}</p>
  <div class="kv" style="margin:6px 0"><div><span>${L('Cost','ख़र्च')}</span><div class="sm"><b style="font-size:15px">${esc(tr(x.cost))}</b></div></div><div><span>${L('Time','समय')}</span><div class="sm"><b style="font-size:15px">${esc(tr(x.time))}</b></div></div></div>
  <p class="sm"><b>${L('Keep ready:','तैयार रखें:')}</b> ${esc(tr(x.docs))}</p>
- <div class="row"><button class="btn sm" data-act="draft" data-id="${x.id}">${L('Prepare my form details','फ़ॉर्म विवरण तैयार करें')}</button><a class="btn ghost sm" href="${x.url}" target="_blank" rel="noopener">${L('Official portal','आधिकारिक पोर्टल')}</a></div>${howHTML(x.id)}</div></div></article>`).join('')}</div>`}
+ <p class="sm"><b>${L('Next step:','अगला कदम:')}</b> ${esc(S.done[x.id]?L('Keep the certificate safe and note its renewal date.','प्रमाणपत्र संभालकर रखें और नवीनीकरण की तारीख़ नोट करें।'):L('Keep the papers ready, then open the official portal.','काग़ज़ तैयार रखें, फिर आधिकारिक पोर्टल खोलें।'))}</p>${checkedLine(x.id)}<div class="row"><button class="btn sm" data-act="draft" data-id="${x.id}">${L('Prepare my form details','फ़ॉर्म विवरण तैयार करें')}</button><a class="btn ghost sm" href="${x.url}" target="_blank" rel="noopener">${L('Official portal','आधिकारिक पोर्टल')}</a></div>${howHTML(x.id)}</div></div></article>`).join('')}</div>`}
 function invTotals(){const iv=S.invoice;const sub=iv.items.reduce((a,x)=>a+x.q*x.r,0);const tax=iv.gst?sub*iv.rate/100:0;return{sub,tax,tot:sub+tax}}
 function invoiceText(){const iv=S.invoice,p=P(),t2=invTotals();const no='INV-'+today().replace(/-/g,'').slice(2)+'-01';
  return`${p.bizName}\n${[tr(p.city||''),tr(p.state||'')].filter(Boolean).join(', ')}${S.done.fssai?'\n'+L('FSSAI Reg. No.: (your number)','FSSAI नंबर: (आपका नंबर)','FSSAI எண்: (உங்கள் எண்)'):''}${iv.gst?'\n'+L('GSTIN: (your GSTIN)','GSTIN: (आपका GSTIN)','GSTIN: (உங்கள் GSTIN)'):''}\n\n${L('Invoice','बिल','பில்')} ${no}   ${L('Date','तारीख़','தேதி')}: ${nice(today())}\n${L('Bill to','किसको','யாருக்கு')}: ${tr(iv.buyer)}\n\n${iv.items.map(x=>`${tr(x.n)}  ${x.q} × ${inr(x.r)} = ${inr(x.q*x.r)}`).join('\n')}\n\n${L('Subtotal','उप-योग','கூட்டுத்தொகை')}: ${inr(t2.sub)}${iv.gst?`\nGST @ ${iv.rate}%: ${inr(t2.tax)}`:''}\n${L('Total','कुल','மொத்தம்')}: ${inr(t2.tot)}\n\n${L('Pay by UPI or bank transfer within 7 days. Thank you!','7 दिन में UPI या बैंक ट्रांसफ़र से भुगतान करें। धन्यवाद!','7 நாட்களுக்குள் UPI அல்லது வங்கி மூலம் செலுத்துங்கள். நன்றி!')}`}
@@ -611,6 +604,8 @@ V.setup=()=>{if(role()==='supporter')return supSetup();const p=P();const sel=(id
  ${inp('p-name',L('Your name','आपका नाम'))}${inp('p-bizName',L('Business name','व्यवसाय का नाम'))}
  <label for="p-idea">${L('Your idea in one line','एक लाइन में विचार')}<textarea id="p-idea" data-p="idea">${esc(tr(p.idea))}</textarea></label>
  <label for="p-vision">${L('Where you want to be in 5 years (used for matching)','5 साल में कहाँ (मिलान के लिए)')}<textarea id="p-vision" data-p="vision">${esc(tr(p.vision))}</textarea></label>
+ <label for="p-problem">${L('Biggest problem','सबसे बड़ी परेशानी')}<textarea id="p-problem" data-p="problem">${esc(p.problem||'')}</textarea></label>
+ <div class="row">${inp('p-savings',L('Money you can put in (₹)','आप कितना लगा सकते हैं (₹)'),'number')}${inp('p-monthlySales',L('Sales in one month (₹)','एक महीने की बिक्री (₹)'),'number')}</div>
  ${sel('p-sector',L('Sector','क्षेत्र'),[...(p.sector?[]:[['',L('Choose…','चुनें…')]]),...Object.entries(SECTORS).map(([v,l])=>[v,tr(l)])])}${sel('p-stage',L('Stage','चरण'),Object.entries(STAGE_L).map(([v,l])=>[v,tr(l)]))}
  <div class="row">${sel('p-state',L('State','राज्य'),[...(p.state?[]:[['',L('Choose…','चुनें…')]]),...STATES.map(s=>[s,tr(s)])])}${inp('p-city',L('City / town','शहर / क़स्बा'))}</div></section>
  <section class="card grid" style="gap:12px"><h2 style="margin:0">${L('Money and eligibility','पैसा और पात्रता')}</h2>
@@ -618,12 +613,12 @@ V.setup=()=>{if(role()==='supporter')return supSetup();const p=P();const sel=(id
 <div class="row">${inp('p-invest',L('Spent on machines and equipment so far (₹)','मशीन और उपकरण पर अब तक ख़र्च (₹)','இயந்திரம், உபகரணங்களுக்கு இதுவரை செலவு (₹)'),'number')}${sel('p-area',L('Where is the business?','व्यवसाय कहाँ है?','தொழில் எங்கே உள்ளது?'),[['',L('Choose…','चुनें…')],['rural',L('Village or rural area','गाँव या ग्रामीण क्षेत्र','கிராமம் / ஊரகப் பகுதி')],['urban',L('Town or city','क़स्बा या शहर','நகரம்')]])}</div>
  <div class="row">${inp('p-age',L('Age','उम्र'),'number')}${inp('p-hours',L('Hours a week you can give','हफ़्ते में घंटे'),'number')}</div>
  <div class="row">${sel('p-gender',L('Gender','लिंग'),[['',L('Prefer not to say','नहीं बताना','சொல்ல விருப்பமில்லை')],['female',L('Woman','महिला','பெண்')],['male',L('Man','पुरुष','ஆண்')],['other',L('Another gender','अन्य','மற்றவை')]])}${sel('p-income',L('Household income in a year','परिवार की सालाना आय','குடும்ப ஆண்டு வருமானம்'),[['',L('Prefer not to say','नहीं बताना','சொல்ல விருப்பமில்லை')],['under15',L('Under ₹1.5 lakh','₹1.5 लाख से कम','₹1.5 லட்சத்துக்குக் குறைவு')],['to3',L('₹1.5 to 3 lakh','₹1.5 से 3 लाख','₹1.5 முதல் 3 லட்சம்')],['to8',L('₹3 to 8 lakh','₹3 से 8 लाख','₹3 முதல் 8 லட்சம்')],['over8',L('Over ₹8 lakh','₹8 लाख से ज़्यादा','₹8 லட்சத்துக்கு மேல்')]])}${sel('p-category',L('Social category','सामाजिक श्रेणी'),[['',L('Prefer not to say','नहीं बताना','சொல்ல விருப்பமில்லை')],['General',L('General','सामान्य','பொது')],['OBC',L('OBC','अन्य पिछड़ा वर्ग (OBC)','இதர பிற்படுத்தப்பட்டோர் (OBC)')],['SC',L('Scheduled Caste (SC)','अनुसूचित जाति (SC)','பட்டியல் சாதி (SC)')],['ST',L('Scheduled Tribe (ST)','अनुसूचित जनजाति (ST)','பழங்குடி (ST)')],['Minority',L('Religious minority','धार्मिक अल्पसंख्यक','மதச் சிறுபான்மை')]])}</div>
- <p class="note" style="margin:0">${L('Optional. Social category is used only to check scheme eligibility. Income is used for priority support, and only if you switch it on. Neither is shown to others or part of a match score.','वैकल्पिक। सामाजिक श्रेणी सिर्फ़ योजना की पात्रता जाँचने के लिए है। आय प्राथमिकता सहायता के लिए, और आप चालू करें तभी। दोनों न दूसरों को दिखते हैं, न मेल के अंक में गिने जाते हैं।','விருப்பத்திற்குரியது. சமூகப் பிரிவு திட்டத் தகுதியைச் சரிபார்க்க மட்டுமே. வருமானம் முன்னுரிமை ஆதரவுக்கு, நீங்கள் இயக்கினால் மட்டும். இரண்டும் பிறருக்குக் காட்டப்படாது; பொருத்த மதிப்பெண்ணிலும் சேராது.')}</p>
+ <p class="note" style="margin:0">${L('Both are optional. We ask household income only so low-income households can be reviewed first, and only if you switch that on. It is private: never shown to others, never sent to the AI, never part of a score. Social category only checks scheme rules.','दोनों वैकल्पिक हैं। परिवार की आय सिर्फ़ इसलिए पूछते हैं कि कम आय वाले परिवारों की समीक्षा पहले हो सके, वह भी तब जब आप इसे चालू करें। यह निजी है: न दूसरों को दिखती है, न AI को भेजी जाती है, न किसी अंक में गिनी जाती है। सामाजिक श्रेणी सिर्फ़ योजना के नियम जाँचने के लिए है।')}</p>
  ${sel('p-outside',L('Will you sell outside your state or online?','क्या राज्य के बाहर या ऑनलाइन बेचेंगी?'),[['false',L('Not yet','अभी नहीं')],['true',L('Yes','हाँ','ஆம்')]])}
  ${sel('p-premises',L('Do you work from a shop or kitchen outside home?','क्या घर के बाहर से काम करती हैं?'),[['false',L('No, from home','नहीं, घर से','இல்லை, வீட்டிலிருந்து')],['true',L('Yes','हाँ','ஆம்')]])}
  <h3 style="margin:6px 0 0">${L('Skills you have','आपके हुनर')}</h3>${chips('skills')}
  <h3 style="margin:6px 0 0">${L('Skills you need from others','दूसरों से चाहिए')}</h3>${chips('needs')}</section></div>
- <div class="row" style="margin-top:16px"><a class="btn" href="#home">${L('See my roadmap','मेरा रोडमैप देखें')}</a>${USER&&USER.demo?`<button class="btn ghost" data-act="reset">${L('Reset demo data','डेमो डेटा रीसेट करें')}</button>`:''}<button class="btn ghost m-only" data-act="logout">${L('Log out','लॉग आउट')}</button></div>`};
+ <div class="row" style="margin-top:16px"><a class="btn" href="#home" data-co="skip">${L('See my roadmap','मेरा रोडमैप देखें')}</a>${USER&&USER.demo?`<button class="btn ghost" data-act="reset">${L('Reset demo data','डेमो डेटा रीसेट करें')}</button>`:''}<button class="btn ghost m-only" data-act="logout">${L('Log out','लॉग आउट')}</button></div>`};
 
 /* ---------- shared helpers for the public site, accounts and the application ---------- */
 const IMG=n=>`url('${new URL('img/'+n+'.jpg',document.baseURI).href}')`;
@@ -646,13 +641,14 @@ const AUTH={
  async signup(name,email,password,role){email=email.trim().toLowerCase();
   if(API)return(await req('POST','auth/signup',{name,email,password,lang:S.lang,role:role||'entrepreneur'})).user;
   const us=LS.get('saathi.users',{});if(us[email]||email===DEMO.email)throw new Error(L('An account with this email already exists. Log in instead.','इस ईमेल से खाता पहले से है। लॉग इन करें।'));
-  const salt=Math.random().toString(36).slice(2);us[email]={name,salt,h:await sha(salt+password)};LS.set('saathi.users',us);
-  const u={name,email,demo:false};LS.set('saathi.session',u);return u},
+  const salt=Math.random().toString(36).slice(2);us[email]={name,salt,h:await sha(salt+password),onboarded:0,visits:1,last:Date.now()/1000};LS.set('saathi.users',us);
+  const u={name,email,demo:false,status:'new',visits:1,prevVisit:0};LS.set('saathi.session',u);return u},
  async login(email,password){email=email.trim().toLowerCase();
   if(API)return(await req('POST','auth/login',{email,password})).user;
   let u=null;if(email===DEMO.email&&password===DEMO.pw)u={name:'Kamla Devi',email,demo:true};
-  else{const r=LS.get('saathi.users',{})[email];if(r&&r.h===await sha(r.salt+password))u={name:r.name,email,demo:false}}
+  else{const us=LS.get('saathi.users',{}),r=us[email];if(r&&r.h===await sha(r.salt+password)){u={name:r.name,email,demo:false,status:r.onboarded===0?'new':'returning',visits:(r.visits||1)+1,prevVisit:r.last||0};r.visits=u.visits;r.last=Date.now()/1000;LS.set('saathi.users',us)}}
   if(!u)throw new Error(L('That email and password don’t match.','ईमेल और पासवर्ड मेल नहीं खाते।'));LS.set('saathi.session',u);return u},
+ async onboarded(){if(API)return(await req('POST','auth/onboarded')).user;const us=LS.get('saathi.users',{}),r=us[USER.email];if(r){r.onboarded=Date.now()/1000;LS.set('saathi.users',us)}const u={...USER,status:'returning'};LS.set('saathi.session',u);return u},
  async logout(){if(API)await req('POST','auth/logout').catch(()=>{});LS.del('saathi.session')}};
 async function loadUser(){APP=await loadApp();let st=null;
  let prof=null;if(API){try{const r=await req('GET','state');st=r.state;prof=r.profile}catch(e){}}
@@ -1015,19 +1011,19 @@ SITE.apply=()=>siteNav()+`<div style="background:var(--tint);min-height:80vh">${
 function authShell(side,inner){return`<div class="auth"><div class="auth-main"><div class="row between"><a class="s-logo dark" href="#">${LOGO(34,true)}<span>Saathi<small>${L('Founder’s Edge','फ़ाउंडर्स एज')}</small></span></a>${langSel()}</div><div class="auth-form">${inner}</div><p class="note" style="text-align:center">${API?L('Your password is stored only as a scrypt hash.','आपका पासवर्ड केवल सुरक्षित हैश के रूप में रखा जाता है।'):L('Offline demo: accounts are kept only in this browser.','ऑफ़लाइन डेमो: खाते केवल इस ब्राउज़र में रहते हैं।')}</p></div>
  <aside class="auth-side" style="--img:${IMG(side.img)}"><div><p class="s-kicker">${side.k}</p><h2 class="s-h2">${side.h}</h2><ul class="ticks">${side.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></aside></div>`}
 const pwField=(auto,lab)=>`<label>${lab}<div class="pw"><input name="password" type="password" autocomplete="${auto}" ${auto==='new-password'?'data-meter':''}><button type="button" data-act="pwToggle">${L('Show','दिखाएँ')}</button></div></label>`;
-SITE.login=p=>authShell({img:'ask',k:L('Welcome back','फिर से स्वागत है'),h:L('Pick up where you left off','जहाँ छोड़ा था, वहीं से शुरू करें'),pts:[L('Your roadmap and today’s one action','आपका रोडमैप और आज का एक काम'),L('Your application status and feedback','आपके आवेदन की स्थिति और फ़ीडबैक'),L('Messages from co-founders and mentors','सह-संस्थापकों और मार्गदर्शकों के संदेश')]},
+SITE.login=p=>authShell({img:'ask',k:L('Welcome back','फिर से स्वागत है'),h:L('Pick up where you left off','जहाँ छोड़ा था, वहीं से शुरू करें'),pts:sidePts(authRole(p))},
  `<h1>${L('Log in','लॉग इन')}</h1><p class="mute">${p.next==='apply'?L('Log in to submit your application. Your answers are kept.','आवेदन भेजने के लिए लॉग इन करें। आपके जवाब सुरक्षित हैं।'):L('Good to see you again.','आपको फिर देखकर अच्छा लगा।')}</p>
- <form data-form="login" novalidate><label>${L('Email','ईमेल')}<input name="email" type="email" autocomplete="email" autofocus></label>${pwField('current-password',L('Password','पासवर्ड'))}
+ <form data-form="login" novalidate>${roleField(authRole(p))}<label>${L('Email','ईमेल')}<input name="email" type="email" autocomplete="email" autofocus></label>${pwField('current-password',L('Password','पासवर्ड'))}
  <div class="row between sm"><span></span><a href="#forgot">${L('Forgot password?','पासवर्ड भूल गए?')}</a></div><p class="form-err" role="alert"></p><button class="btn amber full">${L('Log in','लॉग इन')} ${ARROW}</button></form>
 ${demoBox()}
- <p style="margin-top:22px">${L('New to Saathi?','साथी पर नए हैं?')} <a href="#signup${p.next?'?next='+encodeURIComponent(p.next):''}"><b>${L('Create an account','खाता बनाएँ')}</b></a> · <a href="#apply">${L('Start an application','आवेदन शुरू करें')}</a></p>`);
-SITE.signup=p=>authShell({img:'setup',k:L('Join Saathi','साथी से जुड़ें'),h:L('Free. 0% equity. In your language.','मुफ़्त। 0% हिस्सेदारी। आपकी भाषा में।'),pts:[L('An AI co-founder that answers with sources','स्रोत के साथ जवाब देने वाला AI सह-संस्थापक'),L('Ranked co-founders, mentors and investors','क्रम से सह-संस्थापक, मार्गदर्शक और निवेशक'),L('Schemes and paperwork matched to you','आपके हिसाब से योजनाएँ और काग़ज़ात')]},
+ <p style="margin-top:22px">${L('New to Saathi?','साथी पर नए हैं?')} <a data-side href="#signup?role=${authRole(p)}${p.next?'&next='+encodeURIComponent(p.next):''}"><b>${L('Create an account','खाता बनाएँ')}</b></a> · <a href="#apply">${L('Start an application','आवेदन शुरू करें')}</a></p>`);
+SITE.signup=p=>authShell({img:'setup',k:L('Join Saathi','साथी से जुड़ें'),h:L('Free. 0% equity. In your language.','मुफ़्त। 0% हिस्सेदारी। आपकी भाषा में।'),pts:sidePts(authRole(p))},
  `<h1>${L('Create account','खाता बनाएँ')}</h1><p class="mute">${L('Takes a minute. No college, gender or caste asked here.','एक मिनट लगेगा। यहाँ कॉलेज, लिंग या जाति नहीं पूछी जाती।')}</p>
- <form data-form="signup" novalidate>${roleField(p.role)}<label>${L('Your name','आपका नाम')}<input name="name" autocomplete="name" autofocus></label><label>${L('Email','ईमेल')}<input name="email" type="email" autocomplete="email"></label>
+ <form data-form="signup" novalidate>${roleField(authRole(p))}<label>${L('Your name','आपका नाम')}<input name="name" autocomplete="name" autofocus></label><label>${L('Email','ईमेल')}<input name="email" type="email" autocomplete="email"></label>
  ${pwField('new-password',L('Password','पासवर्ड'))}<div class="meter" id="meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="hint" id="pwHint">${L('At least 8 characters. A short sentence is easy to remember.','कम से कम 8 अक्षर। एक छोटा वाक्य याद रखना आसान है।')}</span>
  <label class="check"><input type="checkbox" name="agree"> ${L('I agree that Saathi stores my answers to give me advice and matches. My phone and email are shared only when I consent.','मैं सहमत हूँ कि साथी सलाह और मिलान के लिए मेरे जवाब रखे। मेरा फ़ोन और ईमेल मेरी सहमति से ही साझा होगा।')}</label>
  <p class="form-err" role="alert"></p><button class="btn amber full">${L('Create account','खाता बनाएँ')} ${ARROW}</button></form>
- <p style="margin-top:22px">${L('Already have an account?','पहले से खाता है?')} <a href="#login${p.next?'?next='+encodeURIComponent(p.next):''}"><b>${L('Log in','लॉग इन')}</b></a></p>`);
+ <p style="margin-top:22px">${L('Already have an account?','पहले से खाता है?')} <a data-side href="#login?role=${authRole(p)}${p.next?'&next='+encodeURIComponent(p.next):''}"><b>${L('Log in','लॉग इन')}</b></a></p>`);
 SITE.forgot=()=>authShell({img:'paperwork',k:L('Account help','खाते में मदद'),h:L('Locked out? It happens.','लॉग इन नहीं हो रहा? होता है।'),pts:[L('Your application and data stay safe','आपका आवेदन और डेटा सुरक्षित रहता है')]},
  `<h1>${L('Reset password','पासवर्ड रीसेट')}</h1><form data-form="forgot" novalidate><label>${L('Email on your account','आपके खाते का ईमेल')}<input name="email" type="email" autocomplete="email"></label><p class="form-err" role="alert"></p><button class="btn amber full">${L('Send reset link','रीसेट लिंक भेजें')}</button></form>
  <div id="forgotOut"></div><p style="margin-top:22px"><a href="#login">← ${L('Back to log in','लॉग इन पर वापस')}</a></p>`);
@@ -1042,7 +1038,9 @@ async function doAuth(f,kind){const err=f.querySelector('.form-err'),g=n=>(f.ele
  if(kind==='signup'&&!f.elements.namedItem('agree').checked){err.textContent=L('Please agree to how Saathi uses your answers.','कृपया सहमति दें कि साथी आपके जवाब कैसे उपयोग करता है।');return}
  const btn=f.querySelector('button.amber');btn.disabled=true;
  try{const u=kind==='login'?await AUTH.login(email,pw):await AUTH.signup(g('name').trim(),email,pw,g('role'));await startSession(u);
-  toast(L(`Welcome, ${u.name.split(' ')[0]}`,`स्वागत है, ${u.name.split(' ')[0]}`,`வருக, ${u.name.split(" ")[0]}`));{const nx=hashRoute().params.next;location.hash=nx&&(!V[nx]||allowed(nx))?nx:kind==='signup'?'setup':'home'}}
+  /* Home greets by name. A pop-up only says so when the account belongs to the other side. */
+  if(kind==='login'&&role()!=='admin'&&g('role')&&g('role')!==role())toast(role()==='supporter'?L('This is an investor account, so we opened the investor side.','यह निवेशक खाता है, इसलिए निवेशक वाला हिस्सा खोला गया है।'):L('This is an entrepreneur account, so we opened the entrepreneur side.','यह उद्यमी खाता है, इसलिए उद्यमी वाला हिस्सा खोला गया है।'));
+  {const nx=hashRoute().params.next;location.hash=nx&&(!V[nx]||allowed(nx))?nx:'home'}}
  catch(e){err.textContent=e.message;btn.disabled=false}}
 async function demoLogin(who){try{await startSession(await AUTH.login((who||'demo')+'@saathi.in',DEMO.pw));toast(L('Signed in with a demo account','डेमो खाते से लॉग इन','டெமோ கணக்கில் உள்நுழைந்தீர்கள்'));const nx=hashRoute().params.next;location.hash=nx&&allowed(nx)?nx:'home'}catch(e){toast(e.message)}}
 
@@ -1080,7 +1078,7 @@ function startHead(h,r){const fresh=phRoute!==r;phRoute=r;if(phIO)phIO.disconnec
  phIO=new IntersectionObserver(es=>es.forEach(e=>{if(!h.classList.contains('m-pre'))h.classList.toggle('m-off',!e.isIntersecting)}),{threshold:.2});setTimeout(()=>h.isConnected&&phRoute===r&&phIO.observe(h),1500)}
 const A_GROUPS=[['.ups .banner','m-pop'],['.banner,.tip1',''],['.journey','m-pop'],['.tabs,.fbar1','m-ink'],['h2','m-ink'],['.stc','m-right'],['.acard','m-zoom'],['.imp-t','m-pop'],['.card,.today,.phone,.sf,.stepl>li,.due,.peer','']];
 function pageMotion(root,r,params){const tabsEl=root.querySelector(':scope>.tabs');if(tabsEl){tabsEl.dataset.ink='tabs-'+r;slideInk(tabsEl,'tabs-'+r)}
- if(pgIO)pgIO.disconnect();if(calm()||!('IntersectionObserver' in window))return;
+ if(pgIO)pgIO.disconnect();if(root.id==='main'||calm()||!('IntersectionObserver' in window))return;
  const key=r+'|'+(params.id||params.new||'')+'|'+(S.tab[r]||'')+'|'+S.lang,t=performance.now();const items=[],per=new Map();root.classList.add('still');
  for(const[sel,cls]of A_GROUPS)root.querySelectorAll(sel).forEach(el=>{if(el.classList.contains('m-rv')||el.closest('.pagehead')||el.parentElement.closest('.m-rv'))return;const i=per.get(el.parentElement)||0;per.set(el.parentElement,i+1);el._d=Math.min(i*85,680);el.classList.add('m-rv');if(cls)el.classList.add(...cls.split(' '));items.push(el)});
  /* a new page, or content that has only now arrived, animates; a redraw of what is on screen does not */
@@ -1106,7 +1104,7 @@ function render(){if(!BOOTED)return;const{r,params}=hashRoute();
  document.documentElement.lang=S.lang;document.title=S.lang==='en'?'Saathi: the accelerator for founders India overlooks':nm('Saathi');$('#boot').hidden=true;onRoute(r);
  if(V[r]&&(USER||!PUBLIC.includes(r))){if(!USER){location.replace('#login?next='+r);return}
   if(!allowed(r)){location.replace('#home');return}
-  $('#site').hidden=true;$('#site').innerHTML='';$('#app').hidden=false;document.body.className='app-mode';
+  $('#site').hidden=true;$('#site').innerHTML='';$('#app').hidden=false;document.body.className='app-mode'+(isNew()&&['home','start','setup'].includes(r)?' fresh':'');
   if(!$('#lang').options.length)$('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('#lang').value=S.lang;$('#lang').setAttribute('aria-label',L('Language','भाषा','மொழி'));$('#nav').setAttribute('aria-label',L('Sections','भाग','பகுதிகள்'));$('#tag').textContent=t('tag');document.querySelector('#app .brand b').textContent=nm('Saathi');$('#topLogo').innerHTML=LOGO(34);$('#logoutBtn').textContent=L('Log out','लॉग आउट');
   $('#topBell').innerHTML=bellBtn();
   $('#whoTop').innerHTML=`<span class="avatar" aria-hidden="true">${esc(ini(USER.name)).toUpperCase()}</span><span>${esc(tr(USER.name))}<small>${esc(roleName())}</small></span>`;$('#whoTop').setAttribute('aria-label',L('My profile','मेरी प्रोफ़ाइल','என் சுயவிவரம்'));
@@ -1122,6 +1120,7 @@ function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');if(!d.open
 function closeDlg(){const d=$('#dlg');if(d.open)d.close()}
 function chatHistory(){return S.chat.filter(m=>['me','ai','llm'].includes(m.role)).slice(-6).map(m=>m.role==='me'?{role:'user',content:m.text}:{role:'assistant',content:m.role==='llm'?m.answer:((KB.find(k=>k.id===(m.ids||[])[0])||{}).en||'…')})}
 async function sendAsk(q){q=q.trim();if(!q)return;
+ if(role()==='entrepreneur'&&USER){const act=await prepareAction(q);if(act){S.chat.push({role:'me',text:q},act);S.chat=S.chat.slice(-30);save();paintChat(true);return}}
  if(!API){S.chat.push({role:'me',text:q});S.qs.push(q);S.chat.push(answer(q));S.chat=S.chat.slice(-30);save();paintChat(true);return}
  const history=chatHistory();const pend={role:'pending'};
  S.chat.push({role:'me',text:q},pend);S.qs.push(q);paintChat(true);
@@ -1157,7 +1156,7 @@ document.addEventListener('click',e=>{
  if(act==='tab'){S.tab[d.v]=d.k;save();if(d.v==='ask')chatToggle(false);if(location.hash!=='#'+d.v){location.hash=d.v}else render();e.preventDefault();return}
  if(act==='task'){setTask(d.id,!S.done[d.id]);render();return}
  if(act==='ms'){S.sel=+d.i;render();return}
- if(act==='speak'){try{const u=new SpeechSynthesisUtterance(d.t);u.lang=VOICE();{const v=speechSynthesis.getVoices();if(v.length&&!v.some(x=>x.lang.replace('_','-').toLowerCase().startsWith(S.lang)))toast(L('This phone has no voice for your language yet. You can add one in its text-to-speech settings.','इस फ़ोन में आपकी भाषा की आवाज़ नहीं है। इसे टेक्स्ट-टू-स्पीच सेटिंग में जोड़ सकते हैं।','இந்தக் கருவியில் உங்கள் மொழிக் குரல் இல்லை. உரை-பேச்சு அமைப்பில் சேர்க்கலாம்.'))}speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){toast(tr('Read-aloud is not available here'))}return}
+ if(act==='speak'){speakText(d.t);return}
  if(act==='sugg'){sendAsk(d.q);return}
  if(act==='markTest'){setTask('test',true);toast(L('Saved to your roadmap','रोडमैप में सहेजा'));render();return}
  if(act==='copyPlan'){copy(curDoc());setTask('plan',true);return}
@@ -1232,7 +1231,7 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.netf){S.netf[d.netf]=el.type==='checkbox'?el.checked:el.value;save();const l=$('#netList');if(l)l.innerHTML=netList();return}
  if(el.hasAttribute('data-meter')){const m=$('#meter');if(m)m.dataset.s=pwStrength(el.value);return}
  if(d.num){S.numbers[d.num]=+el.value||0;save();const o=$('#testOut');if(o)o.innerHTML=testOut();return}
- if(d.p){const k=d.p;let v=el.value;if(['loan','turnover','age','hours','invest','min','max'].includes(k))v=+v||0;if(k==='outside'||k==='premises')v=v==='true';S.p[k]=v;if(k==='stage'||k==='sector')S.sel=null;save();$('#nav').innerHTML=navHTML('setup');afterProfileEdit(k);return}
+ if(d.p){const k=d.p;let v=el.value;if(['loan','turnover','age','hours','invest','min','max','savings','monthlySales'].includes(k))v=+v||0;if(k==='outside'||k==='premises')v=v==='true';S.p[k]=v;if(k==='stage'||k==='sector')S.sel=null;save();$('#nav').innerHTML=navHTML('setup');afterProfileEdit(k);return}
  if(d.iv){S.invoice[d.iv]=d.iv==='rate'?+el.value||0:el.value;save();$('#ivTxt').textContent=invoiceText();$('#ivTot').textContent=inr(invTotals().tot);return}
  if(d.ivi){const it=S.invoice.items[+d.ivi];it[d.f]=d.f==='n'?el.value:+el.value||0;save();$('#ivTxt').textContent=invoiceText();$('#ivTot').textContent=inr(invTotals().tot);return}
  if(d.cost){const it=S.costs[+d.cost];it[d.f]=d.f==='n'?el.value:+el.value||0;save();$('#priceOut').innerHTML=priceOut();return}
@@ -1247,8 +1246,10 @@ async function boot(){try{const h=await fetch('/api/health');if(h.ok){const j=aw
  if(USER)await loadUser();else{APP=LS.get('saathi.app:guest',null)||blankApp();APP.data=APP.data||{}}
  try{await loadLang(S.lang)}catch(e){S.lang='en'}await spDone;if($('#splash'))mIntroDone=true;BOOTED=true;render();splashOut();watchNames();afterBoot()}
 </script>
-<script src="js/community.js?v=9"></script>
-<script src="js/program.js?v=3"></script>
-<script src="js/tools.js?v=5"></script>
+<script src="js/logic.js?v=1"></script>
+<script src="js/community.js?v=14"></script>
+<script src="js/program.js?v=4"></script>
+<script src="js/cofounder.js?v=7"></script>
+<script src="js/tools.js?v=6"></script>
 </body>
 </html>

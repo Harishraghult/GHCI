@@ -3,11 +3,11 @@ Serves the frontend at http://localhost:8000 and the API under /api.
 """
 import logging
 
-from fastapi import Cookie, FastAPI, HTTPException
+from fastapi import Cookie, FastAPI, HTTPException, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, community, config, generators, program, security
+from . import accounts, actions, community, config, generators, program, security, voice
 from .domain import economics, match_schemes, rank_investors, rank_people
 from .knowledge import kb
 from .llm import LLMUnavailable
@@ -46,7 +46,7 @@ def _llm_call(fn, *args):
 @app.get("/api/health")
 def health():
     return {"ok": True, "model": config.MODEL, "offline": config.OFFLINE,
-            "demo": config.DEMO,
+            "demo": config.DEMO, "voice": bool(config.ELEVEN_KEY),
             "kb_chunks": len(kb.chunks), "embeddings": kb.embeddings_on}
 
 
@@ -59,6 +59,21 @@ def api_ask(req: AskRequest):
 @app.post("/api/plan")
 def api_plan(req: PlanRequest):
     return _llm_call(generators.business_plan, req)
+
+
+@app.post("/api/speak")
+def api_speak(req: voice.SpeakRequest):
+    """Read-aloud audio for any of the app's languages."""
+    try:
+        return Response(voice.speak(req), media_type="audio/mpeg")
+    except voice.VoiceUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
+
+
+@app.post("/api/action")
+def api_action(req: actions.ActionRequest):
+    """A request made in chat, turned into fields to preview. Saves nothing."""
+    return _llm_call(actions.read_action, req)
 
 
 @app.post("/api/pressure-test")

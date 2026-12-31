@@ -3,9 +3,9 @@
 
 /* ---------- data store: fetch once, repaint when it arrives ---------- */
 const C={},CQ={},XL={};
-const EP={funds:'fundraisers',feed:'feed',impact:'impact',forum:'forum',matches:'matches',intros:'intros',queue:'admin/queue',help:'help',me:'me/standing',ranking:'ranking'};
+const EP={funds:'fundraisers',feed:'feed',impact:'impact',forum:'forum',matches:'matches',intros:'intros',queue:'admin/queue',help:'help',me:'me/standing',ranking:'ranking',portfolio:'portfolio'};
 const PUBLIC=['fund','forum','impact'];
-const USES={home:['me','help','matches','funds','feed'],fund:['funds','feed','me'],matches:['matches','intros','me'],forum:['forum'],impact:['impact','ranking'],setup:['me'],'':['funds','feed','impact'],site:['funds','feed','impact']};
+const USES={home:['me','help','matches','funds','feed','intros','portfolio'],portfolio:['portfolio'],fund:['funds','feed','me'],matches:['matches','intros','me'],forum:['forum'],impact:['impact','ranking'],setup:['me'],'':['funds','feed','impact'],site:['funds','feed','impact']};
 let lastRoute=null,waitPaint=false;
 function resetCommunity(){for(const k in C)delete C[k];lastRoute=null}
 function load(k){if(!API)return Promise.resolve();if(CQ[k])return CQ[k];
@@ -21,6 +21,7 @@ function onRoute(r){const k=r+(hashRoute().params.id||'');if(k===lastRoute)retur
  if(r==='home'&&role()==='admin')ks=['queue','feed'];
  if(!USER)ks=ks.filter(x=>!['me','matches','intros','help'].includes(x));else if(role()==='admin')ks=ks.filter(x=>!['me','matches','intros','help'].includes(x));
  if(!USER||role()!=='entrepreneur')ks=ks.filter(x=>x!=='program'&&x!=='shop');
+ if(!USER||role()!=='supporter')ks=ks.filter(x=>x!=='portfolio');
  for(const x of ks)load(x);if(!ks.includes('feed'))load('feed')}
 const send=(m,p,b)=>req(m,p,b);
 async function act(fn,ok,...reload){try{const r=await fn();if(ok)toast(ok);reload.forEach(load);return r}catch(e){toast(e.message);throw e}}
@@ -28,7 +29,8 @@ async function act(fn,ok,...reload){try{const r=await fn();if(ok)toast(ok);reloa
 /* ---------- small helpers ---------- */
 const langName=l=>({en:L('English','अंग्रेज़ी','ஆங்கிலம்'),hi:L('Hindi','हिंदी','இந்தி'),ta:L('Tamil','तमिल','தமிழ்')})[l]||tr({te:'Telugu',kn:'Kannada',mr:'Marathi',gu:'Gujarati',bn:'Bengali',ml:'Malayalam',pa:'Punjabi',or:'Odia'}[l]||l);
 const roleOf=k=>({entrepreneur:L('Entrepreneur','उद्यमी','தொழில்முனைவோர்'),supporter:L('Supporter','समर्थक','ஆதரவாளர்'),admin:L('Reviewer','समीक्षक','மதிப்பாய்வாளர்')})[k]||'';
-const roleName=()=>roleOf(role())+(USER&&USER.demo?' · '+L('demo','डेमो','டெமோ'):'');
+const investorName=()=>L('Investor','निवेशक');
+const roleName=()=>(role()==='supporter'&&!['mentor','buyer','ngo'].includes(P().supType)?investorName():roleOf(role()))+(USER&&USER.demo?' · '+L('demo','डेमो','டெமோ'):'');
 function ago(ts){const s=ts-Date.now()/1000,a=Math.abs(s),f=new Intl.RelativeTimeFormat(LOC(),{numeric:'auto'});return a<3600?f.format(Math.round(s/60),'minute'):a<86400?f.format(Math.round(s/3600),'hour'):f.format(Math.round(s/86400),'day')}
 const lakh=n=>n>=1e7?'₹'+(n/1e7).toLocaleString('en-IN',{maximumFractionDigits:1})+L(' crore',' करोड़',' கோடி'):n>=1e5?'₹'+(n/1e5).toLocaleString('en-IN',{maximumFractionDigits:1})+L(' lakh',' लाख',' லட்சம்'):inr(n);
 const tx=s=>XL[S.lang+s]||tr(s);
@@ -56,23 +58,24 @@ const SUB={application:()=>t('application'),home:()=>t('home'),
  matches:()=>L('Supporters for you','आपके लिए समर्थक','உங்களுக்கான ஆதரவாளர்கள்'),network:()=>L('Co-founders','सह-संस्थापक','இணை நிறுவனர்கள்'),mentors:()=>t('mentors'),
  paperwork:()=>t('paperwork'),grow:()=>L('Prices, stock & shop','दाम, स्टॉक और दुकान','விலை, இருப்பு & கடை'),ask:()=>L('Plan & check','योजना और जाँच','திட்டம் & சரிபார்ப்பு')};
 const NAV={entrepreneur:()=>[
-  ['home','home',L('Home','होम','முகப்பு'),[['home'],['program'],['application']]],
-  ['capital','capital',L('Funding','पूँजी','நிதி'),[['capital','schemes'],['fund'],['capital','investors']]],
-  ['matches','network',L('People','लोग','மக்கள்'),[['matches'],['network'],['mentors'],['demoday']]],
-  ['forum','forum',L('Community','समुदाय','சமூகம்'),[['forum'],['impact']]],
-  ['paperwork','tools',L('My business','मेरा काम','என் தொழில்'),[['paperwork'],['grow'],['ask']]]],
+  ['home','home',L('Home','होम','முகப்பு'),[['home'],['start'],['application']]],
+  ['capital','capital',L('Funding','पूँजी','நிதி'),[['capital','schemes'],['grant']]],
+  /* a running shop opens on the shop; an idea opens on testing it */
+  P().track==='existing'?['grow','tools',L('My business','मेरा काम','என் தொழில்'),[['grow'],['paperwork'],['ask']]]:['ask','tools',L('My business','मेरा काम','என் தொழில்'),[['ask'],['paperwork'],['grow']]],
+  ['matches','network',L('People','लोग','மக்கள்'),[['matches'],['network'],['mentors']]],
+  ['more','more',L('More','और'),[['more'],['fund'],['capital','investors'],['demoday'],['program'],['forum'],['impact']]]],
  supporter:()=>[
-  ['home','home',L('Home','होम','முகப்பு'),[['home']]],
+  ['home','home',L('Home','होम','முகப்பு'),[['home'],['start']]],
   ['fund','fund',L('Fundraisers','फ़ंडरेज़र','நிதி திரட்டல்'),[['fund'],['demoday']]],
   ['matches','matches',L('Matches','मिलान','பொருத்தம்'),[['matches']]],
-  ['forum','forum',L('Community','समुदाय','சமூகம்'),[['forum'],['impact']]],
-  ['setup','setup',L('Profile','प्रोफ़ाइल','சுயவிவரம்'),[['setup']]]],
+  ['portfolio','portfolio',L('Portfolio','पोर्टफ़ोलियो'),[['portfolio']]],
+  ['forum','forum',L('Community','समुदाय','சமூகம்'),[['forum'],['impact']]]],
  admin:()=>[
   ['home','desk',L('Review desk','समीक्षा','மதிப்பாய்வு'),[['home']]],
   ['fund','fund',L('Fundraisers','फ़ंडरेज़र','நிதி திரட்டல்'),[['fund']]],
   ['forum','forum',L('Community','समुदाय','சமூகம்'),[['forum']]],
   ['impact','impact',L('Impact','असर','தாக்கம்'),[['impact']]]]};
-SUB.forum=()=>L('Forum','मंच','மன்றம்');SUB.impact=()=>L('Impact','असर','தாக்கம்');
+SUB.more=()=>L('More','और');SUB.start=()=>L('Talk to Saathi','साथी से बात करें');SUB.grant=()=>L('Grant application','अनुदान आवेदन');SUB.forum=()=>L('Forum','मंच','மன்றம்');SUB.impact=()=>L('Impact','असर','தாக்கம்');
 const navOf=()=>(NAV[role()]||NAV.entrepreneur)();
 const allowed=r=>r==='setup'?role()!=='admin':navOf().some(g=>g[3].some(x=>x[0]===r));
 const groupOf=r=>navOf().find(g=>g[3].some(x=>x[0]===r));
@@ -80,8 +83,12 @@ function navHTML(cur){const g=groupOf(cur),q=C.queue;
  return navOf().map(([k,ic,label])=>{const b=k==='home'&&role()==='admin'&&q&&q.verify?q.verify.length+q.apps.length+q.funds.length+q.intros.length+q.help.length+q.posts.length:k==='matches'&&C.intros&&C.intros.items?C.intros.items.filter(x=>x.incoming&&x.status==='sent').length:0;
   return`<a href="#${k}" ${g&&g[0]===k?'aria-current="page"':''} ${k==='capital'||k==='fund'?'data-act="coins"':''}><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[ic]}</svg><span>${esc(label)}</span>${b?`<span class="badge">${b}</span>`:''}</a>`}).join('')+
  `<div class="who">${esc(P().org||P().bizName||USER.name)}${P().city?`<br>${esc(tr(P().city))}`:''}</div>`}
-function subnav(r){const g=groupOf(r);if(!g||g[3].length<2)return'';
- return`<nav class="subnav" aria-label="${esc(g[2])}">${g[3].map(([v,k])=>`<a href="#${v}" ${k?`data-act="tab" data-v="${v}" data-k="${k}"`:''} ${v===r&&(!k||S.tab[v]===k)?'aria-current="page"':''}>${esc((SUB[k]||SUB[v])())}</a>`).join('')}</nav>`}
+/* no pill for what the page already offers: "More" is in the menu bar and lists its pages as cards; Home has the Talk buttons */
+function subnav(r){const g=groupOf(r),items=g?g[3].filter(([v])=>v!=='more'&&v!=='start'):[];if(r==='more'||items.length<2||isNew()&&r==='home')return'';
+ return`<nav class="subnav" aria-label="${esc(g[2])}">${items.map(([v,k])=>`<a href="#${v}" ${k?`data-act="tab" data-v="${v}" data-k="${k}"`:''} ${v===r&&(!k||S.tab[v]===k)?'aria-current="page"':''}>${esc((SUB[k]||SUB[v])())}</a>`).join('')}</nav>`}
+
+ICON.more='<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>';
+V.more=()=>head(L('More','और'),'')+`<div class="morelist">${[['program',L('12-week program','12 हफ़्ते का कार्यक्रम')],['fund',L('Fundraisers','फ़ंडरेज़र')],['demoday',L('Demo Day','डेमो डे')],['capital',L('Investors','निवेशक'),'investors'],['forum',L('Forum','मंच')],['impact',L('Impact','असर')]].map(([v,l,k])=>`<a class="card" href="#${v}" ${k?`data-act="tab" data-v="${v}" data-k="${k}"`:''}>${esc(l)} ${ARROW}</a>`).join('')}</div>`;
 
 /* ---------- a small moving picture for each tab ---------- */
 const MOT={
@@ -153,7 +160,7 @@ function paintChat(scroll){const w=$('#saathiChat');if(!w)return;
   <div class="chat" id="chat" aria-live="polite"></div><div class="chips" id="chatSugg"></div>
   <form class="ask" data-form="ask"><input id="q" name="q" autocomplete="off" placeholder="${esc(L('Type your question','अपना सवाल लिखें','உங்கள் கேள்வியை எழுதுங்கள்'))}" aria-label="${L('Your question','आपका सवाल','உங்கள் கேள்வி')}"><button type="button" class="micb" data-act="micq" aria-label="${L('Speak','बोलें')}">${MIC}</button><button class="btn">${esc(t('send'))}</button></form>
   <button class="linkbtn askp" data-act="askPerson">${L('Ask a person instead','इसके बजाय किसी इंसान से पूछें','ஒரு மனிதரிடம் கேளுங்கள்')}</button></section>`}
- w.querySelector('.cbox').hidden=!chatOpen;w.querySelector('.fab').hidden=chatOpen;if(!chatOpen)return;
+ w.querySelector('.cbox').hidden=!chatOpen;w.querySelector('.fab').hidden=chatOpen||hashRoute().r==='start'||isNew()&&hashRoute().r==='home';if(!chatOpen)return;
  const c=$('#chat'),atEnd=scroll||c.scrollTop+c.clientHeight>c.scrollHeight-40;c.innerHTML=chatMsgs();
  $('#chatSugg').innerHTML=S.chat.length>1?'':SUGG().map(s=>`<button data-act="sugg" data-q="${esc(s)}">${esc(s)}</button>`).join('');if(atEnd)c.scrollTop=c.scrollHeight}
 function chatToggle(on){chatOpen=on;paintChat(true);if(on){const i=$('#q');if(i&&innerWidth>860)i.focus()}}
@@ -240,7 +247,7 @@ const pct=f=>Math.min(100,Math.round(100*f.raised/f.goal));
 function fundCard(f,href='#fund?id='+f.id){return`<article class="card fcard lp-fund"><div class="chips">${f.status==='funded'?`<span class="chip ok">${L('Goal reached','लक्ष्य पूरा','இலக்கு எட்டியது')}</span>`:f.status==='pending'?`<span class="chip b">${L('In review','समीक्षा में','மதிப்பாய்வில்')}</span>`:f.status==='rejected'?`<span class="chip r">${L('Not approved','मंज़ूर नहीं','ஏற்கப்படவில்லை')}</span>`:''}${f.priority?pchip():''}${zchip(f.size)}${schip(f.owner.sample)}</div>
  <h3><a href="${href}">${esc(tx(f.title))}</a></h3><p class="sm mute">${esc(f.owner.label)} · ${esc(tr(f.owner.city||''))} · ${esc(secName(f.sector))}</p>
  <div class="fbar"><i style="width:${pct(f)}%"></i></div><div class="row between sm"><span><b>${inr(f.raised)}</b> ${L('of','में से','/')} ${inr(f.goal)}</span><span>${pct(f)}%</span></div>
- <div class="row between sm mute"><span>${f.backers===1?L('1 supporter','1 समर्थक','1 ஆதரவாளர்'):f.backers+' '+L('supporters','समर्थक','ஆதரவாளர்கள்')}</span><span>${KIND[f.kind]()}</span></div></article>`}
+ <div class="row between sm mute"><span>${f.backers===1?L('1 supporter','1 समर्थक','1 ஆதரவாளர்'):f.backers+' '+L('supporters','समर्थक','ஆதரவாளர்கள்')}</span><span>${KIND[f.kind]()}</span></div>${saveBtn(f)}</article>`}
 function fundForm(){const m=need('me');if(!m||m.err)return'';const ok=m.verification&&m.verification.status==='approved';
  if(!ok)return`<div class="card"><h3>${L('Raise money from several supporters','कई समर्थकों से पैसा जुटाएँ','பல ஆதரவாளர்களிடம் நிதி திரட்டுங்கள்')}</h3><p class="sm mute">${L('Verify your business first. It protects you and the people who back you.','पहले अपना व्यवसाय सत्यापित करें। इससे आप और साथ देने वाले, दोनों सुरक्षित रहते हैं।','முதலில் உங்கள் தொழிலைச் சரிபாருங்கள். இது உங்களையும் ஆதரவாளர்களையும் பாதுகாக்கும்.')}</p><a class="btn sm alt" href="#setup">${L('Verify now','अभी सत्यापित करें','இப்போது சரிபார்')}</a></div>`;
  return`<details class="card startf"><summary>${L('Start a fundraiser','फ़ंडरेज़र शुरू करें','நிதி திரட்டலைத் தொடங்குங்கள்')}</summary><form data-cf="fund" class="grid" style="gap:12px;margin-top:12px">
@@ -251,10 +258,10 @@ function fundForm(){const m=need('me');if(!m||m.err)return'';const ok=m.verifica
  <p class="note" style="margin:0">${L('A reviewer reads this before it goes live. Selling shares or promising fixed returns is not allowed.','लाइव होने से पहले समीक्षक इसे पढ़ते हैं। शेयर बेचना या तय मुनाफ़े का वादा करना मना है।','வெளியிடும் முன் மதிப்பாய்வாளர் படிப்பார். பங்கு விற்பதும் நிலையான லாபம் உறுதியளிப்பதும் அனுமதியில்லை.')}</p><p class="form-err" role="alert"></p><button class="btn">${L('Send for review','समीक्षा के लिए भेजें','மதிப்பாய்வுக்கு அனுப்பு')}</button></form></details>`}
 V.fund=(pr={})=>{if(!API)return head(L('Fundraisers','फ़ंडरेज़र','நிதி திரட்டல்'),'')+offline();const d=need('funds');if(pr.id)return fundOne(+pr.id,d);
  const top=head(L('Fundraisers','फ़ंडरेज़र','நிதி திரட்டல்'),L('Several supporters back one business together. Everyone sees every pledge.','कई समर्थक मिलकर एक व्यवसाय का साथ देते हैं। हर वादा सबको दिखता है।','பலர் சேர்ந்து ஒரு தொழிலை ஆதரிக்கிறார்கள். ஒவ்வொரு உறுதிமொழியும் அனைவருக்கும் தெரியும்.'));
- if(!d)return top+wait();const mine=d.items.filter(f=>f.mine),rest=d.items.filter(f=>!f.mine&&['live','funded'].includes(f.status));
+ if(!d)return top+wait();const mine=d.items.filter(f=>f.mine),inv=!!USER&&role()==='supporter',open_=d.items.filter(f=>!f.mine&&['live','funded'].includes(f.status)),rest=inv?open_.filter(f=>(!fxSec||f.sector===fxSec)&&(!fxKind||f.kind===fxKind)):open_;
  return top+`<div class="twocol"><div>${role()==='entrepreneur'&&USER&&!mine.some(f=>['live','pending'].includes(f.status))?fundForm():''}
  ${mine.length?`<h2>${L('Your fundraiser','आपका फ़ंडरेज़र','உங்கள் நிதி திரட்டல்')}</h2><div class="grid g2">${mine.map(f=>fundCard(f)+'').join('')}</div>`:''}
- <h2 style="margin-top:18px">${L('Open now','अभी खुले','இப்போது திறந்தவை')}</h2><p class="sm mute">${L('Ordered by priority support and track record.','प्राथमिकता सहायता और ट्रैक रिकॉर्ड के क्रम में।','முன்னுரிமை ஆதரவு, செயல்பாட்டுப் பதிவு வரிசையில்.')}</p><div class="grid g2">${rest.map(f=>fundCard(f)).join('')||`<p class="sm mute">${L('No open fundraisers right now.','अभी कोई खुला फ़ंडरेज़र नहीं।','இப்போது திறந்த நிதி திரட்டல் இல்லை.')}</p>`}</div></div>
+ <h2 style="margin-top:18px">${L('Open now','अभी खुले','இப்போது திறந்தவை')}</h2><p class="sm mute">${L('Ordered by priority support and track record.','प्राथमिकता सहायता और ट्रैक रिकॉर्ड के क्रम में।','முன்னுரிமை ஆதரவு, செயல்பாட்டுப் பதிவு வரிசையில்.')}</p>${inv?fxHTML(open_):''}<div class="grid g2">${rest.map(f=>fundCard(f)).join('')||`<p class="sm mute">${L('No open fundraisers right now.','अभी कोई खुला फ़ंडरेज़र नहीं।','இப்போது திறந்த நிதி திரட்டல் இல்லை.')}</p>`}</div></div>
  <aside><section class="card"><h3>${L('Funding news','पूँजी की ख़बरें','நிதிச் செய்திகள்')} <span class="live">${L('live','लाइव','நேரலை')}</span></h3><div id="liveFeed">${feedList(8)}</div></section>
  <section class="card" style="margin-top:14px"><h3>${L('How it stays safe','यह सुरक्षित कैसे है','இது எப்படிப் பாதுகாப்பானது')}</h3><ul class="ticks sm"><li>${L('A person reads every fundraiser before it goes live','हर फ़ंडरेज़र लाइव होने से पहले एक इंसान पढ़ता है','வெளியிடும் முன் ஒவ்வொன்றையும் ஒரு மனிதர் படிக்கிறார்')}</li><li>${L('Both sides are verified','दोनों पक्ष सत्यापित हैं','இரு தரப்பும் சரிபார்க்கப்பட்டவை')}</li><li>${L('No money passes through Saathi. You settle directly','पैसा साथी से होकर नहीं जाता। आप सीधे लेन-देन करते हैं','சாத்தி வழியாகப் பணம் செல்லாது. நேரடியாகப் பரிமாறுவீர்கள்')}</li></ul></section></aside></div>`};
 function pledgeBox(f){if(f.mine)return'';if(f.status!=='live')return`<div class="flag ok">${L('This goal is reached. Thank you to everyone who backed it.','यह लक्ष्य पूरा हो गया। साथ देने वाले सभी का धन्यवाद।','இந்த இலக்கு எட்டப்பட்டது. ஆதரித்த அனைவருக்கும் நன்றி.')}</div>`;
@@ -269,7 +276,7 @@ function fundOne(id,d){const back=`<p><a href="#fund">← ${L('All fundraisers',
  ${f.mine&&f.status==='pending'?`<div class="flag amb">${L('A reviewer is reading this. It goes live after approval.','समीक्षक इसे पढ़ रहे हैं। मंज़ूरी के बाद लाइव होगा।','மதிப்பாய்வாளர் படிக்கிறார். ஒப்புதலுக்குப் பின் வெளியாகும்.')}</div>`:''}${f.mine&&f.status==='rejected'?`<div class="flag red">${esc(f.note||'')}</div>`:''}
  <div class="fbar big"><i style="width:${pct(f)}%"></i></div><div class="kv"><div><b>${inr(f.raised)}</b><span>${L('pledged','वादा','உறுதி')}</span></div><div><b>${inr(f.goal)}</b><span>${L('goal','लक्ष्य','இலக்கு')}</span></div><div><b>${f.backers}</b><span>${L('supporters','समर्थक','ஆதரவாளர்கள்')}</span></div></div>
  <p style="white-space:pre-wrap">${esc(tx(f.story))}</p>${xBtn(f.story,'en')}<h3>${L('How it will be spent','पैसा कैसे ख़र्च होगा','எப்படிச் செலவாகும்')}</h3><p>${esc(tx(f.use))}</p><p class="sm"><span class="chip b">${KIND[f.kind]()}</span></p>
- <a class="btn ghost sm" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर साझा करें','WhatsApp-இல் பகிர்')}</a></article>
+ <a class="btn ghost sm" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर साझा करें','WhatsApp-இல் பகிர்')}</a> ${saveBtn(f)}</article>
  ${f.updates.length||f.mine?`<section class="card" style="margin-top:14px"><h3>${L('Updates','अपडेट','தகவல்கள்')}</h3>${f.updates.map(u=>`<div class="qa"><p>${esc(tx(u.text))}</p><small class="mute">${ago(u.created)}</small></div>`).join('')||`<p class="sm mute">${L('No updates yet.','अभी कोई अपडेट नहीं।','இன்னும் தகவல் இல்லை.')}</p>`}${f.mine&&['live','funded'].includes(f.status)?`<form data-cf="update" data-id="${f.id}" class="ask"><input name="text" required minlength="5" maxlength="1000" placeholder="${L('Tell your supporters what happened','समर्थकों को बताएँ क्या हुआ','என்ன நடந்தது என்று ஆதரவாளர்களுக்குச் சொல்லுங்கள்')}" aria-label="${L('Update','अपडेट','தகவல்')}"><button class="btn sm">${L('Post','भेजें','பதிவிடு')}</button></form>`:''}</section>`:''}</div>
  <aside>${pledgeBox(f)}<section class="card" style="margin-top:14px"><h3>${L('Who is backing this','कौन साथ दे रहा है','யார் ஆதரிக்கிறார்கள்')}</h3>${f.pledges.map(p=>`<div class="pl"><div><b>${esc(p.who)}</b> ${p.verified?'✓':''}${p.note?`<br><span class="sm mute">“${esc(tx(p.note))}”</span>`:''}${p.contact?`<br><a class="sm" href="mailto:${esc(p.contact)}">${esc(p.contact)}</a>`:''}</div><div class="n"><b>${inr(p.amount)}</b><br>${p.received?`<small class="mute">${L('received','मिल गया','கிடைத்தது')} ✓</small>`:f.mine?`<button class="linkbtn" data-act="got" data-id="${p.id}">${L('Mark received','मिल गया दर्ज करें','கிடைத்ததாகக் குறி')}</button>`:`<small class="mute">${ago(p.created)}</small>`}</div></div>`).join('')||`<p class="sm mute">${L('Be the first.','पहले समर्थक बनें।','முதல் ஆதரவாளராகுங்கள்.')}</p>`}</section></aside></div>`}
 
@@ -330,14 +337,32 @@ V.impact=()=>{const h=head(L('Impact','असर','தாக்கம்'),L('Wh
 for(const k of PUBLIC)SITE[k]=p=>siteNav()+`<main class="pub">${V[k](p)}</main>`+siteFoot();
 
 /* ---------- supporter: home and profile ---------- */
-function supHome(){const p=P(),m=need('matches'),f=need('funds'),v=C.me&&C.me.verification;const mine=f&&f.items?f.items.flatMap(x=>x.pledges.filter(q=>q.contact).map(q=>({...q,f:x}))):[];
- return head(L(`Welcome, ${USER.name.split(' ')[0]}`,`स्वागत है, ${USER.name.split(' ')[0]}`,`வரவேற்கிறோம், ${USER.name.split(' ')[0]}`),L('Founders who fit what you offer, and what your support has done.','आपकी मदद से मेल खाते संस्थापक, और आपके साथ से क्या हुआ।','உங்கள் உதவிக்குப் பொருந்தும் நிறுவனர்கள், உங்கள் ஆதரவின் பலன்.'))+(API?'':offline())+
- (C.me&&!(v&&v.status==='approved')?`<div class="banner todo"><span>${v&&v.status==='pending'?L('Your proof is with a reviewer.','आपका प्रमाण समीक्षक के पास है।','உங்கள் சான்று மதிப்பாய்வாளரிடம் உள்ளது.'):L('Verify yourself to pledge and ask for introductions.','वादा करने और परिचय माँगने के लिए सत्यापित हों।','உறுதியளிக்க, அறிமுகம் கேட்க உங்களைச் சரிபாருங்கள்.')}</span><a class="btn sm alt" href="#setup">${L('Profile','प्रोफ़ाइल','சுயவிவரம்')}</a></div>`:'')+
- (!p.offers.length&&!p.sectors.length?`<div class="banner todo"><span>${L('Say what you can offer, so we can match you well.','बताएँ आप क्या मदद दे सकते हैं, ताकि मिलान अच्छा हो।','நீங்கள் என்ன உதவலாம் என்று சொல்லுங்கள்; பொருத்தம் சிறக்கும்.')}</span><a class="btn sm alt" href="#setup">${L('Add details','विवरण जोड़ें','விவரங்களைச் சேர்')}</a></div>`:'')+
- `<div class="twocol"><div><h2>${L('Best matches','सबसे अच्छे मेल','சிறந்த பொருத்தங்கள்')}</h2><div class="grid">${m&&m.items?m.items.slice(0,3).map(mCard).join(''):wait()}</div><p style="margin-top:10px"><a href="#matches">${L('See all matches','सभी मेल देखें','அனைத்துப் பொருத்தங்களும்')} →</a></p>
- <h2 style="margin-top:20px">${L('Raising money now','अभी पैसा जुटा रहे','இப்போது நிதி திரட்டுபவர்கள்')}</h2><div class="grid g2">${f&&f.items?f.items.filter(x=>x.status==='live').slice(0,4).map(x=>fundCard(x)).join(''):wait()}</div></div>
- <aside><section class="card"><h3>${L('Your pledges','आपके वादे','உங்கள் உறுதிமொழிகள்')}</h3>${mine.map(q=>`<div class="pl"><div><a href="#fund?id=${q.f.id}">${esc(q.f.owner.label)}</a><br><small class="mute">${q.received?L('received','मिल गया','கிடைத்தது')+' ✓':L('promised','वादा किया','உறுதியளித்தது')}</small></div><b>${inr(q.amount)}</b></div>`).join('')||`<p class="sm mute">${L('None yet.','अभी कोई नहीं।','இன்னும் இல்லை.')}</p>`}</section>
- <section class="card" style="margin-top:14px"><h3>${L('Funding news','पूँजी की ख़बरें','நிதிச் செய்திகள்')} <span class="live">${L('live','लाइव','நேரலை')}</span></h3><div id="liveFeed">${feedList(6)}</div></section></aside></div>`}
+function supNext(){const p=P(),v=C.me&&C.me.verification,m=C.matches,po=C.portfolio,top=m&&m.items&&m.items[0];
+ if(C.intros&&C.intros.items&&C.intros.items.some(x=>x.incoming&&x.status==='sent'))return[L('A founder wants to meet you. Say yes or no.','एक संस्थापक आपसे मिलना चाहते हैं। हाँ या ना कहें।'),'matches'];
+ if(!p.offers.length&&!p.sectors.length&&!p.supType)return[L('Say what you can offer, so we can match you well.','बताएँ आप क्या मदद दे सकते हैं, ताकि मिलान अच्छा हो।','நீங்கள் என்ன உதவலாம் என்று சொல்லுங்கள்; பொருத்தம் சிறக்கும்.'),'start'];
+ if(C.me&&!(v&&['approved','pending'].includes(v.status)))return[L('Verify yourself to pledge and ask for introductions.','वादा करने और परिचय माँगने के लिए सत्यापित हों।','உறுதியளிக்க, அறிமுகம் கேட்க உங்களைச் சரிபாருங்கள்.'),'setup'];
+ if(po&&po.items&&po.items.length)return[L('See how the businesses you backed are doing.','देखें, जिन व्यवसायों का आपने साथ दिया वे कैसे चल रहे हैं।'),'portfolio'];
+ if(top)return[L(`Look at your best match: ${top.label}`,`अपना सबसे अच्छा मेल देखें: ${top.label}`,`உங்கள் சிறந்த பொருத்தத்தைப் பாருங்கள்: ${top.label}`),'matches'];
+ return[L('See who is raising money now.','देखें अभी कौन पैसा जुटा रहा है।'),'fund']}
+function supHome(){const m=need('matches'),f=need('funds'),v=C.me&&C.me.verification,[text,to]=supNext(),po=need('portfolio')||{},asks=C.intros&&C.intros.items?C.intros.items.filter(x=>x.incoming&&x.status==='sent').length:0;
+ const kind=P().supType;
+ return(API?'':offline())+backHome({chip:kind&&SUPT[kind]?SUPT[kind]():investorName(),img:'team-1',pos:'50% 45%',step:{text,go:goBtn(to)},more:v&&v.status==='pending'?`<p class="note">${L('Your proof is with a reviewer.','आपका प्रमाण समीक्षक के पास है।','உங்கள் சான்று மதிப்பாய்வாளரிடம் உள்ளது.')}</p>`:'',
+  tiles:[['portfolio','',inr(po.promised||0),L('promised to founders','संस्थापकों से वादा')],['portfolio','',po.businesses||0,L('businesses backed','व्यवसायों का साथ दिया')],['matches','',asks,L('founders waiting for your answer','संस्थापक आपके जवाब के इंतज़ार में')]]})+
+ sinceHTML()+`<div class="twocol"><div><h2>${L('Best matches','सबसे अच्छे मेल','சிறந்த பொருத்தங்கள்')}</h2><div class="grid">${m&&m.items?m.items.slice(0,3).map(mCard).join(''):wait()}</div><p style="margin-top:10px"><a href="#matches">${L('See all matches','सभी मेल देखें','அனைத்துப் பொருத்தங்களும்')} →</a></p></div>
+ <aside><h2>${L('Raising money now','अभी पैसा जुटा रहे','இப்போது நிதி திரட்டுபவர்கள்')}</h2><div class="grid">${f&&f.items?f.items.filter(x=>x.status==='live').slice(0,3).map(x=>fundCard(x)).join(''):wait()}</div></aside></div>`}
+/* an investor's own money and list. The server adds up the amounts. */
+V.portfolio=()=>{const h=head(L('My portfolio','मेरा पोर्टफ़ोलियो'),L('What you promised, what reached the founder, and what you are watching.','आपने क्या वादा किया, संस्थापक तक क्या पहुँचा, और आप किन पर नज़र रख रहे हैं।'));if(!API)return h+offline();const d=need('portfolio');if(!d)return h+wait();if(d.err)return h+`<p>${esc(d.err)}</p>`;
+ return h+`<section class="card"><div class="kv"><div><b>${inr(d.promised)}</b><span>${L('promised','वादा किया','உறுதியளித்தது')}</span></div><div><b>${inr(d.received)}</b><span>${L('confirmed by the founder','संस्थापक ने पुष्टि की')}</span></div><div><b>${d.businesses}</b><span>${L('businesses backed','व्यवसायों का साथ दिया')}</span></div></div></section>
+ <div class="twocol topgap"><div><h2>${L('Businesses you backed','जिन व्यवसायों का आपने साथ दिया')}</h2>${d.items.length?`<section class="card">${d.items.map(q=>`<div class="pl"><div><a href="#fund?id=${q.fund.id}"><b>${esc(q.fund.owner.label)}</b></a><br><span class="sm">${esc(tx(q.fund.title))}</span><br><small class="mute">${KIND[q.fund.kind]()} · ${ago(q.created)}</small>${q.contact?`<br><a class="sm" href="mailto:${esc(q.contact)}">${esc(q.contact)}</a>`:''}${q.fund.updates[0]?`<p class="sm">“${esc(tx(q.fund.updates[0].text))}” <small class="mute">${ago(q.fund.updates[0].created)}</small></p>`:''}</div><div class="n"><b>${inr(q.amount)}</b><br><small class="mute">${q.received?L('received','मिल गया','கிடைத்தது')+' ✓':L('promised','वादा किया','உறுதியளித்தது')}</small></div></div>`).join('')}</section>`:`<div class="card"><p>${L('You have not backed a business yet.','आपने अभी किसी व्यवसाय का साथ नहीं दिया है।')}</p><a class="btn alt" href="#fund">${L('See who is raising money','देखें कौन पैसा जुटा रहा है')} ${ARROW}</a></div>`}</div>
+ <aside><h2>${L('Saved','सहेजे हुए')}</h2><div class="grid">${d.saved.map(x=>fundCard(x)).join('')||`<p class="note">${L('Tap Save on a fundraiser to keep it here. Only you can see this list.','किसी फ़ंडरेज़र पर "सहेजें" दबाएँ, वह यहाँ रहेगा। यह सूची सिर्फ़ आपको दिखती है।')}</p>`}</div></aside></div>`};
+SUB.portfolio=()=>L('Portfolio','पोर्टफ़ोलियो');
+ICON.portfolio='<path d="M4 8h16v11H4z"/><path d="M9 8V5h6v3M8 15l3-3 2 2 3-3"/>';
+const saveBtn=f=>USER&&role()==='supporter'?`<button class="btn sm ghost savef" data-act="saveF" data-id="${f.id}" aria-pressed="${!!f.saved}">${f.saved?'★ '+L('Saved','सहेजे हुए'):'☆ '+L('Save','सहेजें')}</button>`:'';
+/* investors can narrow the list; everyone else sees it as before */
+let fxSec='',fxKind='';
+const fxHTML=list=>{const o=(all,xs,v)=>`<option value="">${all}</option>`+xs.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
+ return`<div class="row fx"><select data-fx="sec" aria-label="${L('Sector','क्षेत्र')}">${o(L('All sectors','सभी क्षेत्र'),[...new Set(list.map(f=>f.sector).filter(Boolean))].map(k=>[k,secName(k)]),fxSec)}</select><select data-fx="kind" aria-label="${L('Type of support','साथ का प्रकार')}">${o(L('Any type of support','किसी भी तरह का साथ'),Object.keys(KIND).map(k=>[k,KIND[k]()]),fxKind)}</select></div>`};
+document.addEventListener('change',e=>{const k=e.target.dataset.fx;if(!k)return;if(k==='sec')fxSec=e.target.value;else fxKind=e.target.value;e.target.blur();render()});
 function supSetup(){const p=P(),opt=(o,v)=>o.map(([k,l])=>`<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(l)}</option>`).join('');const chips=(f,list)=>`<div class="chips">${list.map(([k,l])=>`<button type="button" data-act="multi" data-f="${f}" data-k="${k}" aria-pressed="${(p[f]||[]).includes(k)}">${esc(l)}</button>`).join('')}</div>`;
  const inp=(k,l,ty='text')=>`<label>${l}<input id="p-${k}" type="${ty}" ${ty==='number'?'min="0"':''} value="${esc(p[k]??'')}" data-p="${k}"></label>`;
  return head(L('Your profile','आपकी प्रोफ़ाइल','உங்கள் சுயவிவரம்'),L('Founders see this after a reviewer verifies you.','समीक्षक के सत्यापन के बाद संस्थापक इसे देखते हैं।','மதிப்பாய்வாளர் சரிபார்த்த பின் நிறுவனர்கள் இதைப் பார்ப்பர்.'))+standingHTML()+
@@ -367,8 +392,12 @@ function deskHTML(){const h=head(L('Review desk','समीक्षा डे�
  return h+`<div class="tabs" role="tablist">${Object.keys(DT).map(x=>`<button role="tab" aria-selected="${x===k}" data-act="desk" data-k="${x}">${DT[x]()}${x!=='log'&&q[x].length?`<span class="badge">${q[x].length}</span>`:''}</button>`).join('')}</div>${k==='log'?`<section class="card">${q.log.map(B.log).join('')||none}</section>`:`<div class="grid g2">${q[k].map(B[k]).join('')||none}</div>`}`}
 
 /* ---------- sign-up role and demo accounts ---------- */
-const roleField=r=>`<div class="roles" role="radiogroup" aria-label="${L('I want to','मैं चाहता/चाहती हूँ','நான் விரும்புவது')}">${[['entrepreneur',L('Build a business','व्यवसाय बनाना','தொழில் நடத்த'),L('New idea or running shop','नया विचार या चलती दुकान','புதிய யோசனை அல்லது நடக்கும் கடை')],['supporter',L('Support founders','संस्थापकों का साथ देना','நிறுவனர்களை ஆதரிக்க'),L('Investor, mentor, buyer or NGO','निवेशक, मार्गदर्शक, ख़रीदार या NGO','முதலீட்டாளர், வழிகாட்டி, வாங்குபவர், NGO')]].map(([k,a,b])=>`<label><input type="radio" name="role" value="${k}" ${(r==='supporter'?'supporter':'entrepreneur')===k?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`).join('')}</div>`;
-function demoBox(){if(API&&API.demo===false)return'';const D=[['demo',L('Entrepreneur','उद्यमी','தொழில்முனைவோர்')],['supporter',L('Supporter','समर्थक','ஆதரவாளர்')],['admin',L('Reviewer','समीक्षक','மதிப்பாய்வாளர்')]];
+const roleField=r=>`<div class="roles" role="radiogroup" aria-label="${L('I am an','मैं हूँ')}">${[['entrepreneur',roleOf('entrepreneur'),L('New idea or running shop','नया विचार या चलती दुकान','புதிய யோசனை அல்லது நடக்கும் கடை')],['supporter',investorName(),L('Also mentors, buyers and NGOs','मार्गदर्शक, ख़रीदार और NGO भी')]].map(([k,a,b])=>`<label><input type="radio" name="role" value="${k}" ${(r==='supporter'?'supporter':'entrepreneur')===k?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`).join('')}</div>`;
+/* what each side is for, shown beside the log-in and sign-up forms */
+const sidePts=r=>r==='supporter'?[L('Find businesses that fit you','अपने लिए सही व्यवसाय खोजें'),L('See their record. A person has checked them','उनका रिकॉर्ड देखें। एक व्यक्ति ने जाँच की है'),L('Follow every rupee you promise','अपने हर वादे के रुपये पर नज़र रखें')]:[L('Test your idea and set your price','अपना विचार जाँचें और दाम तय करें'),L('Find schemes and prepare the application','योजनाएँ खोजें और आवेदन तैयार करें'),L('Raise money from verified investors','सत्यापित निवेशकों से पैसा जुटाएँ')];
+const authRole=p=>{const r=p.role||LS.get('saathi.side','');return r==='supporter'?r:'entrepreneur'};
+document.addEventListener('change',e=>{if(!e.target.matches('.auth [name=role]'))return;const r=e.target.value;LS.set('saathi.side',r);const u=document.querySelector('.auth-side .ticks');if(u)u.innerHTML=sidePts(r).map(x=>`<li>${x}</li>`).join('');document.querySelectorAll('.auth-main a[data-side]').forEach(a=>{const[h,q]=a.getAttribute('href').split('?'),s=new URLSearchParams(q||'');s.set('role',r);a.href=h+'?'+s})});
+function demoBox(){if(API&&API.demo===false)return'';const D=[['demo',L('Entrepreneur','उद्यमी','தொழில்முனைவோர்')],['supporter',investorName()],['admin',L('Reviewer','समीक्षक','மதிப்பாய்வாளர்')]];
  return`<div class="or">${L('or look around with a demo account','या डेमो खाते से देखें','அல்லது டெமோ கணக்கில் பாருங்கள்')}</div><div class="demos">${D.slice(0,API?3:1).map(([k,l])=>`<button class="btn ghost" data-act="demoLogin" data-who="${k}">${l}</button>`).join('')}</div>`}
 
 /* ---------- landing sections ---------- */
@@ -388,7 +417,7 @@ function paintLanding(){const a=$('#lpFunds'),b=$('#lpImp'),l=$('#liveFeed');if(
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const d=a.dataset,k=d.act;
  const go={coins:()=>coins(a),bell:bellDlg,evGo:()=>closeDlg(),chatOpen:()=>{e.preventDefault();chatToggle(true)},chatClose:()=>chatToggle(false),micq:()=>micAsk(a),askPerson:()=>personDlg(d.q),
  assist:()=>{S.qa.assist=d.k;save();render()},fcat:()=>{fCat=d.k;render()},fshow:()=>{fShow=d.k;render()},fsort:()=>{fSort=d.k;render()},fopen:()=>{fOpen=fOpen?false:'go';render()},newPost:postDlg,desk:()=>{S.tab.desk=d.k;save();render()},
- amt:()=>{a.closest('form').amount.value=d.n},meet:()=>meetDlg(+d.id),
+ amt:()=>{a.closest('form').amount.value=d.n},saveF:()=>act(()=>send('POST',`fundraisers/${d.id}/save`),'','funds','portfolio').catch(()=>{}),meet:()=>meetDlg(+d.id),
  why:async()=>{WHY[d.id]='…';render();try{WHY[d.id]=await send('POST','matches/why',{other_id:+d.id,lang:S.lang})}catch(x){delete WHY[d.id];toast(x.message)}render()},
  ans:()=>act(()=>send('POST',`intros/${d.id}/answer`,{accept:!!d.ok}),d.ok?L('Connected. You can see their email now.','जुड़ गए। अब आप उनका ईमेल देख सकते हैं।','இணைந்தீர்கள். அவர்கள் மின்னஞ்சலை இப்போது பார்க்கலாம்.'):L('Declined politely.','विनम्रता से मना किया।','மரியாதையாக மறுக்கப்பட்டது.'),'intros').catch(()=>{}),
  got:()=>act(()=>send('POST',`pledges/${d.id}/received`),L('Marked as received','मिल गया दर्ज किया','கிடைத்ததாகக் குறிக்கப்பட்டது'),'funds').catch(()=>{}),

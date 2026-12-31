@@ -5,3 +5,4 @@ __pycache__/
 backend/data/kb_extra.jsonl
 backend/data/saathi.db*
 backend/data/backups/
+backend/data/tts/

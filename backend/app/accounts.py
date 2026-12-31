@@ -31,9 +31,11 @@ DEMO_USERS = {DEMO_EMAIL: ("Kamla Devi", "entrepreneur"), "supporter@saathi.in":
 ROLES = ("entrepreneur", "supporter", "admin")
 PROFILE_KEYS = ("name", "bizName", "track", "idea", "vision", "sector", "state", "city", "area", "gender", "category", "income",
                 "pwd", "firstgen", "boost", "age", "loan", "turnover", "invest", "skills", "needs", "hours", "langs", "stage",
-                "org", "about", "offers", "sectors", "stages", "min", "max", "supType")
+                "org", "about", "offers", "sectors", "stages", "min", "max", "supType",
+                "problem", "savings", "monthlySales")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_SESSIONS = 10
+VISIT_GAP = 30 * 60  # seconds away before coming back counts as another visit
 COMMON_PASSWORDS = {"password", "password1", "password123", "12345678", "123456789", "1234567890", "qwerty123", "qwertyuiop",
                     "11111111", "iloveyou", "welcome1", "admin123", "abc12345", "india123", "saathi123", "saathi-demo"}
 
@@ -67,15 +69,23 @@ def init() -> None:
         """)
         have = {r["name"] for r in con.execute("PRAGMA table_info(users)")}
         for col, ddl in (("role", "TEXT NOT NULL DEFAULT 'entrepreneur'"), ("sample", "INTEGER NOT NULL DEFAULT 0"),
-                         ("seen", "REAL NOT NULL DEFAULT 0")):
+                         ("seen", "REAL NOT NULL DEFAULT 0"),
+                         # New or returning: onboarded is when the first setup was finished or skipped (0 = still new).
+                         ("onboarded", "REAL NOT NULL DEFAULT 0"), ("visits", "INTEGER NOT NULL DEFAULT 0"),
+                         ("last_visit", "REAL NOT NULL DEFAULT 0"), ("prev_visit", "REAL NOT NULL DEFAULT 0")):
             if col not in have:
                 con.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")
+                if col == "onboarded":  # everyone who joined before this was recorded already knows the app
+                    con.execute("UPDATE users SET onboarded=created")
+                elif col == "visits":
+                    con.execute("UPDATE users SET visits=1")
         con.execute("DELETE FROM sessions WHERE expires < ?", (time.time(),))
         if config.DEMO:
             for email, (name, role) in DEMO_USERS.items():
                 if not con.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
-                    con.execute("INSERT INTO users(email,name,pw,role,created) VALUES(?,?,?,?,?)",
-                                (email, name, hash_pw(DEMO_PASSWORD), role, time.time()))
+                    now = time.time()
+                    con.execute("INSERT INTO users(email,name,pw,role,created,onboarded,visits) VALUES(?,?,?,?,?,?,1)",
+                                (email, name, hash_pw(DEMO_PASSWORD), role, now, now))
         if config.ADMIN_PASSWORD and len(config.ADMIN_PASSWORD) < 12:
             logging.getLogger("saathi.security").error("SAATHI_ADMIN_PASSWORD needs 12 or more characters. Reviewer account not set.")
         elif config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
@@ -129,7 +139,18 @@ def current_user(token: str | None) -> sqlite3.Row:
 
 def _public(u: sqlite3.Row) -> dict:
     return {"name": u["name"], "email": u["email"], "lang": u["lang"], "demo": u["email"] in DEMO_USERS,
-            "role": u["role"], "id": u["id"]}
+            "role": u["role"], "id": u["id"], "status": "new" if not u["onboarded"] and u["role"] != "admin" else "returning",
+            "visits": u["visits"], "prevVisit": u["prev_visit"]}
+
+
+def note_visit(uid: int, login: bool = False) -> sqlite3.Row:
+    """Record that this person is here. Logging in, or coming back after VISIT_GAP, counts as another visit."""
+    now = time.time()
+    with db() as con:
+        con.execute("UPDATE users SET visits=visits+1, prev_visit=last_visit, last_visit=? WHERE id=? AND (? OR last_visit<?)",
+                    (now, uid, login, now - VISIT_GAP))
+        con.execute("UPDATE users SET last_visit=? WHERE id=? AND last_visit<?", (now, uid, now - 60))
+        return con.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
 
 
 def clean_profile(p) -> dict:
@@ -195,9 +216,8 @@ def signup(body: SignupBody, request: Request, resp: Response):
                            body.lang if re.fullmatch(r"[a-z]{2}", body.lang) else "en",
                            "supporter" if body.role == "supporter" else "entrepreneur", time.time()))
         uid = cur.lastrowid
-        row = con.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     _start_session(request, resp, uid)
-    return {"user": _public(row)}
+    return {"user": _public(note_visit(uid, login=True))}
 
 
 @router.post("/auth/login")
@@ -222,7 +242,7 @@ def login(body: LoginBody, request: Request, resp: Response):
         raise HTTPException(401, "That email and password don't match.")
     security.forget(key)
     _start_session(request, resp, row["id"])
-    return {"user": _public(row)}
+    return {"user": _public(note_visit(row["id"], login=True))}
 
 
 @router.post("/auth/logout")
@@ -236,7 +256,16 @@ def logout(resp: Response, saathi_session: str | None = Cookie(None)):
 
 @router.get("/auth/me")
 def me(saathi_session: str | None = Cookie(None)):
-    return {"user": _public(current_user(saathi_session))}
+    return {"user": _public(note_visit(current_user(saathi_session)["id"]))}
+
+
+@router.post("/auth/onboarded")
+def onboarded(saathi_session: str | None = Cookie(None)):
+    """The first setup is finished or skipped. Set once; the first time is kept."""
+    u = current_user(saathi_session)
+    with db() as con:
+        con.execute("UPDATE users SET onboarded=? WHERE id=? AND onboarded=0", (time.time(), u["id"]))
+        return {"user": _public(con.execute("SELECT * FROM users WHERE id=?", (u["id"],)).fetchone())}
 
 
 @router.get("/state")
@@ -318,6 +347,8 @@ def put_app(body: AppBody, saathi_session: str | None = Cookie(None)):
 @router.post("/application/submit")
 def submit_app(body: AppBody, saathi_session: str | None = Cookie(None)):
     u = current_user(saathi_session)
+    if u["role"] != "entrepreneur":
+        raise HTTPException(403, "The program is for entrepreneurs.")
     miss = missing_fields(body.data)
     if miss:
         raise HTTPException(422, "Please answer: " + ", ".join(miss))

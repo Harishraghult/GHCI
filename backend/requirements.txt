@@ -4,6 +4,7 @@ anthropic>=2.20
 langgraph>=1.0
 pydantic>=2.7
 python-dotenv>=1.0
+httpx>=0.27
 
 # Optional extras:
 #   pip install pypdf                    # ingest PDF documents

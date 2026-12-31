@@ -67,6 +67,8 @@ def profile_text(p: Profile) -> str:
         f"{' (' + p.area + ')' if p.area else ''}. MSME size class: {classify(p.invest, p.turnover)}. "
         f"Track: {'new founder' if p.track == 'new' else 'existing business'}; stage: {p.stage}. "
         f"Idea: {p.idea} Vision: {p.vision} "
+        f"Biggest problem: {p.problem or 'not told'}. Own money available: {inr(p.savings) if p.savings else 'not told'}. "
+        f"Sales in one month: {inr(p.monthlySales) if p.monthlySales else 'not told'}. "
         f"Needs {inr(p.loan)}; expected yearly sales {inr(p.turnover)}; "
         f"sells outside state/online: {'yes' if p.outside else 'no'}; works from premises outside home: {'yes' if p.premises else 'no'}. "
         f"Skills: {', '.join(p.skills) or 'none listed'}. Gaps: {', '.join(p.needs) or 'none listed'}. "

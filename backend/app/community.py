@@ -14,7 +14,7 @@ from typing import Literal
 from fastapi import APIRouter, Cookie, HTTPException
 from pydantic import BaseModel, Field
 
-from .accounts import DEMO_USERS, _app_row, _save_app, current_user, db
+from .accounts import DEMO_USERS, _app_row, _save_app, current_user, db, note_visit
 from .application import blind_view
 from .domain import RELATED, SECTORS, STAGES, classify
 from .llm import LLMUnavailable, llm
@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS fundraisers(id INTEGER PRIMARY KEY, user_id INTEGER N
 CREATE TABLE IF NOT EXISTS fund_updates(id INTEGER PRIMARY KEY, fundraiser_id INTEGER NOT NULL, text TEXT NOT NULL, created REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS pledges(id INTEGER PRIMARY KEY, fundraiser_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
     amount INTEGER NOT NULL, note TEXT, received INTEGER NOT NULL DEFAULT 0, created REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS saved(user_id INTEGER NOT NULL, fundraiser_id INTEGER NOT NULL, created REAL NOT NULL,
+    PRIMARY KEY(user_id, fundraiser_id));
 CREATE TABLE IF NOT EXISTS intros(id INTEGER PRIMARY KEY, ent_id INTEGER NOT NULL, sup_id INTEGER NOT NULL, from_id INTEGER NOT NULL,
     score INTEGER NOT NULL, note TEXT NOT NULL, status TEXT NOT NULL, created REAL NOT NULL, answered REAL, UNIQUE(ent_id, sup_id));
 CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY, parent_id INTEGER, user_id INTEGER NOT NULL, title TEXT, body TEXT NOT NULL,
@@ -251,6 +253,7 @@ def _fund_view(con, f, me=None) -> dict:
     return {"id": f["id"], "title": f["title"], "story": f["story"], "use": f["use"], "kind": f["kind"], "goal": f["goal"],
             "status": f["status"], "created": f["created"], "note": f["decision_note"] if mine else None, "mine": mine,
             "owner": owner, "sector": p.get("sector"), "state": p.get("state", ""), "size": classify(_num(p, "invest"), _num(p, "turnover")),
+            "saved": me is not None and bool(con.execute("SELECT 1 FROM saved WHERE user_id=? AND fundraiser_id=?", (me["id"], f["id"])).fetchone()),
             "raised": raised, "backers": len({x["user_id"] for x in pl}), "pledges": rows, "priority": b["points"] > 0,
             "track": {"total": tr["total"], "level": tr["level"]},
             "order": b["points"] * 2 + tr["total"] * 0.3,
@@ -311,6 +314,43 @@ def pledge(fid: int, b: PledgeBody, saathi_session: str | None = Cookie(None)):
             event(con, None, "funded", id=fid, biz=v["owner"]["label"], goal=f["goal"], n=v["backers"])
             f = _fund(con, fid)
         return _fund_view(con, f, u)
+
+
+def _investor(token: str | None):
+    u = current_user(token)
+    if u["role"] != "supporter":
+        raise HTTPException(403, "This is for investor accounts.")
+    return u
+
+
+@router.post("/fundraisers/{fid}/save")
+def save_fundraiser(fid: int, saathi_session: str | None = Cookie(None)):
+    """Keep a business on the investor's own list, or take it off. Only they can see the list."""
+    u = _investor(saathi_session)
+    with db() as con:
+        if _fund(con, fid)["status"] not in ("live", "funded"):
+            raise HTTPException(404, "This fundraiser no longer exists.")
+        if con.execute("DELETE FROM saved WHERE user_id=? AND fundraiser_id=?", (u["id"], fid)).rowcount:
+            return {"saved": False}
+        con.execute("INSERT INTO saved VALUES(?,?,?)", (u["id"], fid, time.time()))
+    return {"saved": True}
+
+
+@router.get("/portfolio")
+def portfolio(saathi_session: str | None = Cookie(None)):
+    """What one investor has promised, what founders confirmed they received, and what they saved. Sums are made here."""
+    u = _investor(saathi_session)
+    with db() as con:
+        mine = con.execute("SELECT * FROM pledges WHERE user_id=? ORDER BY created DESC", (u["id"],)).fetchall()
+        views = {fid: _fund_view(con, _fund(con, fid), u) for fid in {r["fundraiser_id"] for r in mine}}
+        keep = con.execute("SELECT f.* FROM saved s JOIN fundraisers f ON f.id=s.fundraiser_id WHERE s.user_id=? AND f.status IN('live','funded') "
+                           "ORDER BY s.created DESC", (u["id"],)).fetchall()
+        items = [{"id": r["id"], "amount": r["amount"], "received": bool(r["received"]), "created": r["created"],
+                  "contact": next((p.get("contact") for p in views[r["fundraiser_id"]]["pledges"] if p["id"] == r["id"]), None),
+                  "fund": {k: views[r["fundraiser_id"]][k] for k in ("id", "title", "kind", "owner", "status", "goal", "raised", "updates")}}
+                 for r in mine]
+        return {"promised": sum(r["amount"] for r in mine), "received": sum(r["amount"] for r in mine if r["received"]),
+                "businesses": len(views), "items": items, "saved": [_fund_view(con, f, u) for f in keep]}
 
 
 @router.post("/pledges/{pid}/received")
@@ -619,6 +659,8 @@ def ask_human(b: HelpBody, saathi_session: str | None = Cookie(None)):
 def feed(saathi_session: str | None = Cookie(None)):
     """Funding news is public. A signed-in person also gets their own notifications."""
     me = _maybe_user(saathi_session)
+    if me:
+        note_visit(me["id"])
     with db() as con:
         pub = con.execute("SELECT * FROM events WHERE user_id IS NULL ORDER BY created DESC LIMIT 25").fetchall()
         own = con.execute("SELECT * FROM events WHERE user_id=? ORDER BY created DESC LIMIT 25", (me["id"],)).fetchall() if me else []

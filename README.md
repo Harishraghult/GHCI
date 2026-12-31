@@ -32,6 +32,36 @@ On Windows you can also double-click `start.bat` after the first install.
 
 **No key or no internet?** Set `SAATHI_OFFLINE=1`. Chat still answers, straight from the knowledge-base source text, and the AI-only buttons are hidden. Opening `frontend/index.html` directly, with no server, runs the founder tools offline; fundraisers, forum, matches and review need the server.
 
+## Talk to Saathi
+
+- **Home** offers two paths, "I have an idea" and "I already run a business". Each asks six short questions, by voice or text, then shows what was understood for correction before saving.
+- **Pressure-test:** Go, Change or Stop, three things that could sink the business, one cheap test for tomorrow, and the assumptions behind the estimates. All numbers are calculated in code.
+- **Grant application:** drafted for a chosen scheme from the founder's own facts, in their language and English, editable and downloadable.
+- **Actions in chat:** invoice, price, stock, customer message and reminder, always previewed and confirmed before saving.
+- **Sources:** scheme and registration cards say when the official link was last opened. The rules themselves are not re-verified. Update `CHECKED` and `LINK_DOWN` in `frontend/js/cofounder.js` after checking again.
+
+Tests:
+
+```powershell
+node --test tests/                                   # rules that read answers and chat requests
+cd backend; .venv\Scripts\python -m unittest discover tests   # API, with and without a (stand-in) Claude
+```
+
+## Two sides, and new or returning people
+
+Log in and sign up both ask "Entrepreneur or Investor". The account's role decides what opens, and the server refuses the other side's features.
+
+| | First time | Coming back |
+|---|---|---|
+| Entrepreneur | One screen: "I have an idea" or "I already run a business", six questions, or skip | One next step (waiting orders and people first, then the roadmap) and their own numbers: sales, orders and money owed for a running shop; steps, schemes and application for an idea |
+| Investor (also mentor, buyer, NGO) | Three questions: who you are, which businesses, what you can give, or skip | One next step, money promised, businesses backed, founders waiting for an answer, news on businesses backed or saved, best matches |
+
+Home is picked by role and history only (`V.home`). A returning person who skipped the questions sees them as their next step, never the first-visit page.
+
+Only entrepreneurs: funding schemes, grant application, prices and shop, paperwork, 12-week program, starting a fundraiser. Only investors: pledging, saving businesses, filters on fundraisers, portfolio.
+
+The `users` table records it: `role`, `onboarded` (when the first setup was finished or skipped, 0 = still new), `visits`, `last_visit` and `prev_visit`. A log-in, or coming back after 30 minutes, counts as a visit. Accounts from before this was recorded count as returning. Investors' saved businesses are in `saved`.
+
 ## Public site, accounts and applications
 
 Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
@@ -55,7 +85,7 @@ Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
 | Role | Demo login (password `saathi-demo`) | What they do |
 |---|---|---|
 | Entrepreneur | `demo@saathi.in` | Plan, find schemes, apply, raise money, ask to meet supporters |
-| Supporter (investor, mentor, buyer, NGO) | `supporter@saathi.in` | See ranked founders, pledge, answer introductions |
+| Investor (also mentor, buyer, NGO; stored as `supporter`) | `supporter@saathi.in` | See ranked founders, save and back businesses, follow a portfolio, answer introductions |
 | Reviewer (admin) | `admin@saathi.in` | Verify both sides, decide on applications, fundraisers, introductions and reported posts, answer questions |
 
 **Before putting this online:** set `SAATHI_DEMO=0` and your own `SAATHI_ADMIN_EMAIL` and `SAATHI_ADMIN_PASSWORD`. The demo passwords are public.
@@ -142,6 +172,8 @@ Numbers are never left to the model. Margin, break-even, scheme eligibility and 
 | POST | `/api/match` | Ranked co-founders, mentors or investors with score breakdowns | |
 | POST | `/api/admin/reload-kb` | Reload the knowledge base after ingesting (reviewers only) | |
 | GET, POST | `/api/fundraisers`, `/{id}/pledge`, `/{id}/update` | Public fundraisers, pledges and updates | |
+| GET, POST | `/api/portfolio`, `/api/fundraisers/{id}/save` | An investor's pledges, totals and saved businesses (investors only) | |
+| POST | `/api/auth/onboarded` | Marks the first setup as finished | |
 | GET, POST | `/api/matches`, `/api/intros` | Ranked matches and introductions | `matches/why` only |
 | GET, POST | `/api/forum`, `/{id}/reply`, `/vote`, `/report` | Open forum | |
 | GET | `/api/feed`, `/api/impact`, `/api/ranking` | Notifications, impact numbers, track-record ranking | |

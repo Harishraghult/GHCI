@@ -1,7 +1,7 @@
 /* Languages. Hindi and Tamil live in i18n.js and beside the code. Each language also has a file in js/lang/, fetched only when
    someone picks it, holding: s = {English: translation}, p = [[English with {0}, translation with {0}]], n = names in that script. */
 const LANGS=[['en','English'],['hi','हिन्दी'],['ta','தமிழ்'],['te','తెలుగు'],['kn','ಕನ್ನಡ'],['mr','मराठी'],['gu','ગુજરાતી']];
-const LANG_V=9,LX={},LXQ={},LMISS={};
+const LANG_V=15,LX={},LXQ={},LMISS={};
 const addLang=(l,d)=>{const lit=s=>s.replace(/\{\d\}/g,'').length;
  LX[l]={s:d.s,n:d.n||{},memo:new Map(),p:(d.p||[]).sort((a,b)=>lit(b[0])-lit(a[0])).map(([en,to])=>{const ix=[];
   return[new RegExp('^'+en.split(/(\{\d\})/).map(x=>/^\{\d\}$/.test(x)?(ix.push(+x[1]),'([\\s\\S]*?)'):x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$'),to,ix,lit(en)]})}};

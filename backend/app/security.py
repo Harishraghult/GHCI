@@ -59,7 +59,7 @@ def is_local(request: Request) -> bool:
 
 
 # Every call here can spend money on the Claude API.
-AI_PATHS = re.compile(r"^/api/(ask|plan|pressure-test|roadmap|mentor-brief|translate|matches/why|application/coach|"
+AI_PATHS = re.compile(r"^/api/(ask|action|plan|pressure-test|roadmap|mentor-brief|translate|matches/why|application/coach|"
                       r"application/submit|admin/help/\d+/draft)$")
 
 
@@ -75,6 +75,8 @@ def _over_limit(request: Request) -> bool:
         return True
     if path == "/api/auth/signup" and limited(f"signup|{ip}", config.SIGNUPS_PER_HOUR, 3600):
         return True
+    if path == "/api/speak":  # spends ElevenLabs credit
+        return limited(f"voice|{ip}", 40, 600) or limited("voice|everyone", config.VOICE_PER_DAY, 86400)
     if AI_PATHS.match(path):
         return limited(f"ai|{ip}", 30, 600) or limited("ai|everyone", config.AI_PER_DAY, 86400)
     return False
@@ -107,7 +109,7 @@ def _csp() -> str:
         _csp_cache = (changed, "; ".join([
             "default-src 'self'", f"script-src 'self' {own}".strip(),
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' https://fonts.gstatic.com",
-            "img-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+            "img-src 'self' data:", "connect-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
             "frame-ancestors 'none'"]))
     return _csp_cache[1]
 

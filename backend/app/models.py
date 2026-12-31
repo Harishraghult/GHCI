@@ -35,6 +35,9 @@ class Profile(BaseModel):
     langs: list[str] = Field(default_factory=lambda: ["hi"])
     stage: Literal["idea", "early", "revenue", "growth"] = "idea"
     dpiit: bool = False
+    problem: str = ""
+    savings: int = 0
+    monthlySales: int = 0
 
 
 class Numbers(BaseModel):
@@ -75,6 +78,8 @@ class PlanRequest(FounderContext):
     kind: Literal["plan", "pitch", "grant"] = "plan"
     sales_recorded: float = 0
     shortlist: list[str] = Field(default_factory=list)
+    scheme: str = Field(default="", max_length=40)
+    facts: str = Field(default="", max_length=6000)
 
 
 class BriefRequest(FounderContext):

@@ -122,8 +122,8 @@ def run(con) -> None:
     ids: dict[str, int] = {}
 
     def person(key, name, role, prof, status="approved", doc=("udyam", "UDYAM-XX-00-0000000")):
-        cur = con.execute("INSERT INTO users(email,name,pw,role,sample,created) VALUES(?,?,?,?,1,?)",
-                          (f"{key}@sample.invalid", name, "!", role, now - 60 * DAY))
+        cur = con.execute("INSERT INTO users(email,name,pw,role,sample,created,onboarded,visits) VALUES(?,?,?,?,1,?,?,1)",
+                          (f"{key}@sample.invalid", name, "!", role, now - 60 * DAY, now - 60 * DAY))
         ids[key] = uid = cur.lastrowid
         con.execute("INSERT INTO profiles VALUES(?,?,?)", (uid, json.dumps(prof, ensure_ascii=False), now))
         con.execute("INSERT INTO verifications(user_id,status,doc_type,doc_ref,note,submitted,reviewed) VALUES(?,?,?,?,?,?,?)",

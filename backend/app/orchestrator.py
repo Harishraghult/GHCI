@@ -114,6 +114,8 @@ Rules:
   and that a human mentor can help. Never guess a number, a scheme or a rule.
 - Use the founder's profile and computed numbers to make it specific to them. Use only the numbers given; do not
   recompute them.
+- Never promise that a loan, subsidy, grant or licence will be approved.
+- Never name a competitor or a source that is not in the <source> blocks or given by the founder.
 - answer: at most 90 words, short sentences, everyday words, no jargon, no markdown, no bullet symbols.
 - for_you: one or two sentences that apply the answer to THIS founder (their numbers, state, sector, stage), or "".
 - next_step: one concrete action they can do tomorrow, as a short button label, plus the app page where they do it:
@@ -154,7 +156,7 @@ def route(state: AskState) -> AskState:
             effort="low",
             max_tokens=2000,
         )
-        return {"agent": out["agent"], "reply_language": out["reply_language"],
+        return {"agent": out["agent"], "reply_language": req.lang,  # the language chosen in the app
                 "search_query": out["search_query"], "router": "claude"}
     except LLMUnavailable as e:
         log.warning("Router fell back to keywords: %s", e)
@@ -278,6 +280,7 @@ def ask(req: AskRequest) -> dict:
         "grounded": res["grounded"],
         "handoff": not res["grounded"],
         "confidence": confidence,
-        "llm_error": res.get("llm_error"),
+        # a hand-off decided without Claude must not look like a Claude answer
+        "llm_error": res.get("llm_error") or ("Claude unavailable" if state.get("router") == "keywords" and not res["grounded"] else None),
         "retrieval": [{"id": h.chunk.id, "score": round(h.score, 3), **h.parts} for h in hits],
     }
