@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/saathi.css?v=26">
 <link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/voice.css?v=2">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -22,6 +23,7 @@
  <div class="navw" id="navw"><nav id="nav" aria-label="Sections"></nav></div>
  <span class="sp" hidden></span>
  <select id="lang" data-langsel aria-label="Language"></select>
+ <span id="topVoice"></span>
  <span id="topBell"></span>
  <a class="who-top" id="whoTop" href="#setup"></a>
  <button class="btn sm light" data-act="logout" id="logoutBtn">Log out</button>
@@ -31,11 +33,13 @@
 </div>
 </div>
 <div id="saathiChat"></div>
+<div id="vm" hidden></div>
+<div id="vfab"></div>
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/i18n.js?v=17"></script>
-<script src="js/lang.js?v=15"></script>
+<script src="js/i18n.js?v=19"></script>
+<script src="js/lang.js?v=17"></script>
 <script src="js/terms.js?v=1"></script>
 <script>
 /* ---------- helpers ---------- */
@@ -172,7 +176,7 @@ const KB=[
 {id:'sch-mudra',col:'scheme',title:'PM Mudra Yojana loans',src:'mudra.org.in',kw:'mudra loan collateral shishu kishore tarun मुद्रा लोन कर्ज़',
  en:'Mudra loans need no collateral: Shishu up to ₹50,000, Kishore ₹50,000–₹5 lakh, Tarun ₹5–10 lakh, and Tarun Plus up to ₹20 lakh for those who repaid a Tarun loan. Apply at any bank, small finance bank or NBFC, or on the JanSamarth portal.',
  hi:'मुद्रा लोन में गारंटी नहीं चाहिए: शिशु ₹50,000 तक, किशोर ₹50,000–₹5 लाख, तरुण ₹5–10 लाख, और तरुण लोन चुकाने वालों के लिए तरुण प्लस ₹20 लाख तक। किसी भी बैंक, स्मॉल फ़ाइनेंस बैंक या NBFC में, या जनसमर्थ पोर्टल पर आवेदन करें।',
- you:p=>L(`Your need of ${inr(p.loan)} falls in the ${tr(p.loan<=50000?'Shishu':p.loan<=500000?'Kishore':'Tarun')} category.`,`आपकी ज़रूरत ${inr(p.loan)} ${p.loan<=50000?'शिशु':p.loan<=500000?'किशोर':'तरुण'} श्रेणी में आती है।`,`உங்கள் தேவை ${inr(p.loan)}, ${p.loan<=50000?"சிசு":p.loan<=500000?"கிஷோர்":"தருண்"} பிரிவில் வருகிறது.`),
+ you:p=>!+p.loan?'':L(`Your need of ${inr(p.loan)} falls in the ${tr(p.loan<=50000?'Shishu':p.loan<=500000?'Kishore':'Tarun')} category.`,`आपकी ज़रूरत ${inr(p.loan)} ${p.loan<=50000?'शिशु':p.loan<=500000?'किशोर':'तरुण'} श्रेणी में आती है।`,`உங்கள் தேவை ${inr(p.loan)}, ${p.loan<=50000?"சிசு":p.loan<=500000?"கிஷோர்":"தருண்"} பிரிவில் வருகிறது.`),
  next:{en:'See matched schemes',hi:'मेल खाती योजनाएँ देखें',v:'capital'}},
 {id:'sch-pmegp',col:'scheme',title:'PMEGP subsidy',src:'KVIC, kviconline.gov.in',kw:'pmegp subsidy kvic new unit सब्सिडी अनुदान',
  en:'PMEGP gives a 15–35% subsidy on new projects (up to ₹50 lakh in manufacturing, ₹20 lakh in services). Women, SC/ST, OBC, minorities and rural applicants get the higher rate and put in only 5% themselves. Apply on kviconline.gov.in; short entrepreneurship training is part of the process.',
@@ -957,6 +961,7 @@ SITE.site=()=>{const s=SLIDES[slide];
    <div><b>${LANGS.length}</b><span>${L('languages, on every page','भाषाएँ, हर पेज पर')}</span></div></div></div>
  </section>
 
+ ${landVoice()}
  <section class="s-sec tint" id="sec-why"><div class="s-wrap">
   <div class="g-head"><p class="s-eyebrow">${L('Why Saathi','साथी क्यों')}</p>
   <h2 class="s-h2">${L('The YC model, <em>minus the gatekeeping</em>','YC जैसा मॉडल, <em>बिना दरबानी के</em>')}</h2>
@@ -1008,7 +1013,7 @@ SITE.site=()=>{const s=SLIDES[slide];
   <div class="g-ctas"><a class="pill" href="#apply">${L('Start my application','मेरा आवेदन शुरू करें')} ${ARROW}</a>${USER?'':`<a class="g-ghost" href="#login">${L('Log in','लॉग इन')}</a>`}</div></div></div></section>
  </main>`+siteFoot()};
 SITE.apply=()=>siteNav()+`<div style="background:var(--tint);min-height:80vh">${applyBody()}</div>`+siteFoot();
-function authShell(side,inner){return`<div class="auth"><div class="auth-main"><div class="row between"><a class="s-logo dark" href="#">${LOGO(34,true)}<span>Saathi<small>${L('Founder’s Edge','फ़ाउंडर्स एज')}</small></span></a>${langSel()}</div><div class="auth-form">${inner}</div><p class="note" style="text-align:center">${API?L('Your password is stored only as a scrypt hash.','आपका पासवर्ड केवल सुरक्षित हैश के रूप में रखा जाता है।'):L('Offline demo: accounts are kept only in this browser.','ऑफ़लाइन डेमो: खाते केवल इस ब्राउज़र में रहते हैं।')}</p></div>
+function authShell(side,inner){return`<div class="auth"><div class="auth-main"><div class="row between"><a class="s-logo dark" href="#">${LOGO(34,true)}<span>Saathi<small>${L('Founder’s Edge','फ़ाउंडर्स एज')}</small></span></a>${langSel()}</div><div class="auth-form">${voiceBtn()}${inner}</div><p class="note" style="text-align:center">${API?L('Your password is stored only as a scrypt hash.','आपका पासवर्ड केवल सुरक्षित हैश के रूप में रखा जाता है।'):L('Offline demo: accounts are kept only in this browser.','ऑफ़लाइन डेमो: खाते केवल इस ब्राउज़र में रहते हैं।')}</p></div>
  <aside class="auth-side" style="--img:${IMG(side.img)}"><div><p class="s-kicker">${side.k}</p><h2 class="s-h2">${side.h}</h2><ul class="ticks">${side.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></aside></div>`}
 const pwField=(auto,lab)=>`<label>${lab}<div class="pw"><input name="password" type="password" autocomplete="${auto}" ${auto==='new-password'?'data-meter':''}><button type="button" data-act="pwToggle">${L('Show','दिखाएँ')}</button></div></label>`;
 SITE.login=p=>authShell({img:'ask',k:L('Welcome back','फिर से स्वागत है'),h:L('Pick up where you left off','जहाँ छोड़ा था, वहीं से शुरू करें'),pts:sidePts(authRole(p))},
@@ -1102,17 +1107,18 @@ function splashOut(){const s=$('#splash');if(!s)return;const g=s.querySelector('
 function showActiveTab(){document.querySelectorAll('#main .subnav,#main .tabs').forEach(n=>{const a=n.querySelector('[aria-current],[aria-selected=true]');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2})}
 function render(){if(!BOOTED)return;const{r,params}=hashRoute();
  document.documentElement.lang=S.lang;document.title=S.lang==='en'?'Saathi: the accelerator for founders India overlooks':nm('Saathi');$('#boot').hidden=true;onRoute(r);
+ if(r==='voice'){voiceRender(params);return}voiceOff();
  if(V[r]&&(USER||!PUBLIC.includes(r))){if(!USER){location.replace('#login?next='+r);return}
   if(!allowed(r)){location.replace('#home');return}
   $('#site').hidden=true;$('#site').innerHTML='';$('#app').hidden=false;document.body.className='app-mode'+(isNew()&&['home','start','setup'].includes(r)?' fresh':'');
   if(!$('#lang').options.length)$('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('#lang').value=S.lang;$('#lang').setAttribute('aria-label',L('Language','भाषा','மொழி'));$('#nav').setAttribute('aria-label',L('Sections','भाग','பகுதிகள்'));$('#tag').textContent=t('tag');document.querySelector('#app .brand b').textContent=nm('Saathi');$('#topLogo').innerHTML=LOGO(34);$('#logoutBtn').textContent=L('Log out','लॉग आउट');
-  $('#topBell').innerHTML=bellBtn();
+  $('#topBell').innerHTML=bellBtn();$('#topVoice').innerHTML=role()==='entrepreneur'?voiceBtn():'';
   $('#whoTop').innerHTML=`<span class="avatar" aria-hidden="true">${esc(ini(USER.name)).toUpperCase()}</span><span>${esc(tr(USER.name))}<small>${esc(roleName())}</small></span>`;$('#whoTop').setAttribute('aria-label',L('My profile','मेरी प्रोफ़ाइल','என் சுயவிவரம்'));
   {const n=$('#nav'),h=navHTML(r);if(n._h!==h){n._h=h;n.innerHTML=h}}pageHead($('#main'),r,V[r](params));appIn(r);showActiveTab();if(!$('#nav .ink'))slideInk($('#nav'),'nav');pageMotion($('#main'),r,params);
   if($('#jr')){drawJourney();if(ro)ro.disconnect();ro=new ResizeObserver(()=>drawJourney());ro.observe($('#jr'))}
   paintChat();return}
  if((r==='login'||r==='signup')&&USER){location.replace('#'+(params.next||'home'));return}
- $('#app').hidden=true;appOn=false;$('#site').hidden=false;document.body.className='site-mode';
+ $('#app').hidden=true;appOn=false;$('#site').hidden=false;document.body.className='site-mode';$('#vfab').innerHTML=(SITE[r]||SITE.site)===SITE.site&&role()==='entrepreneur'?voiceBtn():'';setTimeout(vadWatch);
  const fn=SITE[r]||SITE.site,html=fn(params);let pub=$('#site>.pub');const kept=pub&&pageHead(pub,r,html,true);if(!kept)$('#site').innerHTML=html;pub=$('#site>.pub');if(pub){if(!kept)startHead(pub.querySelector(':scope>.pagehead'),r);mLastR=r;pageMotion(pub,r,params)}else if(fn!==SITE.site)mEnter($('#site'),r);else mLastR=r;paintChat();
  if(fn===SITE.site){paintLanding();startHero();initMotion();if(pendingScroll){const el=document.getElementById('sec-'+pendingScroll);pendingScroll=null;if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),40)}}else clearInterval(heroT);
 }
@@ -1121,14 +1127,17 @@ function closeDlg(){const d=$('#dlg');if(d.open)d.close()}
 function chatHistory(){return S.chat.filter(m=>['me','ai','llm'].includes(m.role)).slice(-6).map(m=>m.role==='me'?{role:'user',content:m.text}:{role:'assistant',content:m.role==='llm'?m.answer:((KB.find(k=>k.id===(m.ids||[])[0])||{}).en||'…')})}
 async function sendAsk(q){q=q.trim();if(!q)return;
  if(role()==='entrepreneur'&&USER){const act=await prepareAction(q);if(act){S.chat.push({role:'me',text:q},act);S.chat=S.chat.slice(-30);save();paintChat(true);return}}
- if(!API){S.chat.push({role:'me',text:q});S.qs.push(q);S.chat.push(answer(q));S.chat=S.chat.slice(-30);save();paintChat(true);return}
+ await askSaathi(q)}
+/* one question and its answer, kept in the chat. The voice version reads the answer aloud. */
+async function askSaathi(q){
+ if(!API){S.chat.push({role:'me',text:q});S.qs.push(q);const a=answer(q);S.chat.push(a);S.chat=S.chat.slice(-30);save();paintChat(true);return a}
  const history=chatHistory();const pend={role:'pending'};
  S.chat.push({role:'me',text:q},pend);S.qs.push(q);paintChat(true);
  let msg;
  try{const r=await api('ask',{question:q,history,...ctx()});delete r.retrieval;msg={role:'llm',q,...r}}
  catch(e){msg=answer(q);toast(L('Claude unavailable — answered offline','Claude उपलब्ध नहीं — ऑफ़लाइन जवाब'))}
  const i=S.chat.indexOf(pend);if(i>=0)S.chat[i]=msg;else S.chat.push(msg);
- S.chat=S.chat.slice(-30);save();paintChat(true)}
+ S.chat=S.chat.slice(-30);save();paintChat(true);return msg}
 async function run(key,fn){if(busy[key])return;busy[key]=true;render();try{await fn()}catch(e){toast(e.message||tr('Something went wrong. Please try again.'))}finally{busy[key]=false;save();render()}}
 const VIEWS_OK=['home','ask','capital','paperwork','network','mentors','grow','setup'];
 function cleanRM(ms,l){const lc=x=>x.local?{[l]:String(x.local)}:{};if(!Array.isArray(ms)||!ms.length)throw new Error(tr('Something went wrong. Please try again.'));return ms.map(m=>({en:String(m.en||''),hi:String(m.hi||''),ta:String(m.ta||''),loc:lc(m),tasks:(m.tasks||[]).map(x=>({id:String(x.id||Math.random()),en:String(x.en||''),hi:String(x.hi||''),loc:lc(x),v:VIEWS_OK.includes(x.v)?x.v:'home'}))})).filter(m=>m.tasks.length)}
@@ -1244,12 +1253,14 @@ window.addEventListener('hashchange',()=>{closeDlg();if(REC){try{REC.stop()}catc
 async function boot(){try{const h=await fetch('/api/health');if(h.ok){const j=await h.json();if(j&&j.ok)API=j}}catch(e){}
  if(API){try{USER=(await req('GET','auth/me')).user}catch(e){USER=null}}else USER=LS.get('saathi.session',null);
  if(USER)await loadUser();else{APP=LS.get('saathi.app:guest',null)||blankApp();APP.data=APP.data||{}}
- try{await loadLang(S.lang)}catch(e){S.lang='en'}await spDone;if($('#splash'))mIntroDone=true;BOOTED=true;render();splashOut();watchNames();afterBoot()}
+ try{await loadLang(S.lang)}catch(e){S.lang='en'}await spDone;if($('#splash'))mIntroDone=true;BOOTED=true;if(LS.get('saathi.voice',0)&&!location.hash)history.replaceState(null,'','#voice');render();splashOut();watchNames();afterBoot()}
 </script>
-<script src="js/logic.js?v=1"></script>
-<script src="js/community.js?v=14"></script>
-<script src="js/program.js?v=4"></script>
-<script src="js/cofounder.js?v=7"></script>
-<script src="js/tools.js?v=6"></script>
+<script src="js/logic.js?v=3"></script>
+<script src="js/community.js?v=15"></script>
+<script src="js/program.js?v=5"></script>
+<script src="js/cofounder.js?v=8"></script>
+<script src="js/interview.js?v=1"></script>
+<script src="js/voicemode.js?v=2"></script>
+<script src="js/tools.js?v=7"></script>
 </body>
 </html>

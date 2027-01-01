@@ -95,6 +95,10 @@ class WithoutKey(Base):
         self.assertTrue(r["llm_error"])
         self.assertEqual(r["reply_language"], "hi")
 
+    def test_a_new_account_with_empty_boxes_can_still_ask(self):
+        r = client.post("/api/ask", json={"question": "Mudra loan", "profile": {"age": "", "savings": "", "loan": 0}, "numbers": {"price": ""}})
+        self.assertEqual(r.status_code, 200)
+
     def test_a_handoff_is_not_shown_as_an_ai_answer(self):
         r = client.post("/api/ask", json={"question": "zzqx blorp", "lang": "en"}).json()
         self.assertTrue(r["handoff"])
@@ -248,6 +252,103 @@ class TwoSides(Base):
         for who in ("demo", "supporter"):
             c, _ = self.side(who)
             self.assertEqual(c.get("/api/feed").status_code, 200)
+
+
+class VoiceAccounts(Base):
+    def setUp(self):
+        super().setUp()
+        security._hits.clear()
+        self.addCleanup(security._hits.clear)
+        self.c = TestClient(app, base_url="http://localhost")
+
+    def join(self, phone, pictures=(1, 5, 9, 2)):
+        return self.c.post("/api/auth/voice-signup", json={"name": "Meena", "phone": phone, "pictures": list(pictures), "lang": "hi"})
+
+    def login(self, phone, pictures, ip="testclient"):
+        c = TestClient(app, base_url="http://localhost", client=(ip, 5000))
+        return c.post("/api/auth/voice-login", json={"phone": phone, "pictures": list(pictures)})
+
+    def test_phone_and_pictures_open_the_same_account(self):
+        u = self.join("+91 98765 43210").json()["user"]
+        self.assertEqual((u["phone"], u["role"], u["status"]), ("9876543210", "entrepreneur", "new"))
+        self.assertEqual(self.login("09876543210", (1, 5, 9, 2)).json()["user"]["id"], u["id"])
+        self.assertEqual(self.login("9876543210", (5, 1, 9, 2)).status_code, 401)
+        self.assertEqual(self.join("9876543210").status_code, 409)
+
+    def test_bad_numbers_and_easy_pictures_are_refused(self):
+        self.assertEqual(self.join("12345").status_code, 422)
+        self.assertEqual(self.join("9876500001", (3, 3, 3, 3)).status_code, 422)
+        self.assertEqual(self.join("9876500001", (1, 2, 3, 99)).status_code, 422)
+
+    def test_pictures_are_stored_hashed_and_do_not_open_the_email_door(self):
+        self.join("9876500002")
+        with accounts.db() as con:
+            pw = con.execute("SELECT pw FROM users WHERE email='9876500002@phone.invalid'").fetchone()["pw"]
+        self.assertTrue(pw.startswith("scrypt$"))
+        r = self.c.post("/api/auth/login", json={"email": "9876500002@phone.invalid", "password": "pictures:1-5-9-2"})
+        self.assertEqual(r.status_code, 401)
+        r = self.c.post("/api/auth/signup", json={"name": "X", "email": "9876500003@phone.invalid", "password": "long-enough-1"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_guessing_from_many_addresses_locks_the_account(self):
+        self.join("9876500004")
+        for i in range(15):
+            self.assertEqual(self.login("9876500004", (0, 0, 0, i % 12), ip=f"10.0.0.{i}").status_code, 401)
+        self.assertEqual(self.login("9876500004", (1, 5, 9, 2), ip="10.0.1.1").status_code, 429)
+
+    def test_a_contact_is_a_phone_number(self):
+        u = self.join("9876500005").json()["user"]
+        with accounts.db() as con:
+            self.assertEqual(accounts.contact_of(con, u["id"]), "+919876500005")
+
+
+class Hearing(Base):
+    def test_a_recording_becomes_text_and_is_not_kept(self):
+        sent = []
+
+        def post(url, **kw):
+            sent.append((url, kw))
+            return SimpleNamespace(status_code=200, text="", json=lambda: {"text": " अचार बेचती हूँ "})
+
+        with mock.patch.object(config, "ELEVEN_KEY", "test-voice-key"), mock.patch.object(voice.httpx, "post", post):
+            r = client.post("/api/hear?lang=hi", content=b"x" * 200_000, headers={"content-type": "audio/webm;codecs=opus"})
+            self.assertEqual((r.status_code, r.json()), (200, {"text": "अचार बेचती हूँ"}))
+            self.assertEqual((sent[0][1]["data"]["language_code"], sent[0][1]["data"]["model_id"]), ("hi", "scribe_v3"))
+            self.assertEqual(client.post("/api/hear?lang=hi", content=b"x" * 5000, headers={"content-type": "text/html"}).status_code, 503)
+            self.assertEqual(client.post("/api/hear?lang=xx", content=b"x" * 5000, headers={"content-type": "audio/webm"}).status_code, 422)
+            self.assertEqual(client.post("/api/hear", content=b"x" * 3_000_000, headers={"content-type": "audio/webm"}).status_code, 413)
+        self.assertEqual(len(sent), 1)
+
+    def test_without_a_key_it_says_so(self):
+        with mock.patch.object(config, "ELEVEN_KEY", ""):
+            self.assertEqual(client.post("/api/hear", content=b"x" * 5000, headers={"content-type": "audio/webm"}).status_code, 503)
+
+
+class MockInterview(Base):
+    TURN = {"q": "What do you sell?", "a": "Mango pickle, 180 rupees a jar"}
+
+    def test_it_asks_in_the_chosen_language_and_knows_the_business(self):
+        stub = self.use(lambda kw: {"reply": "", "question": "आप क्या बेचते हैं?"})
+        r = client.post("/api/interview", json={"who": "bank", "lang": "hi", "profile": {"bizName": "Asha Tiffin", "income": "low"}, "turns": [self.TURN]})
+        self.assertEqual(r.json(), {"reply": "", "question": "आप क्या बेचते हैं?", "done": False})
+        sent = stub.sent[0]
+        self.assertIn("Hindi", sent["system"])
+        self.assertIn("loan officer", sent["system"])
+        self.assertIn("Asha Tiffin", sent["messages"][0]["content"])
+        self.assertIn("180 rupees", sent["messages"][0]["content"])
+
+    def test_it_ends(self):
+        stub = self.use(lambda kw: {})
+        r = client.post("/api/interview", json={"turns": [self.TURN] * 7})
+        self.assertTrue(r.json()["done"])
+        self.assertEqual(stub.sent, [])
+        self.assertEqual(client.post("/api/interview", json={"turns": [self.TURN] * 8}).status_code, 422)
+
+    def test_feedback_needs_an_answer_and_points_at_a_real_question(self):
+        self.use(lambda kw: {"good": list("abcd"), "improve": ["x"], "better": "y", "better_for": 9})
+        self.assertEqual(client.post("/api/interview/review", json={"turns": []}).status_code, 422)
+        r = client.post("/api/interview/review", json={"turns": [self.TURN]}).json()
+        self.assertEqual((len(r["good"]), r["better"], r["better_for"]), (3, "", 0))
 
 
 class WithStubbedClaude(Base):

@@ -14,7 +14,7 @@ from typing import Literal
 from fastapi import APIRouter, Cookie, HTTPException
 from pydantic import BaseModel, Field
 
-from .accounts import DEMO_USERS, _app_row, _save_app, current_user, db, note_visit
+from .accounts import DEMO_USERS, _app_row, _save_app, contact_of, current_user, db, note_visit
 from .application import blind_view
 from .domain import RELATED, SECTORS, STAGES, classify
 from .llm import LLMUnavailable, llm
@@ -247,7 +247,7 @@ def _fund_view(con, f, me=None) -> dict:
              "received": bool(x["received"]), "created": x["created"]}
         if mine or (me is not None and me["id"] == x["user_id"]):  # a pledge opens contact between the two people in it
             other = x["user_id"] if mine else f["user_id"]
-            r["contact"] = con.execute("SELECT email FROM users WHERE id=?", (other,)).fetchone()["email"]
+            r["contact"] = contact_of(con, other)
         rows.append(r)
     tr = track(con, f["user_id"], "entrepreneur")
     return {"id": f["id"], "title": f["title"], "story": f["story"], "use": f["use"], "kind": f["kind"], "goal": f["goal"],
@@ -507,7 +507,7 @@ def my_intros(saathi_session: str | None = Cookie(None)):
             other = r["sup_id"] if r["ent_id"] == u["id"] else r["ent_id"]
             d = display(con, other)
             if r["status"] == "accepted":
-                d["contact"] = con.execute("SELECT email FROM users WHERE id=?", (other,)).fetchone()["email"]
+                d["contact"] = contact_of(con, other)
             out.append({"id": r["id"], "status": r["status"], "score": r["score"], "note": r["note"], "incoming": incoming, "other": d})
     return {"items": out}
 

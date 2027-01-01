@@ -1,13 +1,18 @@
 """Request bodies. Field names match the frontend's state so it can post its objects as-is."""
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Lang = Literal["en", "hi", "ta", "te", "kn", "mr", "gu"]
 View = Literal["home", "ask", "capital", "paperwork", "network", "mentors", "grow", "setup"]
 
 
 SAFE = ConfigDict(extra="ignore", str_max_length=8000, allow_inf_nan=False)  # nothing unbounded reaches the model
+
+
+def _blank(cls, v, info):
+    """A number the person has not filled in yet arrives as "". It counts as not given, never as an error."""
+    return cls.model_fields[info.field_name].default if v in ("", None) else v
 
 
 class Profile(BaseModel):
@@ -39,6 +44,8 @@ class Profile(BaseModel):
     savings: int = 0
     monthlySales: int = 0
 
+    _unfilled = field_validator("age", "loan", "turnover", "invest", "hours", "savings", "monthlySales", mode="before")(classmethod(_blank))
+
 
 class Numbers(BaseModel):
     model_config = SAFE
@@ -50,6 +57,8 @@ class Numbers(BaseModel):
     reach: float = 0
     rate: float = 0
     freq: float = 0
+
+    _unfilled = field_validator("*", mode="before")(classmethod(_blank))
 
 
 class Turn(BaseModel):

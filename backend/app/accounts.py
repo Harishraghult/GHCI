@@ -33,6 +33,11 @@ PROFILE_KEYS = ("name", "bizName", "track", "idea", "vision", "sector", "state",
                 "pwd", "firstgen", "boost", "age", "loan", "turnover", "invest", "skills", "needs", "hours", "langs", "stage",
                 "org", "about", "offers", "sectors", "stages", "min", "max", "supType",
                 "problem", "savings", "monthlySales")
+# People who use the voice version have a phone number and four pictures instead of an email and a password. Their row
+# keeps an address nobody can own (".invalid" is reserved), so one table and one session system serve both.
+PHONE_END = "@phone.invalid"
+PHONE_RE = re.compile(r"^[6-9]\d{9}$")
+PICTURES = 12
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_SESSIONS = 10
 VISIT_GAP = 30 * 60  # seconds away before coming back counts as another visit
@@ -140,7 +145,17 @@ def current_user(token: str | None) -> sqlite3.Row:
 def _public(u: sqlite3.Row) -> dict:
     return {"name": u["name"], "email": u["email"], "lang": u["lang"], "demo": u["email"] in DEMO_USERS,
             "role": u["role"], "id": u["id"], "status": "new" if not u["onboarded"] and u["role"] != "admin" else "returning",
-            "visits": u["visits"], "prevVisit": u["prev_visit"]}
+            "visits": u["visits"], "prevVisit": u["prev_visit"], "phone": phone_of(u["email"])}
+
+
+def phone_of(email: str) -> str:
+    return email[:-len(PHONE_END)] if email.endswith(PHONE_END) else ""
+
+
+def contact_of(con, uid: int) -> str:
+    """How to reach someone once both sides agreed: an email address, or a phone number for voice accounts."""
+    email = con.execute("SELECT email FROM users WHERE id=?", (uid,)).fetchone()["email"]
+    return f"+91{phone_of(email)}" if phone_of(email) else email
 
 
 def note_visit(uid: int, login: bool = False) -> sqlite3.Row:
@@ -203,7 +218,7 @@ class LoginBody(BaseModel):
 @router.post("/auth/signup")
 def signup(body: SignupBody, request: Request, resp: Response):
     email = body.email.strip().lower()
-    if not EMAIL_RE.match(email):
+    if not EMAIL_RE.match(email) or email.endswith(".invalid"):
         raise HTTPException(422, "Enter a valid email address.")
     if _too_easy(body.password, email, body.name):
         raise HTTPException(422, "That password is too easy to guess. Choose another.")
@@ -231,6 +246,8 @@ def login(body: LoginBody, request: Request, resp: Response):
         raise HTTPException(429, "Too many attempts. Wait 15 minutes and try again.")
     with db() as con:
         row = con.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+    if phone_of(email):
+        row = None  # picture accounts have their own door, with stricter limits
     if email in DEMO_USERS and not (config.DEMO and (config.DEMO_REMOTE or security.is_local(request))):
         row = None  # the demo passwords are public, so they only open the door on this computer
     _NO_USER_HASH = _NO_USER_HASH or hash_pw(secrets.token_hex(16))
@@ -241,6 +258,74 @@ def login(body: LoginBody, request: Request, resp: Response):
         security.record("login failed", ip, email)
         raise HTTPException(401, "That email and password don't match.")
     security.forget(key)
+    _start_session(request, resp, row["id"])
+    return {"user": _public(note_visit(row["id"], login=True))}
+
+
+class VoiceSignup(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    phone: str = Field(max_length=20)
+    pictures: list[int] = Field(min_length=4, max_length=4)
+    lang: str = "en"
+
+
+class VoiceLogin(BaseModel):
+    phone: str = Field(max_length=20)
+    pictures: list[int] = Field(min_length=4, max_length=4)
+
+
+def _phone(raw: str) -> str:
+    """Ten digits, with or without +91 or a leading 0."""
+    d = re.sub(r"\D", "", raw)
+    d = d[2:] if len(d) == 12 and d.startswith("91") else d[1:] if len(d) == 11 and d.startswith("0") else d
+    if not PHONE_RE.match(d):
+        raise HTTPException(422, "That is not a 10-digit mobile number.")
+    return d
+
+
+def _secret(pictures: list[int]) -> str:
+    if any(not 0 <= p < PICTURES for p in pictures):
+        raise HTTPException(422, "Choose four pictures.")
+    return "pictures:" + "-".join(map(str, pictures))
+
+
+@router.post("/auth/voice-signup")
+def voice_signup(body: VoiceSignup, request: Request, resp: Response):
+    """An account for someone who does not read or write. Always an entrepreneur."""
+    phone, secret = _phone(body.phone), _secret(body.pictures)
+    if len(set(body.pictures)) < 3:
+        raise HTTPException(422, "Those pictures are too easy to guess. Choose different pictures.")
+    with db() as con:
+        if con.execute("SELECT 1 FROM users WHERE email=?", (phone + PHONE_END,)).fetchone():
+            raise HTTPException(409, "This phone number already has an account. Log in instead.")
+        uid = con.execute("INSERT INTO users(email,name,pw,lang,role,created) VALUES(?,?,?,?,'entrepreneur',?)",
+                          (phone + PHONE_END, body.name.strip() or "Friend", hash_pw(secret),
+                           body.lang if re.fullmatch(r"[a-z]{2}", body.lang) else "en", time.time())).lastrowid
+    _start_session(request, resp, uid)
+    return {"user": _public(note_visit(uid, login=True))}
+
+
+@router.post("/auth/voice-login")
+def voice_login(body: VoiceLogin, request: Request, resp: Response):
+    """Four pictures are far easier to guess than a password, so wrong tries are also counted for the whole account,
+    whichever address they come from: 15 a day, out of 20,736 combinations."""
+    global _NO_USER_HASH
+    phone, secret, ip = _phone(body.phone), _secret(body.pictures), security.client_ip(request)
+    checks = ((f"login|{phone}|{ip}", 5, 900), (f"login|{ip}", 20, 900), (f"login|{phone}", 15, 86400))
+    if any(security.limited(*c, count=False) for c in checks):
+        security.record("login locked", ip, "phone ending " + phone[-3:])
+        today = security.limited(*checks[2], count=False)
+        raise HTTPException(429, "Too many wrong tries today. Try again tomorrow." if today else
+                            "Too many attempts. Wait 15 minutes and try again.")
+    with db() as con:
+        row = con.execute("SELECT * FROM users WHERE email=?", (phone + PHONE_END,)).fetchone()
+    _NO_USER_HASH = _NO_USER_HASH or hash_pw(secrets.token_hex(16))
+    if not check_pw(secret, row["pw"] if row else _NO_USER_HASH) or not row:
+        for c in checks:
+            security.limited(*c)
+        security.record("login failed", ip, "phone ending " + phone[-3:])
+        raise HTTPException(401, "That phone number and those pictures don't match.")
+    security.forget(checks[0][0])
     _start_session(request, resp, row["id"])
     return {"user": _public(note_visit(row["id"], login=True))}
 

@@ -37,6 +37,7 @@ DOCS = os.getenv("SAATHI_DOCS", "0") == "1"
 ELEVEN_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
 ELEVEN_VOICE = os.getenv("ELEVENLABS_VOICE_ID", "").strip() or "JBFqnCBsd6RMkjVDRZzb"
 ELEVEN_MODEL = os.getenv("ELEVENLABS_MODEL", "").strip() or "eleven_v3"
+ELEVEN_HEAR_MODEL = os.getenv("ELEVENLABS_HEAR_MODEL", "").strip() or "scribe_v3"
 VOICE_PER_DAY = int(os.getenv("SAATHI_VOICE_PER_DAY", "300"))
 AI_PER_DAY = int(os.getenv("SAATHI_AI_PER_DAY", "1000"))
 SIGNUPS_PER_HOUR = int(os.getenv("SAATHI_SIGNUPS_PER_HOUR", "10"))

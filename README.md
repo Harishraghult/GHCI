@@ -40,7 +40,22 @@ On Windows you can also double-click `start.bat` after the first install.
 - **Actions in chat:** invoice, price, stock, customer message and reminder, always previewed and confirmed before saving.
 - **Sources:** scheme and registration cards say when the official link was last opened. The rules themselves are not re-verified. Update `CHECKED` and `LINK_DOWN` in `frontend/js/cofounder.js` after checking again.
 
-Tests:
+## Voice version, for people who do not read or write
+
+Open `#voice`, or tap **Listen and speak** on the front page, in the log-in box, or in an entrepreneur's top bar. Every screen is read aloud and shows large pictures. People answer by speaking, tapping a picture or using the number pad.
+
+- **Account:** a phone number and four pictures, in place of an email and password. The pictures are stored as a scrypt hash. Five wrong tries lock the account for a while.
+- **Covers:** business questions, money in and out, scheme matches, orders, asking Saathi, asking a person, and the mock interview. Amounts are read back for a yes or no before saving.
+- **Voices:** uses the phone's own voice and speech recognition where it has them. With `ELEVENLABS_API_KEY` set, the server speaks all seven languages and turns recordings into text. Recordings go to ElevenLabs for this and Saathi does not keep them.
+- **Nothing to say:** if someone says "nothing to do" or "wait", or stays silent, Saathi says "It's okay, I'll wait for your command". It keeps listening for a minute, then rests until the round button is tapped.
+- **Front page:** a section promotes the voice version and can be played aloud.
+- **Limits:** entrepreneurs only. Phone numbers are not checked by SMS, and forgotten pictures cannot be reset in the app.
+
+## Mock interview
+
+Open `#mock`, or find it under More. Choose a bank officer, an investor or a program panel, then type or speak. The interviewer asks up to seven questions, follows up on vague answers, and ends with feedback. Claude plays the interviewer when a key is set; otherwise built-in questions are used, and the page says which. The answer count is calculated in code, and the interviewer never promises approval.
+
+## Tests
 
 ```powershell
 node --test tests/                                   # rules that read answers and chat requests
@@ -76,7 +91,7 @@ Saathi works like an accelerator (think Y Combinator), minus its usual gaps:
 | Open messaging between strangers | Ranked matches, intro-note requests, contact unlocked only with consent |
 
 - **Pages:** `#` landing page · `#login` · `#signup` · `#apply` (works before signing up; the draft is kept) · fundraisers, forum and impact are public · other dashboard pages need an account.
-- **Accounts:** stored in `backend/data/saathi.db` (SQLite, gitignored). Passwords are scrypt hashes; sessions are httpOnly cookies; 5 failed logins in 15 minutes locks that email for a while.
+- **Accounts:** stored in `backend/data/saathi.db` (SQLite, gitignored). Passwords are scrypt hashes; sessions are httpOnly cookies; 5 failed logins in 15 minutes locks that email for a while. Voice accounts use a phone number and four pictures, with a daily limit on wrong tries as well.
 - **Application scoring:** the published rubric in `backend/app/application.py`. Claude writes the feedback and per-answer coaching when credentials are set; otherwise rule-based feedback is used.
 - **Without the server** (opening `frontend/index.html` directly), accounts and applications are kept in that browser only.
 
@@ -116,18 +131,25 @@ saathi/
 ├── frontend/js/community.js   Roles, navigation, chat button, matching, fundraisers, forum, impact, review desk
 ├── frontend/js/program.js     12-week program, interview practice, Demo Day
 ├── frontend/js/tools.js       Pressure-test extras, plan and pitch, paperwork dates, shop, orders, credit book
+├── frontend/js/cofounder.js   First questions, pressure-test, grant application, actions in chat
+├── frontend/js/interview.js   Mock interview
+├── frontend/js/voicemode.js   Voice version: speaking, listening and its picture screens
+├── frontend/js/logic.js       Reads spoken amounts, places, yes/no and phone numbers in seven languages
 ├── frontend/js/lang.js        Language loader: picks the file, translates text, writes sample names in the reader's script
 ├── frontend/js/i18n.js        Hindi and Tamil dictionaries
 ├── frontend/js/lang/          One file per language, loaded when chosen
 ├── frontend/js/terms.js       Business words in six Indian languages -> English search words (also used by the backend)
 ├── frontend/css/saathi.css    Styles (palette #164A41 · #4D774E · #9DC88D · #F1B24A · #FFFFFF)
 ├── frontend/css/app.css       Signed-in side: logo intro, floating menu, page headers, reveals
+├── frontend/css/voice.css     Voice version and mock interview
 └── backend/
     ├── app/
     │   ├── main.py            FastAPI routes; also serves the frontend
     │   ├── accounts.py        Sign-up, login, sessions, saved state, application endpoints
     │   ├── community.py       Verification, fundraisers, matching, introductions, forum, notifications, impact, admin
     │   ├── program.py         Weekly check-ins, founder groups, Demo Day, shops and orders
+    │   ├── interview.py       Mock interviewer: next question and feedback
+    │   ├── voice.py           ElevenLabs speech and listening
     │   ├── seed.py            Fictional sample community for the demo
     │   ├── application.py     Application rubric, blind view, feedback and answer coaching
     │   ├── orchestrator.py    LangGraph: route → retrieve → specialist agent → guard (or human handoff)

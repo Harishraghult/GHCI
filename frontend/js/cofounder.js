@@ -22,6 +22,16 @@ function phoneSpeak(text) {
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (err) { toast(tr('Read-aloud is not available here')); }
 }
+/* one saved clip for each sentence and language, shared by the Listen buttons and the voice version */
+async function clipOf(text, lang) {
+  const key = lang + '|' + text;
+  if (!CLIPS.has(key)) {
+    const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, 1500), lang }) });
+    if (!r.ok) throw new Error('voice ' + r.status);
+    CLIPS.set(key, URL.createObjectURL(await r.blob()));
+  }
+  return CLIPS.get(key);
+}
 async function speakText(text) {
   const key = S.lang + '|' + text, again = playing === key;
   stopSpeaking();
@@ -29,18 +39,12 @@ async function speakText(text) {
   if (!API || !API.voice) { phoneSpeak(text); return; }
   playing = key;
   if (!CLIPS.has(key)) { player.src = silent || (silent = SILENT()); player.play().catch(() => {}); }
-  try {
-    if (!CLIPS.has(key)) {
-      const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, 1500), lang: S.lang }) });
-      if (!r.ok) throw new Error('voice ' + r.status);
-      CLIPS.set(key, URL.createObjectURL(await r.blob()));
-    }
-  } catch (e) { if (playing === key) { playing = ''; phoneSpeak(text); } return; }
+  try { await clipOf(text, S.lang); } catch (e) { if (playing === key) { playing = ''; phoneSpeak(text); } return; }
   if (playing !== key) return;
   player.src = CLIPS.get(key);
   player.play().catch(() => { playing = ''; toast(L('Tap Listen once more.', 'सुनें को एक बार फिर दबाएँ।')); });
 }
-player.addEventListener('ended', () => { if (player.src !== silent) playing = ''; });
+player.addEventListener('ended', () => { if (player.src !== silent && !playing.startsWith('say|')) playing = ''; });
 addEventListener('hashchange', stopSpeaking);
 
 /* ================= new and returning people ================= */
@@ -150,7 +154,7 @@ function startTalk(path) {
 /* what was understood from the answers, shown for correction before anything is saved */
 function understood() {
   const a = IV().a, loc = LG.parseLocation(a.location || '');
-  return { idea: (a.business || '').trim(), sector: LG.parseSector(a.business || '') || P().sector || '', city: loc.city, state: loc.state || (STATES.includes(P().state) ? P().state : ''), area: loc.area,
+  return { idea: (a.business || '').trim(), sector: LG.parseSector(a.business || '') || a.sector || P().sector || '', city: loc.city, state: stateOf(a.location || '') || a.state || (STATES.includes(P().state) ? P().state : ''), area: loc.area,
     stage: a.stage || 'idea', savings: LG.parseAmount(a.money || ''), monthlySales: LG.parseAmount(a.sales || ''), problem: (a.problem || '').trim() };
 }
 
@@ -193,7 +197,8 @@ function confirmHTML() {
   <div class="row between"><button class="btn ghost" data-co="step" data-d="-1">${L('Back', 'पीछे')}</button><button class="btn alt" data-co="confirm">${L('Yes, save this', 'हाँ, सहेजें')}</button></div></section>`;
 }
 
-function saveTalk() {
+/* stay: save without opening the next page (the voice version goes its own way) */
+function saveTalk(stay) {
   const u = IV().fix, p = S.p, path = IV().path;
   for (const k of ['idea', 'sector', 'city', 'state', 'problem']) if (u[k]) p[k] = u[k];
   if (u.area) p.area = u.area;
@@ -210,6 +215,7 @@ function saveTalk() {
   if (p.idea) S.done.oneline = 1; /* they have just said it, so it is not their next step again */
   delete S.iv.fix; S.sel = null; S.customRM = null; save();
   finishSetup();
+  if (stay) return;
   toast(L('Saved. Saathi will use this everywhere.', 'सहेज लिया। साथी हर जगह इसी का उपयोग करेगा।'));
   if (path === 'idea') { S.tab.ask = 'test'; location.hash = 'ask'; } else { S.tab.grow = 'pricing'; location.hash = 'grow'; }
 }

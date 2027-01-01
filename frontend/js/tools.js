@@ -186,12 +186,14 @@ V.grow=()=>{const n=C.shop&&C.shop.orders?C.shop.orders.filter(x=>x.status==='ne
  ({orders:ordersHTML,pricing:pricingHTML,inventory:invHTML,store:storeHTML,credit:creditHTML,msgs:msgsHTML}[S.tab.grow]||pricingHTML)()};
 SUB.grow=()=>L('Run my shop','मेरी दुकान चलाएँ','என் கடையை நடத்து');
 
+/* changes an order on the server and keeps the stock here in step; also used by the voice version */
+const setOrder=async(id,status)=>{const r=await req('POST','orders/'+id,{status});if(r.move)for(const x of r.items){const i=S.inv.find(z=>z.n===x.n);if(i)i.q=Math.max(0,i.q+r.move*x.q)}save();return r};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const d=a.dataset;
  const go={docKind:()=>{S.qa.doc=d.k;save();render()},openDoc:()=>{S.qa.doc=d.k;S.tab.ask='plan';save();location.hash='ask'},printDoc,
  useProof:()=>{const q=S.proof;S.numbers.rate=Math.round(100*q.paid/q.asked);save();render()},
  invAdd:()=>{S.inv.push({n:'',q:0,r:5,p:0});save();render();const x=document.querySelectorAll('.invr .nm');x[x.length-1].focus()},invDel:()=>{S.inv.splice(+d.i,1);save();render()},
  shopOpen:()=>act(()=>req('PUT','shop',shopBody(!!d.on)),d.on?L('Your shop is open','आपकी दुकान खुल गई','உங்கள் கடை திறந்துள்ளது'):L('Your shop is closed','आपकी दुकान बंद है','உங்கள் கடை மூடியுள்ளது'),'shop').then(()=>{if(d.on){setTask('storefront',true);coins(a,16)}}).catch(()=>{}),
- ord:()=>act(()=>req('POST','orders/'+d.id,{status:d.s}),'').then(r=>{if(r.move)for(const x of r.items){const i=S.inv.find(z=>z.n===x.n);if(i)i.q=Math.max(0,i.q+r.move*x.q)}
+ ord:()=>act(()=>setOrder(d.id,d.s),'').then(r=>{
   if(d.s==='done'){S.ledger.push({d:today(),t:'Order: '+r.name,a:r.total});setTask('ledger',true);coins(a,16);toast(L('Added to ledger','बही में जोड़ा'))}save();load('shop')}).catch(()=>{}),
  cart:()=>{const s=SHOP[d.id],c=CART[d.id],i=+d.i;keepForm(s);c[i]=Math.min(s.items[i].q,Math.max(0,(c[i]||0)+ +d.d));const y=scrollY;render();scrollTo(0,y)},
  shopAgain:()=>{delete SHOP[d.id];delete CART[d.id];render()},

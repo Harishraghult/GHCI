@@ -19,6 +19,7 @@ from . import accounts, config
 log = logging.getLogger("saathi.security")
 LOCAL = ("127.0.0.1", "::1", "localhost")
 KEEP_BACKUPS = 7
+MAX_RECORDING = 2_500_000  # about a minute of speech, even as plain sound
 
 TOO_MANY = "Too many requests. Wait a few minutes and try again."
 BLOCKED = "That request was blocked."
@@ -60,7 +61,7 @@ def is_local(request: Request) -> bool:
 
 # Every call here can spend money on the Claude API.
 AI_PATHS = re.compile(r"^/api/(ask|action|plan|pressure-test|roadmap|mentor-brief|translate|matches/why|application/coach|"
-                      r"application/submit|admin/help/\d+/draft)$")
+                      r"application/submit|interview|interview/review|admin/help/\d+/draft)$")
 
 
 def _over_limit(request: Request) -> bool:
@@ -73,13 +74,18 @@ def _over_limit(request: Request) -> bool:
         return False
     if limited(f"write|{ip}", 120, 60):
         return True
-    if path == "/api/auth/signup" and limited(f"signup|{ip}", config.SIGNUPS_PER_HOUR, 3600):
+    if path in ("/api/auth/signup", "/api/auth/voice-signup") and limited(f"signup|{ip}", config.SIGNUPS_PER_HOUR, 3600):
         return True
-    if path == "/api/speak":  # spends ElevenLabs credit
-        return limited(f"voice|{ip}", 40, 600) or limited("voice|everyone", config.VOICE_PER_DAY, 86400)
+    if path == "/api/hear":  # spends ElevenLabs credit
+        return limited(f"hear|{ip}", 60, 600) or limited("hear|everyone", config.VOICE_PER_DAY, 86400)
     if AI_PATHS.match(path):
         return limited(f"ai|{ip}", 30, 600) or limited("ai|everyone", config.AI_PER_DAY, 86400)
     return False
+
+
+def voice_spent(request: Request) -> bool:
+    """A new read-aloud clip spends ElevenLabs credit. The voice version speaks often, so a person gets 80 in 10 minutes."""
+    return limited(f"voice|{client_ip(request)}", 80, 600) or limited("voice|everyone", config.VOICE_PER_DAY, 86400)
 
 
 # ---------- cross-site requests ----------
@@ -186,7 +192,7 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
             return await self.app(scope, receive, send)
-        most = accounts.MAX_STATE_BYTES + 1024 if scope["path"] == "/api/state" else 128_000
+        most = {"/api/state": accounts.MAX_STATE_BYTES + 1024, "/api/hear": MAX_RECORDING}.get(scope["path"], 128_000)
         body, more = bytearray(), True
         while more:
             message = await receive()
