@@ -2029,6 +2029,8 @@ addLang('te',{s:{
 "Stop the sound":"శబ్దం ఆపండి",
 "Hear what it does":"ఇది ఏం చేస్తుందో వినండి",
 "Namaste. I am Saathi. You do not have to read or write. I speak, and you listen. You answer by speaking, or by tapping a picture. I can write down your money, tell you about government schemes, and answer your questions. It is free. To start, tap the big yellow button with the speaker on it.":"నమస్తే. నేను సాథి. మీరు చదవాల్సిన, రాయాల్సిన అవసరం లేదు. నేను మాట్లాడతాను, మీరు వినండి. మాట్లాడి గానీ, బొమ్మ నొక్కి గానీ జవాబివ్వండి. మీ డబ్బు లెక్క రాస్తాను, ప్రభుత్వ పథకాల గురించి చెబుతాను, మీ ప్రశ్నలకు జవాబిస్తాను. ఇది ఉచితం. మొదలుపెట్టడానికి స్పీకర్ బొమ్మ ఉన్న పెద్ద పసుపు బటన్ నొక్కండి.",
+"Voice assistance":"వాయిస్ సహాయం",
+"Voice assistance: use Saathi without reading":"వాయిస్ సహాయం: చదవకుండా సాథిని వాడండి",
 "Filter":"ఫిల్టర్",
 "Sort by":"క్రమం",
 "No replies yet":"ఇంకా జవాబు లేనివి",

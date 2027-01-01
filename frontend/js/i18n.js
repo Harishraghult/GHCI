@@ -1949,7 +1949,9 @@ const TA={
 "Stop the sound":"ஒலியை நிறுத்து",
 "Hear what it does":"இது என்ன செய்யும் என்று கேளுங்கள்",
 "Nothing to say yet? That is okay, it waits.":"இப்போது சொல்ல எதுவும் இல்லையா? பரவாயில்லை, இது காத்திருக்கும்.",
-"Namaste. I am Saathi. You do not have to read or write. I speak, and you listen. You answer by speaking, or by tapping a picture. I can write down your money, tell you about government schemes, and answer your questions. It is free. To start, tap the big yellow button with the speaker on it.":"வணக்கம். நான் சாத்தி. நீங்கள் படிக்கவோ எழுதவோ வேண்டியதில்லை. நான் பேசுகிறேன், நீங்கள் கேளுங்கள். பேசியோ, படத்தைத் தொட்டோ பதில் சொல்லுங்கள். உங்கள் பணக் கணக்கை எழுதி வைப்பேன், அரசுத் திட்டங்களைச் சொல்வேன், உங்கள் கேள்விகளுக்குப் பதில் சொல்வேன். இது இலவசம். தொடங்க, ஒலிபெருக்கி படம் உள்ள பெரிய மஞ்சள் பொத்தானைத் தொடுங்கள்."
+"Namaste. I am Saathi. You do not have to read or write. I speak, and you listen. You answer by speaking, or by tapping a picture. I can write down your money, tell you about government schemes, and answer your questions. It is free. To start, tap the big yellow button with the speaker on it.":"வணக்கம். நான் சாத்தி. நீங்கள் படிக்கவோ எழுதவோ வேண்டியதில்லை. நான் பேசுகிறேன், நீங்கள் கேளுங்கள். பேசியோ, படத்தைத் தொட்டோ பதில் சொல்லுங்கள். உங்கள் பணக் கணக்கை எழுதி வைப்பேன், அரசுத் திட்டங்களைச் சொல்வேன், உங்கள் கேள்விகளுக்குப் பதில் சொல்வேன். இது இலவசம். தொடங்க, ஒலிபெருக்கி படம் உள்ள பெரிய மஞ்சள் பொத்தானைத் தொடுங்கள்.",
+"Voice assistance":"குரல் உதவி",
+"Voice assistance: use Saathi without reading":"குரல் உதவி: படிக்காமல் சாத்தியைப் பயன்படுத்துங்கள்"
 };
 const EN={
 "घर से टिफ़िन शुरू करना है, पहला कदम क्या हो?":"I want to start a tiffin service from home. What is the first step?",

@@ -40,15 +40,15 @@ On Windows you can also double-click `start.bat` after the first install.
 - **Actions in chat:** invoice, price, stock, customer message and reminder, always previewed and confirmed before saving.
 - **Sources:** scheme and registration cards say when the official link was last opened. The rules themselves are not re-verified. Update `CHECKED` and `LINK_DOWN` in `frontend/js/cofounder.js` after checking again.
 
-## Voice version, for people who do not read or write
+## Voice assistance, for people who do not read or write
 
-Open `#voice`, or tap **Listen and speak** on the front page, in the log-in box, or in an entrepreneur's top bar. Every screen is read aloud and shows large pictures. People answer by speaking, tapping a picture or using the number pad.
+Open `#voice`, or tap **Voice assistance** on the front page, in the log-in box, or in an entrepreneur's top bar. Every screen is read aloud and shows large pictures. People answer by speaking, tapping a picture or using the number pad.
 
 - **Account:** a phone number and four pictures, in place of an email and password. The pictures are stored as a scrypt hash. Five wrong tries lock the account for a while.
 - **Covers:** business questions, money in and out, scheme matches, orders, asking Saathi, asking a person, and the mock interview. Amounts are read back for a yes or no before saving.
 - **Voices:** uses the phone's own voice and speech recognition where it has them. With `ELEVENLABS_API_KEY` set, the server speaks all seven languages and turns recordings into text. Recordings go to ElevenLabs for this and Saathi does not keep them.
 - **Nothing to say:** if someone says "nothing to do" or "wait", or stays silent, Saathi says "It's okay, I'll wait for your command". It keeps listening for a minute, then rests until the round button is tapped.
-- **Front page:** a section promotes the voice version and can be played aloud.
+- **Front page:** a section promotes voice assistance and can be played aloud.
 - **Limits:** entrepreneurs only. Phone numbers are not checked by SMS, and forgotten pictures cannot be reset in the app.
 
 ## Mock interview
@@ -133,7 +133,7 @@ saathi/
 ├── frontend/js/tools.js       Pressure-test extras, plan and pitch, paperwork dates, shop, orders, credit book
 ├── frontend/js/cofounder.js   First questions, pressure-test, grant application, actions in chat
 ├── frontend/js/interview.js   Mock interview
-├── frontend/js/voicemode.js   Voice version: speaking, listening and its picture screens
+├── frontend/js/voicemode.js   Voice assistance: speaking, listening and its picture screens
 ├── frontend/js/logic.js       Reads spoken amounts, places, yes/no and phone numbers in seven languages
 ├── frontend/js/lang.js        Language loader: picks the file, translates text, writes sample names in the reader's script
 ├── frontend/js/i18n.js        Hindi and Tamil dictionaries
@@ -141,7 +141,7 @@ saathi/
 ├── frontend/js/terms.js       Business words in six Indian languages -> English search words (also used by the backend)
 ├── frontend/css/saathi.css    Styles (palette #164A41 · #4D774E · #9DC88D · #F1B24A · #FFFFFF)
 ├── frontend/css/app.css       Signed-in side: logo intro, floating menu, page headers, reveals
-├── frontend/css/voice.css     Voice version and mock interview
+├── frontend/css/voice.css     Voice assistance and mock interview
 └── backend/
     ├── app/
     │   ├── main.py            FastAPI routes; also serves the frontend

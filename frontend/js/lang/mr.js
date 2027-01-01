@@ -2029,6 +2029,8 @@ addLang('mr',{s:{
 "Stop the sound":"आवाज थांबवा",
 "Hear what it does":"हे काय करते ते ऐका",
 "Namaste. I am Saathi. You do not have to read or write. I speak, and you listen. You answer by speaking, or by tapping a picture. I can write down your money, tell you about government schemes, and answer your questions. It is free. To start, tap the big yellow button with the speaker on it.":"नमस्कार. मी साथी. तुम्हाला वाचायची किंवा लिहायची गरज नाही. मी बोलतो, तुम्ही ऐका. बोलून किंवा चित्र दाबून उत्तर द्या. मी तुमच्या पैशांचा हिशोब लिहितो, सरकारी योजना सांगतो आणि तुमच्या प्रश्नांची उत्तरे देतो. हे मोफत आहे. सुरू करण्यासाठी स्पीकरचे चित्र असलेले मोठे पिवळे बटण दाबा.",
+"Voice assistance":"आवाजी मदत",
+"Voice assistance: use Saathi without reading":"आवाजी मदत: न वाचता साथी वापरा",
 "Filter":"फिल्टर",
 "Sort by":"क्रम",
 "No replies yet":"अजून उत्तर नसलेल्या",

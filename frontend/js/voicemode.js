@@ -525,14 +525,14 @@ document.addEventListener('submit', e => { if (e.target.matches('.vm-type')) { e
 
 /* ================= ways in ================= */
 const earIcon = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VI.again}</svg>`;
-const voiceBtn = () => `<button class="vfab" data-voice aria-label="${L('Listen and speak: Saathi without reading', 'सुनें और बोलें: बिना पढ़े साथी')}">${earIcon}<span>${L('Listen and speak', 'सुनें और बोलें')}</span></button>`;
+const voiceBtn = name => `<button class="vfab" data-voice aria-label="${L('Voice assistance: use Saathi without reading', 'आवाज़ से सहायता: बिना पढ़े साथी')}">${earIcon}<span>${name || L('Voice assistance', 'आवाज़ से सहायता')}</span></button>`;
 
 /* ================= the front page section about the voice version ================= */
 /* It can be heard as well as read: the people it is for cannot read it. */
 const landVoice = () => role() !== 'entrepreneur' ? '' : `<section class="s-sec dark g-dark vad" id="sec-voice"><div class="s-wrap vad-in">
- <div class="vad-copy"><p class="s-eyebrow">${L('Voice version', 'बोलने वाला रूप')}</p><h2 class="s-h2">${L('No reading. No writing. <em>Just talk.</em>', 'न पढ़ना, न लिखना। <em>बस बोलिए।</em>')}</h2>
+ <div class="vad-copy"><p class="s-eyebrow">${L('Voice assistance', 'आवाज़ से सहायता')}</p><h2 class="s-h2">${L('No reading. No writing. <em>Just talk.</em>', 'न पढ़ना, न लिखना। <em>बस बोलिए।</em>')}</h2>
   <p class="s-lead">${L('Saathi reads every screen aloud, shows pictures to tap and listens to the answer. If you know someone who runs a business but does not read, open this for them.', 'साथी हर स्क्रीन बोलकर सुनाता है, दबाने के लिए तस्वीरें दिखाता है और जवाब सुनता है। अगर आप किसी ऐसे को जानते हैं जो व्यवसाय करते हैं पर पढ़ते नहीं, तो उनके लिए इसे खोलें।')}</p>
-  <div class="vad-ctas">${voiceBtn()}<button class="g-ghost" data-vad aria-pressed="false">${vadLabel(false)}</button></div>
+  <div class="vad-ctas">${voiceBtn(L('Listen and speak', 'सुनें और बोलें'))}<button class="g-ghost" data-vad aria-pressed="false">${vadLabel(false)}</button></div>
   <ul class="vad-pts">${[['🔊', L('It talks to you', 'यह आपसे बात करता है'), L('Every question and every picture is spoken.', 'हर सवाल और हर तस्वीर बोलकर बताई जाती है।')], ['🎙️', L('You answer by voice', 'आप बोलकर जवाब देते हैं'), L('Speak in your own words, or tap a picture.', 'अपने शब्दों में बोलें, या तस्वीर दबाएँ।')],
     ['🖼️', L('Pictures open your account', 'तस्वीरों से खाता खुलता है'), L('A phone number and four pictures. No password to spell.', 'फ़ोन नंबर और चार तस्वीरें। कोई पासवर्ड नहीं लिखना।')], ['🤲', L('It waits for you', 'यह आपका इंतज़ार करता है'), L('Nothing to say yet? That is okay, it waits.', 'अभी कुछ नहीं कहना? कोई बात नहीं, यह रुककर इंतज़ार करता है।')]]
     .map(([p, h, t]) => `<li><span aria-hidden="true">${p}</span><div><b>${h}</b><small>${t}</small></div></li>`).join('')}</ul></div>

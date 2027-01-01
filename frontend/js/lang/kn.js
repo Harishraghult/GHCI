@@ -2029,6 +2029,8 @@ addLang('kn',{s:{
 "Stop the sound":"ಧ್ವನಿ ನಿಲ್ಲಿಸಿ",
 "Hear what it does":"ಇದು ಏನು ಮಾಡುತ್ತದೆ ಕೇಳಿ",
 "Namaste. I am Saathi. You do not have to read or write. I speak, and you listen. You answer by speaking, or by tapping a picture. I can write down your money, tell you about government schemes, and answer your questions. It is free. To start, tap the big yellow button with the speaker on it.":"ನಮಸ್ತೆ. ನಾನು ಸಾಥಿ. ನೀವು ಓದಬೇಕಿಲ್ಲ, ಬರೆಯಬೇಕಿಲ್ಲ. ನಾನು ಮಾತನಾಡುತ್ತೇನೆ, ನೀವು ಕೇಳಿ. ಮಾತನಾಡಿ ಅಥವಾ ಚಿತ್ರ ಒತ್ತಿ ಉತ್ತರಿಸಿ. ನಿಮ್ಮ ಹಣದ ಲೆಕ್ಕ ಬರೆದಿಡುತ್ತೇನೆ, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಹೇಳುತ್ತೇನೆ, ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸುತ್ತೇನೆ. ಇದು ಉಚಿತ. ಶುರು ಮಾಡಲು ಸ್ಪೀಕರ್ ಚಿತ್ರವಿರುವ ದೊಡ್ಡ ಹಳದಿ ಬಟನ್ ಒತ್ತಿ.",
+"Voice assistance":"ಧ್ವನಿ ಸಹಾಯ",
+"Voice assistance: use Saathi without reading":"ಧ್ವನಿ ಸಹಾಯ: ಓದದೆ ಸಾಥಿ ಬಳಸಿ",
 "Filter":"ಫಿಲ್ಟರ್",
 "Sort by":"ಕ್ರಮ",
 "No replies yet":"ಇನ್ನೂ ಉತ್ತರವಿಲ್ಲದವು",
