@@ -90,6 +90,16 @@ class WithoutKey(Base):
     def test_action_says_it_is_unavailable(self):
         self.assertEqual(client.post("/api/action", json={"text": "make a bill"}).status_code, 503)
 
+    def test_the_app_notices_a_missing_key_and_does_not_talk_about_keys(self):
+        with mock.patch.object(config, "OFFLINE", False), mock.patch.object(llm, "_client", None), \
+                mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": ""}):
+            if not llm.ready():  # a developer machine may have an `ant auth login` profile
+                self.assertTrue(client.get("/api/health").json()["offline"])
+                said = client.post("/api/roadmap", json={}).json()["detail"]
+                self.assertNotRegex(said.lower(), "key|credential|ant auth")
+        with mock.patch.object(config, "OFFLINE", False), mock.patch.object(llm, "_client", SimpleNamespace(api_key="x")):
+            self.assertFalse(client.get("/api/health").json()["offline"])
+
     def test_answer_is_labelled_as_fallback_and_uses_the_chosen_language(self):
         r = client.post("/api/ask", json={"question": "How do I get Udyam registration?", "lang": "hi"}).json()
         self.assertTrue(r["llm_error"])

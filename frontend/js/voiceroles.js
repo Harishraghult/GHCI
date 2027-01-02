@@ -259,7 +259,7 @@ const DESKV = {
     async lines(x) { return [[`${L('From', 'किससे')}: ${vWho(x.from)}`, `${L('To', 'किसे')}: ${vWho(x.to)}`, `${L('How well it fits, out of 100', '100 में से मेल')}: ${x.score}`, `${L('The message', 'संदेश')}: ${await vMine(x.note)}`]]; } },
   posts: { yes: () => L('Keep the post', 'पोस्ट रहने दें', 'பதிவை வை'), no: () => L('Remove it', 'हटाएँ', 'நீக்கு'), path: x => 'posts/' + x.id,
     async lines(x) { const [t1, body, ...why] = await vMineAll(x.title, x.body, ...x.reasons); return [[`${L('Written by', 'किसने लिखा')}: ${nm(tr(x.by.name))}`, t1, body, `${L('Reports', 'रिपोर्ट')}: ${x.count}`, why.length ? `${L('What people said about it', 'लोगों ने क्या कहा')}: ${why.join('; ')}` : '']]; } },
-  help: { yes: () => L('Answer', 'जवाब दें'), path: x => 'help/' + x.id, more: () => API && !API.offline ? [['draft', '✨', L('Draft with Ask Saathi', 'साथी से मसौदा लें', 'சாத்தியிடம் வரைவு பெறு')]] : [],
+  help: { yes: () => L('Answer', 'जवाब दें'), path: x => 'help/' + x.id, more: () => API ? [['draft', '✨', L('Draft with Ask Saathi', 'साथी से मसौदा लें', 'சாத்தியிடம் வரைவு பெறு')]] : [],
     async lines(x) { return [[`${L('Question from', 'सवाल पूछने वाले')}: ${nm(tr(x.who.name))}`, ago(x.created), await vMine(x.question)]]; } }
 };
 async function vReview(tok, k, n) {

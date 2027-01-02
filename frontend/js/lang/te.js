@@ -2147,6 +2147,8 @@ addLang('te',{s:{
 "Saathi keeps your name, your phone number and your answers, to find businesses for you. A founder sees your phone number only when you promise them money, or when you both agree to talk. What you say is written down by a speech service; Saathi does not keep the sound. Is that all right?":"మీ కోసం వ్యాపారాలు వెతకడానికి సాథి మీ పేరు, ఫోన్ నంబర్, జవాబులు ఉంచుకుంటుంది. మీరు డబ్బు ఇస్తానని మాట ఇచ్చినప్పుడు, లేదా ఇద్దరూ మాట్లాడటానికి ఒప్పుకున్నప్పుడు మాత్రమే వ్యవస్థాపకులకు మీ నంబర్ కనిపిస్తుంది. మీరు చెప్పింది ఒక స్పీచ్ సేవ రాస్తుంది; సాథి శబ్దాన్ని ఉంచుకోదు. ఇది సరేనా?",
 "Shall I log you out on this phone? Your email and password open it again.":"ఈ ఫోన్‌లో లాగ్ అవుట్ చేయమంటారా? మీ ఈమెయిల్, పాస్‌వర్డ్‌తో మళ్లీ తెరవవచ్చు.",
 "For entrepreneurs, investors and reviewers":"వ్యాపారులు, పెట్టుబడిదారులు, సమీక్షకుల కోసం",
+"The AI helper is not connected right now. Everything else still works.":"AI సహాయకం ఇప్పుడు కనెక్ట్ కాలేదు. మిగతావన్నీ పనిచేస్తున్నాయి.",
+"The AI helper could not finish this. Please try again in a minute.":"AI సహాయకం దీన్ని పూర్తి చేయలేకపోయింది. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.",
 "Filter":"ఫిల్టర్",
 "Sort by":"క్రమం",
 "No replies yet":"ఇంకా జవాబు లేనివి",

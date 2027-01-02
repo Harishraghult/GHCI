@@ -24,13 +24,13 @@ copy .env.example .env        # then put your key in .env
 ```
 
 Open http://localhost:8000. To check the backend is live, open http://localhost:8000/api/health.
-API docs: http://localhost:8000/docs.
+API docs: set `SAATHI_DOCS=1` in `backend/.env`, restart, then open http://localhost:8000/docs.
 
 On Windows you can also double-click `start.bat` after the first install.
 
 **Credentials:** run `ant auth login` once (browser sign-in to a Claude Console account; the SDK picks it up automatically), or set `ANTHROPIC_API_KEY` in `backend/.env`.
 
-**No key or no internet?** Set `SAATHI_OFFLINE=1`. Chat still answers, straight from the knowledge-base source text, and the AI-only buttons are hidden. Opening `frontend/index.html` directly, with no server, runs the founder tools offline; fundraisers, forum, matches and review need the server.
+**No key?** The app notices by itself. Chat still answers, straight from the knowledge-base source text, and the AI-only buttons are hidden until a key is set and the server restarted. `SAATHI_OFFLINE=1` forces this, for example when there is no internet. Opening `frontend/index.html` directly, with no server, runs the founder tools offline; fundraisers, forum, matches and review need the server.
 
 ## Talk to Saathi
 

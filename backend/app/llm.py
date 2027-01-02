@@ -9,8 +9,17 @@ from . import config
 log = logging.getLogger("saathi.llm")
 
 
+NOT_CONNECTED = "The AI helper is not connected right now. Everything else still works."
+TRY_AGAIN = "The AI helper could not finish this. Please try again in a minute."
+
+
 class LLMUnavailable(RuntimeError):
-    """Claude could not produce a usable answer (no credentials, network, refusal, truncation)."""
+    """Claude could not produce a usable answer (no credentials, network, refusal, truncation).
+    The message is for the person using the app, so it never names keys or settings; the cause goes to the log."""
+
+    def __init__(self, cause: str, message: str = TRY_AGAIN):
+        super().__init__(message)
+        log.warning("Claude unavailable: %s", cause)
 
 
 class LLM:
@@ -25,6 +34,17 @@ class LLM:
             self._client = anthropic.Anthropic()
         return self._client
 
+    def ready(self) -> bool:
+        """False when offline mode is on, or when there is no key and no `ant auth login` profile to call Claude with.
+        The app then hides the buttons that only Claude can answer."""
+        if config.OFFLINE:
+            return False
+        try:
+            return any(getattr(self.client, k, None) for k in ("api_key", "auth_token", "credentials", "_token_cache"))
+        except Exception as e:  # a broken profile file must not stop the app from starting
+            log.warning("Claude credentials could not be read: %s", type(e).__name__)
+            return False
+
     def json(
         self,
         *,
@@ -36,7 +56,7 @@ class LLM:
     ) -> dict:
         """Call Claude and return JSON that is guaranteed to match `schema`."""
         if config.OFFLINE:
-            raise LLMUnavailable("Offline mode (SAATHI_OFFLINE=1)")
+            raise LLMUnavailable("offline mode (SAATHI_OFFLINE=1)", NOT_CONNECTED)
         try:
             resp = self.client.beta.messages.create(
                 model=self.model,
@@ -52,16 +72,16 @@ class LLM:
             # The SDK raises TypeError when it finds no API key or `ant auth login` profile at all.
             if "authentication" not in str(e).lower():
                 raise
-            raise LLMUnavailable("No Claude credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.") from e
+            raise LLMUnavailable("no credentials: set ANTHROPIC_API_KEY or run `ant auth login`", NOT_CONNECTED) from e
         except anthropic.AuthenticationError as e:
-            raise LLMUnavailable("No valid Claude credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.") from e
+            raise LLMUnavailable("the key was refused: check ANTHROPIC_API_KEY", NOT_CONNECTED) from e
         except anthropic.RateLimitError as e:
-            raise LLMUnavailable("Claude is rate limited. Try again in a minute.") from e
+            raise LLMUnavailable("rate limited") from e
         except anthropic.APIStatusError as e:
             log.error("Claude API error %s: %s", e.status_code, e.message)
             raise LLMUnavailable(f"Claude API error ({e.status_code}).") from e
         except anthropic.APIConnectionError as e:
-            raise LLMUnavailable("Cannot reach the Claude API. Check the internet connection.") from e
+            raise LLMUnavailable("no connection to the API", NOT_CONNECTED) from e
 
         if resp.stop_reason == "refusal":
             raise LLMUnavailable("The model declined this request.")

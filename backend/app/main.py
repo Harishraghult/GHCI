@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from . import accounts, actions, community, config, generators, interview, program, security, voice
 from .domain import economics, match_schemes, rank_investors, rank_people
 from .knowledge import kb
-from .llm import LLMUnavailable
+from .llm import LLMUnavailable, llm
 from .models import AskRequest, BriefRequest, FounderContext, Lang, MatchRequest, PlanRequest
 from .orchestrator import ask
 
@@ -46,7 +46,7 @@ def _llm_call(fn, *args):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "model": config.MODEL, "offline": config.OFFLINE,
+    return {"ok": True, "model": config.MODEL, "offline": not llm.ready(),
             "demo": config.DEMO, "voice": bool(config.ELEVEN_KEY),
             "kb_chunks": len(kb.chunks), "embeddings": kb.embeddings_on}
 

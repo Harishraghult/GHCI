@@ -2147,6 +2147,8 @@ addLang('gu',{s:{
 "Saathi keeps your name, your phone number and your answers, to find businesses for you. A founder sees your phone number only when you promise them money, or when you both agree to talk. What you say is written down by a speech service; Saathi does not keep the sound. Is that all right?":"તમારા માટે ધંધા શોધવા સાથી તમારું નામ, ફોન નંબર અને જવાબો રાખે છે. તમે પૈસાનું વચન આપો અથવા તમે બંને વાત કરવા હા કહો ત્યારે જ સ્થાપકને તમારો નંબર દેખાય છે. તમે બોલેલું એક સ્પીચ સેવા લખે છે; સાથી અવાજ રાખતું નથી. શું આ બરાબર છે?",
 "Shall I log you out on this phone? Your email and password open it again.":"આ ફોન પર લૉગ આઉટ કરું? તમારા ઈમેલ અને પાસવર્ડથી તે ફરી ખૂલશે.",
 "For entrepreneurs, investors and reviewers":"ઉદ્યોગસાહસિકો, રોકાણકારો અને સમીક્ષકો માટે",
+"The AI helper is not connected right now. Everything else still works.":"AI સહાયક હમણાં જોડાયેલ નથી. બાકી બધું કામ કરે છે.",
+"The AI helper could not finish this. Please try again in a minute.":"AI સહાયક આ પૂરું કરી શક્યો નહીં. એક મિનિટ પછી ફરી પ્રયાસ કરો.",
 "Filter":"ફિલ્ટર",
 "Sort by":"ક્રમ",
 "No replies yet":"હજી જવાબ નથી",

@@ -743,7 +743,7 @@ def translate(b: TranslateBody, saathi_session: str | None = Cookie(None)):
                        effort="low", max_tokens=4000)
         return {"text": out["text"]}
     except LLMUnavailable as e:
-        raise HTTPException(503, "Translation needs the Claude connection, which is off right now.") from e
+        raise HTTPException(503, str(e)) from e
 
 
 # ---------- review desk: a person decides ----------

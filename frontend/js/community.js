@@ -35,7 +35,7 @@ function ago(ts){const s=ts-Date.now()/1000,a=Math.abs(s),f=new Intl.RelativeTim
 const lakh=n=>n>=1e7?'₹'+(n/1e7).toLocaleString('en-IN',{maximumFractionDigits:1})+L(' crore',' करोड़',' கோடி'):n>=1e5?'₹'+(n/1e5).toLocaleString('en-IN',{maximumFractionDigits:1})+L(' lakh',' लाख',' லட்சம்'):inr(n);
 const tx=s=>XL[S.lang+s]||tr(s);
 const lgOf=(s,l)=>tx(s)===s?l:S.lang;
-const xBtn=(s,lang)=>USER&&s&&lang!==S.lang&&tx(s)===s?`<button class="linkbtn" data-act="xlate" data-t="${esc(s)}">${L('Translate','अनुवाद करें','மொழிபெயர்க்க')}</button>`:'';
+const xBtn=(s,lang)=>USER&&API&&!API.offline&&s&&lang!==S.lang&&tx(s)===s?`<button class="linkbtn" data-act="xlate" data-t="${esc(s)}">${L('Translate','अनुवाद करें','மொழிபெயர்க்க')}</button>`:'';
 const vchip=v=>v?`<span class="chip ok">✓ ${L('Verified','सत्यापित','சரிபார்க்கப்பட்டது')}</span>`:'';
 const pchip=()=>`<span class="chip pri">★ ${L('Priority founder','प्राथमिकता संस्थापक','முன்னுரிமை நிறுவனர்')}</span>`;
 const schip=s=>s?`<span class="chip sample">${L('Sample','नमूना','மாதிரி')}</span>`:'';

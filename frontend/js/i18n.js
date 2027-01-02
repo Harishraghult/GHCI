@@ -484,7 +484,9 @@ const HI={
 "Choose four pictures.":"चार तस्वीरें चुनें।",
 "This phone number already has an account. Log in instead.":"इस फ़ोन नंबर से खाता पहले से है। लॉग इन करें।",
 "That phone number and those pictures don't match.":"यह फ़ोन नंबर और ये तस्वीरें मेल नहीं खातीं।",
-"Answer at least one question first.":"पहले कम से कम एक सवाल का जवाब दें।"
+"Answer at least one question first.":"पहले कम से कम एक सवाल का जवाब दें।",
+"The AI helper is not connected right now. Everything else still works.":"AI सहायक अभी जुड़ा नहीं है। बाक़ी सब काम कर रहा है।",
+"The AI helper could not finish this. Please try again in a minute.":"AI सहायक यह पूरा नहीं कर सका। एक मिनट बाद फिर कोशिश करें।"
 };
 const TA={
 "Because you plan to sell outside your state or above the limit, register for GST before you start.":"உங்கள் மாநிலத்திற்கு வெளியே அல்லது வரம்பிற்கு மேல் விற்கத் திட்டமிடுவதால், தொடங்கும் முன் GST பதிவு செய்யுங்கள்.",
@@ -2068,7 +2070,9 @@ const TA={
 "Shall I log you out on this phone? Your email and password open it again.":"இந்த ஃபோனில் வெளியேற்றவா? மின்னஞ்சல், கடவுச்சொல் மூலம் மீண்டும் திறக்கலாம்.",
 "For entrepreneurs, investors and reviewers":"தொழில்முனைவோர், முதலீட்டாளர்கள், மதிப்பாய்வாளர்களுக்கு",
 "Thinking…":"யோசிக்கிறேன்…",
-"Hear the proof":"சான்றைக் கேள்"
+"Hear the proof":"சான்றைக் கேள்",
+"The AI helper is not connected right now. Everything else still works.":"AI உதவியாளர் இப்போது இணைக்கப்படவில்லை. மற்ற அனைத்தும் இயங்குகின்றன.",
+"The AI helper could not finish this. Please try again in a minute.":"AI உதவியாளரால் இதை முடிக்க முடியவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்."
 };
 const EN={
 "घर से टिफ़िन शुरू करना है, पहला कदम क्या हो?":"I want to start a tiffin service from home. What is the first step?",

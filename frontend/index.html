@@ -38,8 +38,8 @@
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/i18n.js?v=21"></script>
-<script src="js/lang.js?v=19"></script>
+<script src="js/i18n.js?v=22"></script>
+<script src="js/lang.js?v=20"></script>
 <script src="js/terms.js?v=1"></script>
 <script>
 /* ---------- helpers ---------- */
@@ -374,7 +374,7 @@ V.home=()=>{if(role()==='admin')return deskHTML();if(isNew())return newHome();if
  <details class="allsteps" ${S.allOpen?'open':''}><summary>${esc(L('See all my steps and tools','मेरे सभी कदम और साधन देखें'))}</summary>`+
  (x=>x?`<div class="ups">${x}</div>`:'')(todoHTML()+progBanner())+
  `<section class="journey"><div class="row between"><div><h2 style="margin:0 0 4px">${esc(t('home'))}</h2><p class="note" style="margin:0">${esc(L('Tap a milestone to see its steps.','पड़ाव पर टैप करें और उसके काम देखें।'))}${S.customRM?esc(L(' Personalised by Claude.',' Claude द्वारा व्यक्तिगत।')):''}</p></div>
-   <span class="row">${API?`<button class="btn sm alt" data-act="aiRoadmap" ${busy.rm?'disabled':''}>${busy.rm?L('Building…','बन रहा है…'):L('Personalise with Claude','Claude से व्यक्तिगत बनाएँ')}</button>`:''}${S.customRM?`<button class="btn sm light" data-act="stdRoadmap">${L('Standard roadmap','सामान्य रोडमैप')}</button>`:''}</span></div><svg id="jr" role="img" aria-label="${L('Roadmap','रोडमैप','பாதை')}"></svg></section>
+   <span class="row">${API&&!API.offline?`<button class="btn sm alt" data-act="aiRoadmap" ${busy.rm?'disabled':''}>${busy.rm?L('Building…','बन रहा है…'):L('Personalise with Claude','Claude से व्यक्तिगत बनाएँ')}</button>`:''}${S.customRM?`<button class="btn sm light" data-act="stdRoadmap">${L('Standard roadmap','सामान्य रोडमैप')}</button>`:''}</span></div><svg id="jr" role="img" aria-label="${L('Roadmap','रोडमैप','பாதை')}"></svg></section>
  <div class="hbento">
   <section class="card tasks"><div class="row" style="justify-content:space-between"><h2>${esc(pr(m))}</h2><span class="chip b">${esc(L(`Milestone ${sel+1} of ${ms.length}`,`पड़ाव ${sel+1} / ${ms.length}`,`மைல்கல் ${sel+1} / ${ms.length}`))}</span></div>
    ${m.tasks.map(x=>`<div class="task ${S.done[x.id]?'done':''}"><button class="ck" aria-pressed="${!!S.done[x.id]}" data-act="task" data-id="${x.id}" aria-label="${L('Mark done','पूरा हुआ','முடிந்தது')}"></button><div class="t">${esc(pr(x))}</div><a class="btn ghost sm" href="#${x.v}">${esc(t('open'))}</a></div>`).join('')}
@@ -1256,12 +1256,12 @@ async function boot(){try{const h=await fetch('/api/health');if(h.ok){const j=aw
  try{await loadLang(S.lang)}catch(e){S.lang='en'}await spDone;if($('#splash'))mIntroDone=true;BOOTED=true;if(LS.get('saathi.voice',0)&&!location.hash)history.replaceState(null,'','#voice');render();splashOut();watchNames();afterBoot()}
 </script>
 <script src="js/logic.js?v=3"></script>
-<script src="js/community.js?v=15"></script>
+<script src="js/community.js?v=16"></script>
 <script src="js/program.js?v=5"></script>
 <script src="js/cofounder.js?v=8"></script>
 <script src="js/interview.js?v=1"></script>
 <script src="js/voicemode.js?v=4"></script>
-<script src="js/voiceroles.js?v=1"></script>
+<script src="js/voiceroles.js?v=2"></script>
 <script src="js/tools.js?v=7"></script>
 </body>
 </html>
