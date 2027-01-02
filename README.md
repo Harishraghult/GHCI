@@ -42,14 +42,16 @@ On Windows you can also double-click `start.bat` after the first install.
 
 ## Voice assistance, for people who do not read or write
 
-Open `#voice`, or tap **Voice assistance** on the front page, in the log-in box, or in an entrepreneur's top bar. Every screen is read aloud and shows large pictures. People answer by speaking, tapping a picture or using the number pad.
+Open `#voice`, or tap **Voice assistance** on the front page, in the log-in box, or in the top bar of any account. Every screen is read aloud and shows large pictures. People answer by speaking, tapping a picture or using the number pad.
 
-- **Account:** a phone number and four pictures, in place of an email and password. The pictures are stored as a scrypt hash. Five wrong tries lock the account for a while.
-- **Covers:** business questions, money in and out, scheme matches, orders, asking Saathi, asking a person, and the mock interview. Amounts are read back for a yes or no before saving.
+- **Account:** a phone number and four pictures, in place of an email and password. The pictures are stored as a scrypt hash. Five wrong tries lock the account for a while. Entrepreneurs and investors can sign up this way. Reviewers log in with their email and password, then open it, because four pictures are too easy to guess for an account that decides on other people.
+- **Entrepreneurs:** business questions, money in and out, scheme matches, orders, asking Saathi, asking a person, and the mock interview. Amounts are read back for a yes or no before saving.
+- **Investors:** what they can give, founders who want to meet, businesses that fit, businesses raising money, promises, news and proof of identity. A reviewer must verify them before a promise or a meeting, as on the written pages.
+- **Reviewers:** all six queues and the decision log. Applications stay blind, every "no" needs a spoken reason, and every decision is read back before it is saved. Proof numbers are read only on request, by the phone's own voice.
 - **Voices:** uses the phone's own voice and speech recognition where it has them. With `ELEVENLABS_API_KEY` set, the server speaks all seven languages and turns recordings into text. Recordings go to ElevenLabs for this and Saathi does not keep them.
 - **Nothing to say:** if someone says "nothing to do" or "wait", or stays silent, Saathi says "It's okay, I'll wait for your command". It keeps listening for a minute, then rests until the round button is tapped.
 - **Front page:** a section promotes voice assistance and can be played aloud.
-- **Limits:** entrepreneurs only. Phone numbers are not checked by SMS, and forgotten pictures cannot be reset in the app.
+- **Limits:** phone numbers are not checked by SMS, and forgotten pictures cannot be reset in the app.
 
 ## Mock interview
 
@@ -133,7 +135,8 @@ saathi/
 ├── frontend/js/tools.js       Pressure-test extras, plan and pitch, paperwork dates, shop, orders, credit book
 ├── frontend/js/cofounder.js   First questions, pressure-test, grant application, actions in chat
 ├── frontend/js/interview.js   Mock interview
-├── frontend/js/voicemode.js   Voice assistance: speaking, listening and its picture screens
+├── frontend/js/voicemode.js   Voice assistance: speaking, listening and the entrepreneur's screens
+├── frontend/js/voiceroles.js  Voice assistance: the investor's and the reviewer's screens
 ├── frontend/js/logic.js       Reads spoken amounts, places, yes/no and phone numbers in seven languages
 ├── frontend/js/lang.js        Language loader: picks the file, translates text, writes sample names in the reader's script
 ├── frontend/js/i18n.js        Hindi and Tamil dictionaries

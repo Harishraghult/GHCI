@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/saathi.css?v=26">
 <link rel="stylesheet" href="css/app.css?v=5">
-<link rel="stylesheet" href="css/voice.css?v=2">
+<link rel="stylesheet" href="css/voice.css?v=3">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -38,8 +38,8 @@
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/i18n.js?v=20"></script>
-<script src="js/lang.js?v=18"></script>
+<script src="js/i18n.js?v=21"></script>
+<script src="js/lang.js?v=19"></script>
 <script src="js/terms.js?v=1"></script>
 <script>
 /* ---------- helpers ---------- */
@@ -1112,13 +1112,13 @@ function render(){if(!BOOTED)return;const{r,params}=hashRoute();
   if(!allowed(r)){location.replace('#home');return}
   $('#site').hidden=true;$('#site').innerHTML='';$('#app').hidden=false;document.body.className='app-mode'+(isNew()&&['home','start','setup'].includes(r)?' fresh':'');
   if(!$('#lang').options.length)$('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('#lang').value=S.lang;$('#lang').setAttribute('aria-label',L('Language','भाषा','மொழி'));$('#nav').setAttribute('aria-label',L('Sections','भाग','பகுதிகள்'));$('#tag').textContent=t('tag');document.querySelector('#app .brand b').textContent=nm('Saathi');$('#topLogo').innerHTML=LOGO(34);$('#logoutBtn').textContent=L('Log out','लॉग आउट');
-  $('#topBell').innerHTML=bellBtn();$('#topVoice').innerHTML=role()==='entrepreneur'?voiceBtn():'';
+  $('#topBell').innerHTML=bellBtn();$('#topVoice').innerHTML=voiceBtn();
   $('#whoTop').innerHTML=`<span class="avatar" aria-hidden="true">${esc(ini(USER.name)).toUpperCase()}</span><span>${esc(tr(USER.name))}<small>${esc(roleName())}</small></span>`;$('#whoTop').setAttribute('aria-label',L('My profile','मेरी प्रोफ़ाइल','என் சுயவிவரம்'));
   {const n=$('#nav'),h=navHTML(r);if(n._h!==h){n._h=h;n.innerHTML=h}}pageHead($('#main'),r,V[r](params));appIn(r);showActiveTab();if(!$('#nav .ink'))slideInk($('#nav'),'nav');pageMotion($('#main'),r,params);
   if($('#jr')){drawJourney();if(ro)ro.disconnect();ro=new ResizeObserver(()=>drawJourney());ro.observe($('#jr'))}
   paintChat();return}
  if((r==='login'||r==='signup')&&USER){location.replace('#'+(params.next||'home'));return}
- $('#app').hidden=true;appOn=false;$('#site').hidden=false;document.body.className='site-mode';$('#vfab').innerHTML=(SITE[r]||SITE.site)===SITE.site&&role()==='entrepreneur'?voiceBtn():'';setTimeout(vadWatch);
+ $('#app').hidden=true;appOn=false;$('#site').hidden=false;document.body.className='site-mode';$('#vfab').innerHTML=(SITE[r]||SITE.site)===SITE.site?voiceBtn():'';setTimeout(vadWatch);
  const fn=SITE[r]||SITE.site,html=fn(params);let pub=$('#site>.pub');const kept=pub&&pageHead(pub,r,html,true);if(!kept)$('#site').innerHTML=html;pub=$('#site>.pub');if(pub){if(!kept)startHead(pub.querySelector(':scope>.pagehead'),r);mLastR=r;pageMotion(pub,r,params)}else if(fn!==SITE.site)mEnter($('#site'),r);else mLastR=r;paintChat();
  if(fn===SITE.site){paintLanding();startHero();initMotion();if(pendingScroll){const el=document.getElementById('sec-'+pendingScroll);pendingScroll=null;if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),40)}}else clearInterval(heroT);
 }
@@ -1260,7 +1260,8 @@ async function boot(){try{const h=await fetch('/api/health');if(h.ok){const j=aw
 <script src="js/program.js?v=5"></script>
 <script src="js/cofounder.js?v=8"></script>
 <script src="js/interview.js?v=1"></script>
-<script src="js/voicemode.js?v=3"></script>
+<script src="js/voicemode.js?v=4"></script>
+<script src="js/voiceroles.js?v=1"></script>
 <script src="js/tools.js?v=7"></script>
 </body>
 </html>

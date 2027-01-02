@@ -275,6 +275,14 @@ class VoiceAccounts(Base):
         self.assertEqual(self.login("9876543210", (5, 1, 9, 2)).status_code, 401)
         self.assertEqual(self.join("9876543210").status_code, 409)
 
+    def test_investors_can_join_by_voice_but_reviewers_cannot(self):
+        for n, (role, got) in enumerate((("supporter", "supporter"), ("admin", "entrepreneur"), ("x", "entrepreneur"))):
+            c = TestClient(app, base_url="http://localhost")
+            r = c.post("/api/auth/voice-signup", json={"name": "Ravi", "phone": f"987650010{n}", "pictures": [1, 5, 9, 2], "role": role})
+            self.assertEqual(r.json()["user"]["role"], got)
+            self.assertEqual(c.get("/api/portfolio").status_code, 200 if got == "supporter" else 403)
+            self.assertEqual(c.get("/api/admin/queue").status_code, 403)
+
     def test_bad_numbers_and_easy_pictures_are_refused(self):
         self.assertEqual(self.join("12345").status_code, 422)
         self.assertEqual(self.join("9876500001", (3, 3, 3, 3)).status_code, 422)

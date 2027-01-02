@@ -267,6 +267,7 @@ class VoiceSignup(BaseModel):
     phone: str = Field(max_length=20)
     pictures: list[int] = Field(min_length=4, max_length=4)
     lang: str = "en"
+    role: str = "entrepreneur"
 
 
 class VoiceLogin(BaseModel):
@@ -291,16 +292,18 @@ def _secret(pictures: list[int]) -> str:
 
 @router.post("/auth/voice-signup")
 def voice_signup(body: VoiceSignup, request: Request, resp: Response):
-    """An account for someone who does not read or write. Always an entrepreneur."""
+    """An account for someone who does not read or write: an entrepreneur or an investor.
+    Never a reviewer: four pictures are too easy to guess for an account that decides on other people."""
     phone, secret = _phone(body.phone), _secret(body.pictures)
     if len(set(body.pictures)) < 3:
         raise HTTPException(422, "Those pictures are too easy to guess. Choose different pictures.")
     with db() as con:
         if con.execute("SELECT 1 FROM users WHERE email=?", (phone + PHONE_END,)).fetchone():
             raise HTTPException(409, "This phone number already has an account. Log in instead.")
-        uid = con.execute("INSERT INTO users(email,name,pw,lang,role,created) VALUES(?,?,?,?,'entrepreneur',?)",
+        uid = con.execute("INSERT INTO users(email,name,pw,lang,role,created) VALUES(?,?,?,?,?,?)",
                           (phone + PHONE_END, body.name.strip() or "Friend", hash_pw(secret),
-                           body.lang if re.fullmatch(r"[a-z]{2}", body.lang) else "en", time.time())).lastrowid
+                           body.lang if re.fullmatch(r"[a-z]{2}", body.lang) else "en",
+                           "supporter" if body.role == "supporter" else "entrepreneur", time.time())).lastrowid
     _start_session(request, resp, uid)
     return {"user": _public(note_visit(uid, login=True))}
 

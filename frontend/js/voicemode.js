@@ -25,11 +25,28 @@ async function phoneSay(text, lang, on) {
     });
   }
 }
+/* What other people wrote may be in another language: each sentence is read by a voice that knows its script. */
+const SCRIPTS = [['hi', /[\u0900-\u097F]/g], ['gu', /[\u0A80-\u0AFF]/g], ['ta', /[\u0B80-\u0BFF]/g], ['te', /[\u0C00-\u0C7F]/g], ['kn', /[\u0C80-\u0CFF]/g], ['en', /[A-Za-z]/g]];
+function scriptOf(text, lang) {
+  const [n, best] = SCRIPTS.map(([l, re]) => [(text.match(re) || []).length, l]).sort((a, b) => b[0] - a[0])[0];
+  if (!n || best === (lang === 'mr' ? 'hi' : lang) || (best === 'en' && n < 25)) return lang; /* a name or GSTIN in English letters is no reason to switch */
+  return best;
+}
+const langOf = (text, lang) => { const l = scriptOf(text, lang); return l !== lang && noVoice(l) ? lang : l; };
+const speechRuns = (text, lang) => {
+  const out = [];
+  for (const s of text.split(/(?<=[.!?।])\s+|\n+/)) { const l = langOf(s, lang), z = out[out.length - 1]; if (z && z.l === l) z.t += ' ' + s; else out.push({ t: s, l }); }
+  return out;
+};
 /* Says the text and resolves when it is finished or stopped. */
 let sayN = 0;
 async function say(text, lang = S.lang) {
   stopSpeaking(); text = String(text || '').trim(); if (!text) return;
   const my = playing = 'say|' + (++sayN), on = () => playing === my;
+  for (const run of speechRuns(text, lang)) { if (!on()) return; await sayRun(run.t, run.l, on); }
+  if (on()) playing = '';
+}
+async function sayRun(text, lang, on) {
   if (API && API.voice) {
     const parts = pieces(text, 1400);
     for (let i = 0; i < parts.length; i++) {
@@ -43,7 +60,6 @@ async function say(text, lang = S.lang) {
       if (!played) { await phoneSay(parts.slice(i).join(' '), lang, on); break; }
     }
   } else await phoneSay(text, lang, on);
-  if (on()) playing = '';
 }
 
 /* ================= listening ================= */
@@ -115,13 +131,19 @@ let tapped = false;
 function unlockSound() { tapped = true; player.src = silent || (silent = SILENT()); player.play().catch(() => {}); if (window.speechSynthesis) speechSynthesis.getVoices(); }
 addEventListener('pointerdown', () => { tapped = true; }, true);
 
+/* which screens each kind of person has. The server checks every request again. */
+const VOPEN = ['lang', 'who', 'side', 'name', 'phone', 'in', 'pics', 'agree', 'key', 'forgot'], VROLES = {
+  entrepreneur: ['talk', 'mine', 'ask', 'money', 'schemes', 'person', 'told', 'orders', 'interview', 'asks'],
+  supporter: ['give', 'asks', 'funds', 'promise', 'fits', 'mymoney', 'news', 'proof', 'ask', 'person', 'told'],
+  admin: ['r-verify', 'r-apps', 'r-funds', 'r-intros', 'r-help', 'r-posts', 'log'] };
+const vMay = s => !!SCREEN[s] && (USER ? ['lang', 'home', 'out', ...VROLES[role()]] : VOPEN).includes(s);
 /* called by render() in index.html for every redraw; only a new screen, person or language starts anything */
 function voiceRender(p) {
   $('#app').hidden = true; $('#site').hidden = true; $('#site').innerHTML = ''; document.body.className = 'voice-mode'; vEl().hidden = false;
   const key = [location.hash, S.lang, USER ? USER.id || USER.email : ''].join('|');
   if (VM.on && VM.key === key) return;
   VM.on = true; VM.key = key; const tok = ++VM.tok; VM.run++; VM.tap = VM.mic = VM.again = null; cancelHear();
-  const s = SCREEN[p.s] ? p.s : USER ? 'home' : 'lang';
+  const s = vMay(p.s) ? p.s : USER ? 'home' : 'lang';
   vEl().innerHTML = `<header><button data-vm="back" aria-label="${L('Back', 'पीछे')}">${vIcon('back')}</button>${USER ? `<button data-vm="home" aria-label="${L('Home', 'होम', 'முகப்பு')}">${vIcon('home')}</button>` : ''}<span class="vm-logo">${LOGO(34)}</span><button data-vm="again" aria-label="${L('Listen again', 'फिर से सुनें')}">${vIcon('again')}</button><button data-vm="exit" class="vm-x">${vIcon('exit')}<small>${L('Reading version', 'पढ़ने वाला रूप')}</small></button></header><p id="vmw" role="alert" hidden>${L('This phone has no voice for your language yet. You can add one in its text-to-speech settings.', 'इस फ़ोन में आपकी भाषा की आवाज़ नहीं है। इसे टेक्स्ट-टू-स्पीच सेटिंग में जोड़ सकते हैं।', 'இந்தக் கருவியில் உங்கள் மொழிக் குரல் இல்லை. உரை-பேச்சு அமைப்பில் சேர்க்கலாம்.')}</p><main id="vmb"></main><footer id="vmf"></footer>`;
   /* after this redraw: the page's own hashchange handlers stop any sound */
   setTimeout(() => { if (!live(tok)) return;
@@ -278,7 +300,7 @@ function vPictures(tok, q) {
 const vAfterLogin = async u => { await startSession(u); LS.set('saathi.voice', 1); VM.j = {}; vGo('home'); };
 const PHONE_MAIL = p => p + '@phone.invalid';
 /* without a server the account lives in this browser, as it does for email accounts */
-const vSignup = j => API ? req('POST', 'auth/voice-signup', { name: j.name, phone: j.phone, pictures: j.pics, lang: S.lang }).then(r => r.user) : AUTH.signup(j.name, PHONE_MAIL(j.phone), 'pictures:' + j.pics.join('-'));
+const vSignup = j => API ? req('POST', 'auth/voice-signup', { name: j.name, phone: j.phone, pictures: j.pics, lang: S.lang, role: j.role || 'entrepreneur' }).then(r => r.user) : AUTH.signup(j.name, PHONE_MAIL(j.phone), 'pictures:' + j.pics.join('-'), j.role);
 const vLogin = (phone, pics) => API ? req('POST', 'auth/voice-login', { phone, pictures: pics }).then(r => r.user) : AUTH.login(PHONE_MAIL(phone), 'pictures:' + pics.join('-'));
 const spaced = p => [...p].join(' ');
 
@@ -289,9 +311,13 @@ const SCREEN = {
     vGo(USER ? 'home' : 'who');
   },
   async who(tok) {
-    const w = await vPick(tok, L('Have you used Saathi before?', 'क्या आपने पहले साथी का इस्तेमाल किया है?'), [['name', '🌱', L('I am new', 'पहली बार आए हैं'), L('If you are new, tap the small plant.', 'अगर आप नए हैं, तो छोटे पौधे को दबाएँ।')], ['in', '🔑', L('I have used it', 'पहले इस्तेमाल किया है'), L('If you have used it before, tap the key.', 'अगर पहले इस्तेमाल किया है, तो चाबी को दबाएँ।')]],
+    const w = await vPick(tok, L('Have you used Saathi before?', 'क्या आपने पहले साथी का इस्तेमाल किया है?'), [['side', '🌱', L('I am new', 'पहली बार आए हैं'), L('If you are new, tap the small plant.', 'अगर आप नए हैं, तो छोटे पौधे को दबाएँ।')], ['in', '🔑', L('I have used it', 'पहले इस्तेमाल किया है'), L('If you have used it before, tap the key.', 'अगर पहले इस्तेमाल किया है, तो चाबी को दबाएँ।')]],
       { cls: 'two', start: VM.hi ? '' : L('Namaste. I am Saathi. I help you start or grow your business. You do not have to read or write. Just listen, speak, and tap the pictures.', 'नमस्ते। मैं साथी हूँ। मैं व्यवसाय शुरू करने और बढ़ाने में मदद करता हूँ। आपको पढ़ने या लिखने की ज़रूरत नहीं। बस सुनिए, बोलिए, और तस्वीरें दबाइए।') });
     VM.hi = true; vGo(w);
+  },
+  async side(tok) {
+    VM.j.role = await vPick(tok, L('What brings you to Saathi?', 'आप साथी पर किसलिए आए हैं?'), [['entrepreneur', '🧵', L('My own business', 'मेरा अपना काम'), L('To start or grow your own business, tap the thread.', 'अपना काम शुरू करने या बढ़ाने के लिए धागा दबाएँ।')], ['supporter', '🤝', L('To help businesses', 'दूसरों के काम में मदद'), L('To help other people’s businesses with money, advice or orders, tap the hands.', 'दूसरों के व्यवसाय में पैसे, सलाह या ऑर्डर से मदद करने के लिए हाथ दबाएँ।')]], { cls: 'two' });
+    vGo('name');
   },
   async name(tok) {
     let miss = '';
@@ -316,7 +342,7 @@ const SCREEN = {
   },
   async agree(tok) {
     if (!VM.j.pics) return vGo('name');
-    const yes = await vYes(tok, L('Saathi keeps your name, your phone number and your answers, to help you with your business. Others see your phone number only when they support you with money, or when you agree to talk to them. What you say is written down by a speech service; Saathi does not keep the sound. Is that all right?', 'साथी आपका नाम, फ़ोन नंबर और जवाब रखता है, ताकि आपके व्यवसाय में मदद कर सके। दूसरों को आपका नंबर तभी दिखता है जब वे पैसे से आपका साथ दें, या जब आप उनसे बात करने को हाँ कहें। आपकी बात एक स्पीच सेवा लिखती है; साथी आवाज़ नहीं रखता। क्या यह ठीक है?'));
+    const yes = await vYes(tok, VM.j.role === 'supporter' ? L('Saathi keeps your name, your phone number and your answers, to find businesses for you. A founder sees your phone number only when you promise them money, or when you both agree to talk. What you say is written down by a speech service; Saathi does not keep the sound. Is that all right?', 'साथी आपका नाम, फ़ोन नंबर और जवाब रखता है, ताकि आपके लिए व्यवसाय ढूँढ सके। किसी संस्थापक को आपका नंबर तभी दिखता है जब आप उन्हें पैसे देने का वादा करें, या जब आप दोनों बात करने को हाँ कहें। आपकी बात एक स्पीच सेवा लिखती है; साथी आवाज़ नहीं रखता। क्या यह ठीक है?') : L('Saathi keeps your name, your phone number and your answers, to help you with your business. Others see your phone number only when they support you with money, or when you agree to talk to them. What you say is written down by a speech service; Saathi does not keep the sound. Is that all right?', 'साथी आपका नाम, फ़ोन नंबर और जवाब रखता है, ताकि आपके व्यवसाय में मदद कर सके। दूसरों को आपका नंबर तभी दिखता है जब वे पैसे से आपका साथ दें, या जब आप उनसे बात करने को हाँ कहें। आपकी बात एक स्पीच सेवा लिखती है; साथी आवाज़ नहीं रखता। क्या यह ठीक है?'));
     if (!yes) { await vTell(tok, L('All right. Nothing was saved.', 'ठीक है। कुछ भी सहेजा नहीं गया।')); VM.j = {}; if (live(tok)) vGo('who'); return; }
     const r = await vTry(tok, () => vSignup(VM.j));
     if (!live(tok)) return;
@@ -335,10 +361,11 @@ const SCREEN = {
   /* ================= home ================= */
   async home(tok) {
     if (!USER) return vGo('lang');
-    if (role() !== 'entrepreneur') return voiceExit();
+    if (role() === 'supporter') return vHomeSup(tok);
+    if (role() === 'admin') return vHomeDesk(tok);
     if (!P().idea && !VM.skip) return vGo('talk', 0);
     vFoot('think'); const on = vTurn(tok);
-    if (API) await Promise.all([['shop', 'shop'], ['help', 'help']].map(([k, u]) => req('GET', u).then(r => { C[k] = r; }).catch(() => {})));
+    if (API) await Promise.all([['shop', 'shop'], ['help', 'help'], ['intros', 'intros']].map(([k, u]) => req('GET', u).then(r => { C[k] = r; }).catch(() => {})));
     if (!on()) return;
     const orders = vOrders().length, told = vAnswers().length;
     const opts = [...(orders ? [['orders', '📦', L('New orders', 'नए ऑर्डर'), L(`You have ${orders} new orders. Tap the box.`, `आपके ${orders} नए ऑर्डर हैं। डिब्बे को दबाएँ।`, `உங்களுக்கு ${orders} புதிய ஆர்டர்கள் உள்ளன. பெட்டியைத் தொடுங்கள்.`)]] : []),
@@ -350,13 +377,9 @@ const SCREEN = {
       ['person', '🧑‍🤝‍🧑', L('Talk to a person', 'इंसान से बात करें'), L('To get help from a real person, tap the two people.', 'किसी असली इंसान से मदद के लिए दो लोगों वाली तस्वीर दबाएँ।')],
       ['mine', '📒', L('My answers', 'मेरे जवाब'), L('To hear or change what you told me, tap the notebook.', 'आपने जो बताया उसे सुनने या बदलने के लिए कॉपी दबाएँ।')],
       ['out', '🔒', L('Lock Saathi', 'साथी बंद करें'), L('When you are finished on a shared phone, tap the lock.', 'दूसरों के साथ बाँटे जाने वाले फ़ोन पर काम पूरा होने पर ताला दबाएँ।')]];
-    const first = !S.vh; if (first) { S.vh = 1; save(); }
-    const n = nm(P().name).split(' ')[0];
-    const r = await vPick(tok, L('What do you want to do? Say it, or tap a picture.', 'आप क्या करना चाहते हैं? बोलिए, या तस्वीर दबाइए।'), opts, { free: true, read: first || VM.skip === 'read', start: VM.greeted === USER.id ? '' : L(`Namaste ${n}.`, `नमस्ते ${n}।`, `வணக்கம் ${n}.`) + (orders ? ' ' + opts[0][3] : told ? ' ' + opts[0][3] : '') + (first ? '' : ' ' + L('Tap the speaker to hear all the pictures.', 'सभी तस्वीरों के बारे में सुनने के लिए स्पीकर दबाएँ।')) });
-    VM.greeted = USER.id;
-    if (Array.isArray(r)) { VM.q = r[1]; vGo('ask'); } else vGo(r);
+    if (vAsks().length) opts.unshift(vAskTile());
+    await vHome(tok, opts, orders || told || vAsks().length ? opts[0][3] : '');
   },
-
   /* ---------- the six questions ---------- */
   async talk(tok, n) {
     if (!USER) return vGo('lang');
@@ -481,10 +504,20 @@ const SCREEN = {
     vGo(r);
   },
   async out(tok) {
-    if (!(await vYes(tok, L('Shall I close Saathi on this phone? Your pictures open it again.', 'क्या इस फ़ोन पर साथी बंद कर दूँ? आपकी तस्वीरों से यह फिर खुलेगा।')))) return vGo('home');
-    VM.greeted = VM.skip = false; VM.tok++; await logout(); vGo('who');
+    const byPics = !!USER && (!!USER.phone || /@phone\.invalid$/.test(USER.email || ''));
+    if (!(await vYes(tok, byPics ? L('Shall I close Saathi on this phone? Your pictures open it again.', 'क्या इस फ़ोन पर साथी बंद कर दूँ? आपकी तस्वीरों से यह फिर खुलेगा।') : L('Shall I log you out on this phone? Your email and password open it again.', 'क्या इस फ़ोन पर लॉग आउट कर दूँ? ईमेल और पासवर्ड से यह फिर खुलेगा।')))) return vGo('home');
+    VM.greeted = VM.skip = false; VM.tok++; await logout();
+    if (byPics) vGo('who'); else { LS.del('saathi.voice'); location.hash = 'login'; }
   }
 };
+/* the first screen for everyone: greeting, what is waiting, and the pictures */
+async function vHome(tok, opts, news, { free = true, start = '' } = {}) {
+  const first = !S.vh; if (first) { S.vh = 1; save(); }
+  const n = nm(P().name).split(' ')[0];
+  const r = await vPick(tok, L('What do you want to do? Say it, or tap a picture.', 'आप क्या करना चाहते हैं? बोलिए, या तस्वीर दबाइए।'), opts, { free, read: first || VM.skip === 'read', start: VM.greeted === USER.id ? '' : L(`Namaste ${n}.`, `नमस्ते ${n}।`, `வணக்கம் ${n}.`) + (start ? ' ' + start : '') + (news ? ' ' + news : '') + (first ? '' : ' ' + L('Tap the speaker to hear all the pictures.', 'सभी तस्वीरों के बारे में सुनने के लिए स्पीकर दबाएँ।')) });
+  VM.greeted = USER.id;
+  if (Array.isArray(r)) { VM.q = r[1]; vGo('ask'); } else vGo(r);
+}
 async function vPhone(tok, next) {
   let miss = '';
   for (;;) {
@@ -529,9 +562,10 @@ const voiceBtn = name => `<button class="vfab" data-voice aria-label="${L('Voice
 
 /* ================= the front page section about the voice version ================= */
 /* It can be heard as well as read: the people it is for cannot read it. */
-const landVoice = () => role() !== 'entrepreneur' ? '' : `<section class="s-sec dark g-dark vad" id="sec-voice"><div class="s-wrap vad-in">
+const landVoice = () => `<section class="s-sec dark g-dark vad" id="sec-voice"><div class="s-wrap vad-in">
  <div class="vad-copy"><p class="s-eyebrow">${L('Voice assistance', 'आवाज़ से सहायता')}</p><h2 class="s-h2">${L('No reading. No writing. <em>Just talk.</em>', 'न पढ़ना, न लिखना। <em>बस बोलिए।</em>')}</h2>
   <p class="s-lead">${L('Saathi reads every screen aloud, shows pictures to tap and listens to the answer. If you know someone who runs a business but does not read, open this for them.', 'साथी हर स्क्रीन बोलकर सुनाता है, दबाने के लिए तस्वीरें दिखाता है और जवाब सुनता है। अगर आप किसी ऐसे को जानते हैं जो व्यवसाय करते हैं पर पढ़ते नहीं, तो उनके लिए इसे खोलें।')}</p>
+  <p class="vad-who">${L('For entrepreneurs, investors and reviewers', 'उद्यमी, निवेशक और समीक्षक, सबके लिए')}</p>
   <div class="vad-ctas">${voiceBtn(L('Listen and speak', 'सुनें और बोलें'))}<button class="g-ghost" data-vad aria-pressed="false">${vadLabel(false)}</button></div>
   <ul class="vad-pts">${[['🔊', L('It talks to you', 'यह आपसे बात करता है'), L('Every question and every picture is spoken.', 'हर सवाल और हर तस्वीर बोलकर बताई जाती है।')], ['🎙️', L('You answer by voice', 'आप बोलकर जवाब देते हैं'), L('Speak in your own words, or tap a picture.', 'अपने शब्दों में बोलें, या तस्वीर दबाएँ।')],
     ['🖼️', L('Pictures open your account', 'तस्वीरों से खाता खुलता है'), L('A phone number and four pictures. No password to spell.', 'फ़ोन नंबर और चार तस्वीरें। कोई पासवर्ड नहीं लिखना।')], ['🤲', L('It waits for you', 'यह आपका इंतज़ार करता है'), L('Nothing to say yet? That is okay, it waits.', 'अभी कुछ नहीं कहना? कोई बात नहीं, यह रुककर इंतज़ार करता है।')]]

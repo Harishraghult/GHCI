@@ -77,3 +77,7 @@ body.voice-mode{overflow:hidden;background:var(--tint)}body.voice-mode #saathiCh
 @media(max-width:860px){.vad-in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.vad-pts{grid-template-columns:minmax(0,1fr)}.vad-ctas>*{flex:1 1 100%;justify-content:center}.vad-scr{min-height:440px}}
 @media(prefers-reduced-motion:reduce){.vm-mic.wait{animation:none}}
+.vad-who{display:inline-block;margin:14px 0 0;padding:7px 16px;border-radius:999px;background:#ffffff1f;font-weight:700;font-size:15px}
+/* a number on a picture, and longer texts on a review screen */
+.vm-pic{position:relative}.vm-n{position:absolute;top:-6px;right:-22px;min-width:32px;height:32px;padding:0 8px;border-radius:999px;background:var(--amber);color:var(--ink);font:800 17px/32px Manrope,sans-serif;text-align:center}
+.vm-ans p{margin:0 0 8px}.vm-ans p:last-child{margin:0}.vm-ans{overflow-wrap:anywhere}
